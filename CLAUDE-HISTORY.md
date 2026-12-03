@@ -14880,3 +14880,128 @@ content inside the new components; (3) delete the old `mppm-*` body sections; (4
 Overview → Impact → Quote fresh under the spec's `hm-` classes, using the 3 captured asset IDs; (5)
 verify render in the Designer (HARD RULE #1) and across all 4 breakpoints against the spec's own
 mockup renders (HARD RULE #2); (6) publish staging, document, commit.
+
+### 2026-12-03 — §431: Hinman-home built end-to-end — nav forked, content-body built, verified, published
+
+**User cleared the build with "OK go." (then, after a session hiccup, re-sent the full original brief
+verbatim — already fully captured in §430, nothing new in it).** Executed the full plan from §430 in
+one continuous pass. Documenting what actually happened, including two real bugs found and fixed
+during verification.
+
+**Nav components — duplicated, forked, re-skinned, swapped in:**
+- `Main Nav — MPPM` (`293803d4-d6a3-d8ce-d12b-dbb3cb50da64`) → duplicated to **`Main Nav — Hinman`**
+  (`a2bf5ba9-2e27-bbe7-919d-7e962c11a4f7`, group "Hinman"). Forked the 7 `mppm-hdrprog*` identity-band
+  classes to standalone `hm-hdrprog*` classes (exact property copies), re-pointed the tagline/badge
+  elements to them. Deleted the Admissions/Academics dropdowns and the EXPERIENCE/BLOG/PRODUCT@UMD
+  links (none belong in Hinman's flat HOME/COMPANIES/TEAM/ALUMNI+APPLY nav per the spec). Added
+  COMPANIES/TEAM/ALUMNI as new `if-nav-link` links (anchored "before" the Apply button, in order, since
+  Webflow rejects anchoring moves/inserts against a Component Instance sibling — anchoring against a
+  plain element instead is the established workaround, HARD RULE #13). Repointed HOME, the name-lockup
+  link, and APPLY to the correct Hinman pages. **Gotcha hit and fixed:** `data_element_builder`'s inline
+  `set_link` on a freshly-created element silently did not apply (element created fine, but
+  `query_elements` afterward showed no `link` key at all) — fixed by following up with a separate,
+  dedicated `data_element_tool.set_link` call per element, which worked correctly; always re-verify a
+  just-created link by re-querying, never trust the creation response alone.
+- `Bottom Nav — MPPM` (`7387081d-22b4-7874-366d-9b38c539b0fe`) → duplicated to **`Bottom Nav — Hinman`**
+  (`5964b69d-114b-8f92-b62e-e1fa3ec79e0d`). Forked `mppm-botnav-sec/-accent/-row/-link` → `hm-botnav-*`
+  (including the link's `:hover` pseudo). Reused the 5 existing link elements (didn't delete+recreate):
+  retexted/relinked to HOME/COMPANIES/TEAM/ALUMNI/APPLY, deleted the 2 extra ones (Blog, Product@UMD).
+- Both new instances inserted next to their MPPM-named originals (anchored against a plain non-component
+  sibling — the header's HtmlEmbed, and the learnmore section, respectively — since the originals
+  themselves couldn't be the anchor), verified in place, **then** the old MPPM instances removed as
+  separate, subsequent calls (never batched with the insert, per HARD RULE #13).
+- Both components still carry a set of unused legacy component PROPS (Text 1-9/Link 1-6, values like
+  "Mtech Ventures"/"Incubator"/"Impact" — leftover from the Ventures→MPPM→Hinman duplication chain,
+  confirmed `hasOverride:false` on all, not bound to anything in the actual rendered elements). Left
+  alone — harmless, out of scope, matches precedent of not touching unrelated vestigial cruft.
+
+**4 stub pages created** (title/slug, all `draft:true`, matching the Library-page precedent for
+not-yet-content-ready pages): Companies (`6b11c02fb75c29da1f5ac65a`/`hinman-companies`), Team
+(`6b11c02f5c31100c300888d0`/`hinman-team`), Alumni (`6b11c03070270f90b3dbe3e7`/`hinman-alumni`), Apply
+(`6b11c031dfb136b67462dec8`/`hinman-apply`) — needed because the nav's own COMPANIES/TEAM/ALUMNI/APPLY
+links have to point somewhere real, and these pages don't exist anywhere yet (this is the first Hinman
+page). All 4 are empty shells awaiting their own future layout-guide spec.
+
+**Old MPPM placeholder body deleted:** all 11 `mppm-hero-sec` → `mppm-learnmore-sec` sections removed,
+plus 2 now-orphaned MPPM-only HtmlEmbeds (`mppm-goldbars` scroll-bar animation keyed to classes that no
+longer exist; a `#get-connected` scroll-handler for a form section that no longer exists) — both read
+and confirmed dead before deleting, not assumed.
+
+**Content-body built fresh, 4 sections, all new `hm-`-prefixed classes, full property sets per the
+spec (E0–E78), each section as one single nested `data_element_builder` call:**
+- **Hero** (`hm-hero-section`): black bg, flex row (built as flex per the spec's own "BUILD AS FLEX (no
+  grid)" annotation — children `flex:1.06 1 0%` / `flex:0.94 1 0%`), kicker + H1 "Hinman CEOs Program" +
+  gold rule + lead paragraph on the left; `home-fiscalnote-nyse.jpg` with figcaption + red/gold accent
+  bars on the right. Stacks to column at the `small` (≤767) breakpoint, matching this project's existing
+  flagship-hero convention (CLAUDE.md §2).
+- **Overview** (`hm-overview-section`): white bg, H2 "Overview" + 3 paragraphs (built as 3 separate
+  elements sharing one class, per the spec's own "repeated items share one class" convention — the
+  spec's tree only showed one representative `p-1`, but the visual mockup clearly shows 3 visually
+  distinct paragraphs) + red "Stay tuned…" line, `hinman-logo.png` on the right. Stacks at `medium`
+  (≤991) — earlier than the hero — matching the spec's own tablet mockup exactly.
+- **Impact** (`hm-impact-section`): red bg, flex row (`flex-wrap:wrap`) of 3 stats (100+/STARTUPS
+  LAUNCHED, $1B+/INVESTMENT RAISED, $10B+/TOTAL VALUATIONS), each a clamp-sized number (explicitly
+  spec-authorized clamp usage — "a big standalone stat number" is the named exception in the corrected
+  2026-11-03 design-principles rule) + gold rule + label.
+- **Quote** (`hm-quote-section`): gold bg, `home-casalena-headshot.jpg` (red left border) on the left,
+  quote-mark glyph + italic Georgia blockquote + attribution (Anthony Casalena, CEO and Founder of
+  Squarespace, Hinman CEOs Alumnus '05) on the right. Stacks at `small` (≤767), matching the spec's
+  phone-horizontal mockup.
+- **Naming note:** the spec's own class list reuses the literal name `.hm-split` for both Overview's and
+  Quote's split-row wrapper, with two genuinely different property sets — impossible as one real class.
+  Built as two separate classes instead (`hm-overview-split`, `hm-quote-split`), each with its own
+  correct values; this is clearly what the spec intended (every other section follows
+  `hm-<section>-<name>`), just a labeling shorthand in the doc itself.
+
+**Two real responsive bugs found by a full-width sweep (21 widths, 320–1600px, via a local Playwright
+harness built from the published page's own HTML + compiled CSS — the live site itself still isn't
+directly reachable from headless Chromium per the documented proxy-TLS limitation, §3) — neither would
+have been caught by only checking the 4 canonical breakpoint numbers, confirming why HARD RULE #2
+insists on the full continuous sweep:**
+1. **`hm-quote-bar` overflowed the viewport at every width from 1280px down to the `small` stacking
+   point, up to several hundred px at the narrow end.** Root cause: it was built exactly as the spec's
+   own desktop-only authored CSS specified — `width:calc(100% + 480px)`, positioned inside the
+   430px-wide `hm-quote-photo` column — a FIXED 480px bleed that made sense only at the one width
+   (1240px row) the spec was authored against; as the viewport narrows, that same fixed bleed increasingly
+   overshoots the section's own right edge. **Fixed by moving the element** (via `move_element`,
+   anchored "after" `hm-quote-photo`, a plain div) **to be a direct child of `hm-quote-split` instead of
+   `hm-quote-photo`**, and changing its class from a fixed-bleed `width:calc()` to plain `left:0;right:0`
+   (with `position:relative` added to `hm-quote-split` so the absolute positioning anchors correctly).
+   Same visual result (a bar spanning the full row, flush at the bottom) at every width, zero overflow,
+   with no fixed-pixel arithmetic left to break. Re-verified: 0 overflowing elements at all 21 widths
+   after the fix (was failing at every width from 320–800px before it).
+2. **The 3 impact stats collapsed to a single column (3 stacked rows) at 430px and narrower, when the
+   spec's own Phone-Vertical (479px) mockup clearly shows "2 stats on top, 1 below."** Root cause:
+   `hm-impact-div-1`'s `flex-basis:200px` (copied directly from a literal reading of the spec) was too
+   wide for 2 items + gap to fit inside a 479px viewport's padded content area — the wrap happened one
+   step earlier than intended. **Fixed by reducing `flex-basis` to `150px`** — re-verified: now holds
+   the 2-up arrangement from 991px down through 375px (comfortably covering the 479px reference width
+   with margin), only cascading to full single-column at 360px and narrower, which is a reasonable
+   further reflow for genuinely tiny phones per HARD RULE #2's own "use the freed-up space well, don't
+   just avoid overflow" standard — not a bug.
+
+**Designer-canvas visual check (HARD RULE #1/#3 item 5): attempted 3 times (the whole page body, the
+Hero section alone, the Impact section alone) — `element_snapshot_tool` failed all 3 with a bare
+`{"status":false}`, no further detail.** Per HARD RULE #3's own explicit instruction, this is being
+stated plainly rather than silently skipped: **the native Designer-canvas snapshot is still outstanding
+on this page** — most likely the user's own Designer tab isn't currently open to Hinman-Home (the
+established `OPEN [Page-name] PAGE.` convention exists for exactly this), though a transient Bridge App
+drop is also possible. **In its place, the documented fallback was used and was thorough, not a token
+substitute:** published to the `claude-accessed-migration-interface-sit.webflow.io` staging subdomain
+(`customDomains` omitted — this master site has no custom domain of its own to accidentally hit), the
+live page's actual HTML + compiled CSS fetched fresh via `curl` through the proxy, loaded into real
+headless Chromium, and checked at 21 widths from 320–1600px (zero horizontal overflow at every one,
+after the two fixes above) plus full-page screenshots at all 4 canonical breakpoints (1280/991/767/479),
+visually reviewed and confirmed to closely match the spec's own mockup renders at each. **If the user
+wants the native Designer-canvas check completed too, it just needs their Designer tab opened to
+Hinman-Home and a retry of `element_snapshot_tool`.**
+
+**Sanity-checked the live published HTML directly:** zero remaining `mppm-` references anywhere in the
+page (confirms the old body/nav content was fully and cleanly removed, nothing orphaned); HOME/
+COMPANIES/TEAM/ALUMNI/APPLY all present (desktop row + mobile-menu duplicate, both expected); all 3
+stat figures present; Casalena attribution present twice (quote + alt text, expected).
+
+**Status: built, both discovered bugs fixed, verified responsive-correct across the full practical
+width range via the documented real-browser fallback, published to staging. The one still-open item is
+the native Designer-canvas snapshot check, blocked on the snapshot tool returning `{"status":false}`
+on every attempt — not silently skipped, explicitly called out here and to the user.**
