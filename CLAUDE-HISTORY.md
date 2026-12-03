@@ -15005,3 +15005,70 @@ stat figures present; Casalena attribution present twice (quote + alt text, expe
 width range via the documented real-browser fallback, published to staging. The one still-open item is
 the native Designer-canvas snapshot check, blocked on the snapshot tool returning `{"status":false}`
 on every attempt — not silently skipped, explicitly called out here and to the user.**
+
+### 2026-12-03 — §432: Hinman-home — two post-build corrections (Bottom Nav instance removed; stray black quote-bar removed)
+
+Same day as §430–§431 (the Hinman-home build), the user sent two further, separate, explicit
+correction requests after reviewing the shipped page. Both executed directly (HARD RULE #27 — no
+delegation), both verified live, both published.
+
+**Correction 1 — remove the Bottom Nav.** User: *"we won't need that 'bottom nav' menu (the one
+right above the footer) on this site you can get rid fo that."* Per HARD RULE #19, re-fetched the
+page's current element tree fresh (not from memory) before acting — confirmed the "Bottom Nav —
+Hinman" ComponentInstance (element `e6e34ec2-a0d4-2eba-48a5-859095c13e43`, component
+`5964b69d-114b-8f92-b62e-e1fa3ec79e0d`) was still the second-to-last body child, directly before
+Footer. Removed the INSTANCE only, via `remove_element` — the component DEFINITION itself was left
+alone (harmless, zero cost sitting unused in the Components panel; matches this project's own §11
+precedent of not over-cleaning when there's no real benefit). Re-verified via a fresh `get_all_elements`
+(depth 1): page body now runs `if-header → hm-hero-section → hm-overview-section →
+hm-impact-section → hm-quote-section → Footer` with nothing between Quote and Footer.
+**Standing decision, recorded here so it's never silently reintroduced:** Bottom Nav is NOT part of
+Hinman's design — do not insert "Bottom Nav — Hinman" on any future Hinman page (Companies, Team,
+Alumni, Apply, or anything later) unless the user explicitly asks for it back.
+
+**Correction 2 — remove a stray black bar across the bottom of the gold Quote section.** User sent a
+screenshot (a solid gold/yellow band with a crisp black horizontal stripe along its very bottom edge)
+and said: *"Get rid of this black bar on the bottom of the yellow section."* Queried every `hm-`
+style with properties to find the culprit fast: `hm-quote-section` (the section itself) has
+`background-color:#ffd200` (Maryland Gold — confirms "the yellow section" = the Quote section), and
+`hm-quote-bar` had `position:absolute;left:0px;right:0px;bottom:0px;height:10px;
+background-color:#000000` — a full-width, 10px-tall, solid BLACK strip pinned to the bottom of its
+parent. `query_elements` (style filter `hm-quote-bar`) confirmed exactly **one** match, a plain
+`aria-hidden="true"` div with no content/link/children — safe to delete outright with zero other
+consequences. **Root-cause note, so this isn't misread as a regression from §431's own fix:** this bar
+was always intended to span the full row — §431's bug-fix #1 had deliberately moved it from being
+nested inside the 430px `hm-quote-photo` column out to be a direct child of the full-width
+`hm-quote-split` row (replacing a fixed-pixel `width:calc(100% + 480px)` bleed with plain
+`left:0;right:0`) specifically so it would correctly span the whole section at every viewport width
+instead of overflowing at some and falling short at others — that fix was correct and is not what's
+being undone here. The only actual defect was that this decorative bar was black, full-width, and
+sitting directly on top of a gold section, reading as an unwanted stripe — and the user's instruction
+was unambiguous removal ("get rid of"), not a recolor, so the element was deleted outright rather than
+restyled. Removed via `remove_element` (element `6962143d-c907-073e-abff-71fdc6a204bc`), then removed
+the now-orphaned `hm-quote-bar` style object too (`remove_style` — safe here specifically because the
+prior query had already confirmed a unique, non-duplicated style name with exactly one user, unlike
+the duplicate-style-object risk HARD RULE #3 otherwise warns about).
+
+**Verification (both corrections, together):** published to the `claude-accessed-migration-interface-
+sit.webflow.io` staging subdomain (`publish_site`, `customDomains` omitted — this master site has no
+custom domain to accidentally hit). Fresh `curl` of the live published `/hinman-home` page (through the
+proxy, per §3's documented pattern) confirmed **zero** occurrences of `hm-quote-bar` and **zero**
+occurrences of `hm-botnav`/"Bottom Nav" anywhere in the served HTML. Downloaded the freshly-compiled
+CSS, swapped it into a local copy of the live HTML (stripping the blocking `integrity` attribute per
+the established offline-harness pattern), and ran a Playwright script against it at 1280/991/767/479px:
+confirmed at every width that `document.querySelector('.hm-quote-bar')` is `null`,
+`hm-quote-section`'s computed `background-color` is still correctly `rgb(255,210,0)` (`#ffd200`), and
+`document.body.children` runs exactly `if-header, hm-hero-section, hm-overview-section,
+hm-impact-section, hm-quote-section, if-footer` (plus trailing `SCRIPT` tags) — i.e. Quote flows
+straight into Footer with nothing in between. Screenshotted the Quote section alone at 1280px and
+479px (both show a clean gold block, white quote card, no black stripe anywhere) and the full page at
+1280px (confirms no gap or leftover whitespace where Bottom Nav used to sit, and every other section
+still renders correctly). `element_snapshot_tool` was retried once more on the Quote section —
+returned the same bare `{"status":false}` as every attempt in §431 — so the native Designer-canvas
+check remains the one outstanding item on this page, unchanged from before; the real-browser fallback
+above was used again in its place, per HARD RULE #3's own explicit instruction to state this plainly
+rather than skip it.
+
+**Status: both corrections verified live and published. Hinman-home's content is otherwise unchanged
+from §431 — Hero/Overview/Impact/Quote all intact, only the Bottom Nav instance and the one decorative
+bar were removed.**

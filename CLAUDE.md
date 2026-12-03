@@ -1002,10 +1002,21 @@
   (`hinman-companies`/`hinman-team`/`hinman-alumni`/`hinman-apply` — empty shells awaiting their own
   future spec). Two real responsive bugs found by a full 21‑width sweep and fixed (an overflowing
   decorative bar; the impact‑stats row collapsing to single‑column one breakpoint too early) —
-  verified zero overflow 320–1600px after the fix. Published to staging. **One item still open:**
-  the native Designer‑canvas snapshot check (`element_snapshot_tool`) failed 3/3 attempts
-  (`{"status":false}`) — likely needs the user's own Designer tab opened to Hinman‑Home first, then a
-  retry. **Full build log, every class/ID, the bug root‑causes and fixes: CLAUDE‑HISTORY.md §430–§431
+  verified zero overflow 320–1600px after the fix. **⚠️ Two post‑build corrections, same day, both
+  user‑requested:** (1) the "Bottom Nav — Hinman" component **instance was removed from this page**
+  (user: "we won't need that 'bottom nav' menu… on this site") — the component DEFINITION still
+  exists (harmless, unused), but **Bottom Nav is NOT part of Hinman's design** — do not insert it on
+  any future Hinman page either, unless the user explicitly asks for it back. (2) a stray 10px solid
+  **black** `hm-quote-bar` div (absolute, `left:0;right:0;bottom:0`) was found spanning the full
+  width of the bottom of the gold (`#ffd200`) Quote section, reading as an ugly black stripe across
+  the yellow — user: "Get rid of this black bar." Removed the element AND its now‑orphaned style.
+  Verified via fresh live‑HTML fetch (0 occurrences of `hm-quote-bar`/Bottom Nav in the published
+  page) + Playwright screenshots at 1280/991/767/479px (clean gold section, no bar; page now flows
+  straight from Quote section to Footer). Published to staging. **One item still open:** the native
+  Designer‑canvas snapshot check (`element_snapshot_tool`) failed on every attempt across both build
+  and correction passes (`{"status":false}`) — likely needs the user's own Designer tab opened to
+  Hinman‑Home first, then a retry; real‑browser verification was used as the documented fallback each
+  time. **Full build log, every class/ID, the bug root‑causes and fixes: CLAUDE‑HISTORY.md §430–§432
   — read those before touching this page again.** Next: whatever the user hands over for
   Companies/Team/Alumni/Apply, or further Hinman pages.
 - **⭐ PRIORITY SHIFT (2026‑09‑25): active build work now happens directly in the spun‑off "Idea Factory" site, not this master site.** The Idea Factory sub‑site was duplicated out of this master site today specifically to meet an external hosting/domain‑connection deadline (site ID `6ab68d5e2db5d054067d314b`, see §2 for the full current site‑landscape reference). The user made the deliberate call to finish building the remaining Idea Factory content **directly inside that spun‑off site** rather than completing it here and porting it over afterward — write access there is now explicitly authorized (HARD RULE #16's one pinned exception). **This master site (`6a316b1a0f02a4cda75a50e7`) is still the site every other current task in this file refers to** (I‑Corps CMS migration, etc.) — only NEW work specifically continuing the Idea‑Factory flagship build (remaining nav pages' real content, anything past the placeholder shells already shipped here) moves to the spun‑off site from this point forward. **Shared‑code discipline (HARD RULES #17/#18) applies with full force there too** — it's now an independent site like every other spin‑off, and per‑spin‑off segregation is what was explicitly re‑confirmed on this date. When something in the shared `idea-factory.css`/`.js` genuinely needs to change to support Idea‑Factory‑specific work, add a new block in that same file gated so it only ever fires on that one site (by a selector/class/attribute unique to it) — never edit the existing shared logic that every other site still relies on, unless the change is a same‑hooks, internal‑only fix per HARD RULE #18's own carve‑out.
