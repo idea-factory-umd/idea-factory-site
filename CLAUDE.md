@@ -993,6 +993,36 @@
 
 ## 0. STATUS — where things stand right now
 
+- **⭐⭐ CURRENT ACTIVE PRIORITY (2026‑12‑03): new spinoff "Hinman CEOs Program" ("Hinman") — Home
+  page build, AWAITING USER GO‑AHEAD — do not build anything on this page until explicitly cleared.**
+  Built here in the master site first (same pattern as every prior spinoff), pageId
+  `6b11b0daf145ea202c960abe` — the user created it by duplicating MPPM‑Home (confirmed via
+  `get_all_elements`: `if-header` holding ComponentInstance "UMD Bar" + ComponentInstance "Main Nav
+  — MPPM" + an HtmlEmbed, then body sections still on MPPM's own `mppm-*` classes, then
+  ComponentInstance "Bottom Nav — MPPM" + ComponentInstance "Footer" + 2 more HtmlEmbeds). **Full
+  pixel‑exact build spec = `01-Home-spec.pdf`** (Dropbox layout guide, 8 pages, read in full — full
+  content inventory + exact desktop CSS for every element E0–E78 + scaled Tablet/Phone‑H/Phone‑V
+  mockups — saved to CLAUDE‑HISTORY.md §430, read that entry before touching this page). **Scope,
+  user‑explicit:** the spec covers ONLY the site identity band (logo row) + red main nav + the
+  content‑body (Hero → Overview → Impact/stats → Quote) — it explicitly EXCLUDES the black
+  UMD/Clark‑School top bar (= the existing "UMD Bar" component — leave untouched) and the footer
+  (= existing "Footer" component — leave untouched, directly after Quote). **Nav/Bottom‑Nav are
+  genuine Components, not page classes — DUPLICATE "Main Nav — MPPM"/"Bottom Nav — MPPM" into new
+  "Main Nav — Hinman"/"Bottom Nav — Hinman" components, repoint this page's two instances, and edit
+  content ONLY on the new copies — never edit the MPPM‑named components in place** (doing so would
+  corrupt MPPM's real nav sitewide, since Components are shared‑by‑instance; mirrors the
+  already‑established per‑spinoff pattern, e.g. "Main Nav — UMD I‑Corps"). **The content‑body is
+  wholesale‑rebuilt fresh under brand‑new `hm-`‑prefixed classes exactly as the spec names them**
+  (per convention #3 below) — the current `mppm-*`‑classed placeholder content in the body is
+  deleted and replaced, never restyled in place (restyling it would corrupt MPPM‑Home, now a
+  protected historical artifact per HARD RULE #29). **3 images already confirmed uploaded +
+  asset‑ID‑captured for this page** (site `6a316b1a0f02a4cda75a50e7`): `hinman-logo.png`
+  (`6b11afb292678e921a8e6d3a`), `home-fiscalnote-nyse.jpg` (`6b11afb21527ff49d23d57d3`),
+  `home-casalena-headshot.jpg` (`6b11afb2f145ea202c9556c2`). ~40 further assets are already uploaded
+  for FUTURE Hinman pages (Companies/Team/Alumni) — not needed for this Home pass. **Build rules
+  from the spec:** no CSS grid anywhere in body content (flex equivalents only — matches HARD RULE
+  #12a already), no `border-radius` anywhere inside `main`, no black outlines/black horizontal
+  rules. **STATUS: confirmed with user, documented, AWAITING EXPLICIT "GO."**
 - **⭐ PRIORITY SHIFT (2026‑09‑25): active build work now happens directly in the spun‑off "Idea Factory" site, not this master site.** The Idea Factory sub‑site was duplicated out of this master site today specifically to meet an external hosting/domain‑connection deadline (site ID `6ab68d5e2db5d054067d314b`, see §2 for the full current site‑landscape reference). The user made the deliberate call to finish building the remaining Idea Factory content **directly inside that spun‑off site** rather than completing it here and porting it over afterward — write access there is now explicitly authorized (HARD RULE #16's one pinned exception). **This master site (`6a316b1a0f02a4cda75a50e7`) is still the site every other current task in this file refers to** (I‑Corps CMS migration, etc.) — only NEW work specifically continuing the Idea‑Factory flagship build (remaining nav pages' real content, anything past the placeholder shells already shipped here) moves to the spun‑off site from this point forward. **Shared‑code discipline (HARD RULES #17/#18) applies with full force there too** — it's now an independent site like every other spin‑off, and per‑spin‑off segregation is what was explicitly re‑confirmed on this date. When something in the shared `idea-factory.css`/`.js` genuinely needs to change to support Idea‑Factory‑specific work, add a new block in that same file gated so it only ever fires on that one site (by a selector/class/attribute unique to it) — never edit the existing shared logic that every other site still relies on, unless the change is a same‑hooks, internal‑only fix per HARD RULE #18's own carve‑out.
 - **⚠️⚠️ MPPM HAS NOW ACTUALLY SPUN OFF — READ HARD RULE #29 BEFORE ACTING ON ANYTHING "MPPM" (2026‑11‑16).** The entire MPPM build block below describes work done **on THIS master site** (`6a316b1a0f02a4cda75a50e7`), back when MPPM was still being built here pre‑spinoff — every pageId/elementId named below is a MASTER‑SITE id. **That phase is over.** The independent MPPM site (`6afb5f248e7d4b4975da8c4e`, shortName `mppm-if`) is now connected AND write‑authorized (§2, HARD RULE #16/#29), and per HARD RULE #29, an unqualified "MPPM" from here on means **that** site, not this one. Treat everything below as the historical record of how the content now living on the spun‑off site was originally built — valuable for understanding WHY something looks the way it does, but **not** a set of live ids to write to unless the user explicitly says "on the master/Claude site." Any NEW MPPM work (content, styling, bug fixes) happens on the new site; re‑derive its element/style/page ids fresh there (HARD RULE #19) rather than reusing any id from the block below.
 - **⭐ NEW SPINOFF KICKED OFF (2026‑10‑27): "MPPM" (Masters of Professional Studies in Product Management), build in progress.** Built here in this master site first (same framework/process as every prior spinoff — ASPIRE/MIPS/CBSCF/Ventures/UMD I‑Corps/Minor all used this exact pattern), then duplicated out to its own independent site once complete. Source material = a series of annotated layout‑guide PDFs the user provides one at a time; the first (Home) is already in hand (`MPPM-Home-layout-guide.pdf`, saved to scratchpad) and its starting page already exists — a duplicate of ASPIRE‑Home (same header glyph), pageId `6ae12919b1185f38e861155f`, already correctly titled/slugged `mppm-home`. Images are already uploaded to this master site's assets (confirmed present, e.g. `mppm-hero.jpg`, the faculty/testimonial/feature photos, etc.).

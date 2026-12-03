@@ -14735,3 +14735,148 @@ through failure; one landing function covering click/direct-load/popstate as a s
 never scheduling a follow-up correction scroll at all) into a permanent, always-apply standing rule
 for any future anchor-link work on this project, pointing at this page's embed as the literal
 reference implementation to copy rather than re-derive.
+
+### 2026-12-03 — §430: New spinoff kicked off: "Hinman CEOs Program" ("Hinman") — Home page build, full spec captured, standing by for go-ahead
+
+**What's happening.** A new spinoff, "Hinman CEOs Program" (shorthand "Hinman" — UMD's student
+entrepreneurship/startup-accelerator program), begins the same way every prior spinoff did: built
+first in this master site (`6a316b1a0f02a4cda75a50e7`), then duplicated out to its own independent
+Webflow site once complete. The user created the starting page by duplicating MPPM-Home inside this
+master site — pageId `6b11b0daf145ea202c960abe` — and handed over the first page's complete
+layout-guide spec (a PDF) plus a screenshot of ~40 image assets already uploaded to this site's asset
+library for this and future Hinman pages. This entry captures the full brief in substance so a
+compaction or interruption never loses it (the user explicitly asked for this, having had to repeat
+the instructions once already after an untimely compaction).
+
+**Confirmed via `get_all_elements` (siteId `6a316b1a0f02a4cda75a50e7`, pageId
+`6b11b0daf145ea202c960abe`):** the page is a structural duplicate of MPPM-Home. `<body>` →
+`<header class="if-header">` holding, in order: ComponentInstance **"UMD Bar"**, ComponentInstance
+**"Main Nav — MPPM"**, one `HtmlEmbed` — then a sequence of `<section>`s still wearing MPPM's own
+classes (`mppm-hero-sec`, `mppm-hero-info-sec`, `mppm-stats-sec`, `mppm-why-sec` + 2 HtmlEmbeds,
+`mppm-curric-sec`, `mppm-feat-sec`, `mppm-fac-sec`, `mppm-test-sec`, `mppm-tui-sec`,
+`mppm-launch-sec`, `mppm-learnmore-sec`) — then ComponentInstance **"Bottom Nav — MPPM"**,
+ComponentInstance **"Footer"**, and 2 more `HtmlEmbed`s (one tagged `data-embed="mppm-goldbars"`).
+None of this has been touched yet.
+
+**The spec: `01-Home-spec.pdf`** (Dropbox-delivered layout guide, downloaded and read in full — 8
+pages, saved at the session scratchpad; the user holds the original). It is an unusually precise
+build document — read it directly if deeper values are ever needed beyond what's summarized here.
+Its own header states:
+
+- **Page:** Webflow page name "Home", no slug (the site's actual home page), live URL
+  `https://www.hinmanceos.umd.edu/`, page height 2348px at desktop.
+- **Scope, explicit:** covers everything from the site identity band (logo row) and the red main
+  nav down to the last section above the footer. **NOT covered, insert the existing Webflow Library
+  components unchanged:** (1) the black top bar (University of Maryland | A. James Clark School of
+  Engineering), 41px tall on desktop, sitting above the identity band — the existing **"UMD Bar"**
+  component instance already on the page; (2) the footer, directly after the last section — the
+  existing **"Footer"** component instance already on the page. **Both stay exactly as they are,
+  never touched.**
+- **Breakpoints:** Desktop = base, 992px+ (measured at 1280px); Tablet = 991px and below;
+  Phone-Horizontal = 767px and below; Phone-Vertical = 479px and below. Webflow's own native cascade
+  (styles set on Desktop apply downward; each breakpoint table only lists what changes relative to
+  the one above it).
+- **Build rules, explicit:** no CSS grid anywhere in page-body content — wherever the spec's own
+  source uses `display:grid`, build the flex equivalent instead (already matches HARD RULE #12a's
+  standing default). No `border-radius` anywhere inside `main`. No black outlines or black
+  horizontal rules anywhere.
+- **New classes:** every class the spec calls for creating is already prefixed `hm-` (Hinman's own
+  program-page prefix, e.g. `hm-hero-section`, `hm-overview-section`, `hm-impact-section`,
+  `hm-quote-section`) — already matches CLAUDE.md convention #3's per-program-page namespacing (bare
+  program-name prefix, never `program-page-hinman-…`), so the spec's own class names are used
+  verbatim, no translation needed. Existing shared classes the spec references (`if-id-band`,
+  `if-navbar`, `if-input`, etc.) are kept as-is.
+
+**Full content inventory (per HARD RULE #6 — every discrete element, transcribed, not
+approximated):**
+
+1. **Site identity band (logo row, E0–E18):** Idea Factory logo (links to
+   `https://ideafactory.umd.edu`) · a divider · the "Hinman CEOs Program" name lockup (links to `/`,
+   internal) with a gold underline rule beneath it · a "Blueprint" stage-cluster (a small icon + the
+   word "Blueprint") · a divider · a search band (magnifying-glass icon + text input, placeholder
+   "Search the Idea Factory").
+2. **Main nav (E19–E26):** sticky red bar, links **HOME** (→ `/`), **COMPANIES** (→ `/companies`),
+   **TEAM**, **ALUMNI** (siblings of the same pattern), plus a gold **APPLY** button (→ `/apply`).
+3. **Hero section (`.hm-hero-section`, E28–E41):** black background, 2-column layout (build as
+   flex, ratio ≈1.06fr/0.94fr, never CSS grid). Left column: gold uppercase kicker **"HINMAN CEOS
+   STARTUP ACCELERATOR"**, H1 **"Hinman CEOs Program"**, a short gold rule, lead paragraph:
+   *"Established in 1999 as a living-learning entrepreneurship program, the new Hinman CEOs Program
+   evolved in 2024 to the Hinman CEOs Startup Accelerator."* Right column: photo
+   `home-fiscalnote-nyse.jpg` (asset id `6b11afb21527ff49d23d57d3`) with figcaption *"FiscalNote
+   founders going public on NYSE in 2022. Photo Credit: NYSE"* over a gradient scrim, plus a thin red
+   vertical accent bar and a gold corner accent — both decorative, absolutely positioned.
+4. **Overview section (`.hm-overview-section`, E42–E51):** white background, split layout. Left: H2
+   **"Overview"**, three paragraphs (founding story / program description / flexibility-by-design —
+   full text already in the spec, to be transcribed verbatim when built, not paraphrased), then a
+   short red line: *"Stay tuned. The next chapter of Hinman CEOs is coming soon."* Right: the Hinman
+   CEOs Program logo image, `hinman-logo.png` (asset id `6b11afb292678e921a8e6d3a`).
+5. **Impact/stats section (`.hm-impact-section`, E52–E65):** red background, a flex row (never
+   grid) of exactly 3 stats, each a big bold white number + a short gold rule + a white uppercase
+   label: **"100+ / STARTUPS LAUNCHED"**, **"$1B+ / INVESTMENT RAISED"**, **"$10B+ / TOTAL
+   VALUATIONS"** (confirmed legible directly from the spec's own desktop/tablet/phone mockup
+   renders). The HTML-tree page shows only the first stat's subtree in full (the document's own
+   "repeated items show the first in full" convention) — the other two reuse the identical
+   `.hm-impact-div-1`/`.hm-impact-p-1`/`.hm-impact-div-2`/`.hm-impact-p-2` classes with their own
+   text.
+6. **Quote section (`.hm-quote-section`, E66–E78):** gold background, split layout. Left: photo
+   `home-casalena-headshot.jpg` (asset id `6b11afb2f145ea202c9556c2`) with a red left-border bar and
+   a black bottom bar (both decorative). Right: a large red quote-mark glyph, then an italic Georgia
+   blockquote: *"The Hinman CEOs Program is a great facilitator of ideas. It fosters a professional
+   way of thinking about business, and exposes you to things you wouldn't otherwise see."* —
+   attribution **"Anthony Casalena"** / "CEO and Founder of Squarespace" / "Hinman CEOs Alumnus '05".
+
+**Assets already uploaded and confirmed present** (site `6a316b1a0f02a4cda75a50e7`, via
+`list_assets`; IDs captured now so later building doesn't need to re-search): `hinman-logo.png` →
+`6b11afb292678e921a8e6d3a`; `home-fiscalnote-nyse.jpg` → `6b11afb21527ff49d23d57d3`;
+`home-casalena-headshot.jpg` → `6b11afb2f145ea202c9556c2`. These 3 are the only images this Home
+page needs. ~40 further assets are already uploaded too (portfolio-company logos —
+`logo-alertus.jpg`, `logo-beehiiv.png`, `logo-dvash.png`, `logo-nitra.svg`, `logo-zentail.png`, etc.
+— plus `apply-brian-hinman.jpg`, `companies-cupids-cup.jpg`, `alumni-fund.jpg`, `alumni-gala.jpg`,
+`alumni-waldstreicher.jpg`, `team-dandrea.jpg`, `team-gilbert.jpg`, `team-sherman.jpg`,
+`team-beehiiv-founders.jpg`, `mppm-faculty-green.jpg`, `mppm-faculty-pratt.jpg` [filenames kept
+exactly as the user named them, per the standing "asset filenames are never renamed for a spinoff"
+convention] — clearly staged for the Companies/Team/Alumni nav pages that will follow this Home
+page; not needed for this pass, not yet cross-checked against any spec since no spec for those pages
+exists yet).
+
+**Critical build-scope instructions from the user, standing for the whole Hinman build (not just
+this page):**
+
+- The *customary shared elements* — footer, the black UMD/Clark-School top bar — **remain shared,
+  untouched, never re-invented.** These map to the existing **"UMD Bar"** and **"Footer"** component
+  instances already on the page.
+- **Do NOT rebuild the nav/header from scratch — modify the copied content that's already there.**
+  This means **"Main Nav — MPPM"** and **"Bottom Nav — MPPM"** (both genuine Webflow Components,
+  confirmed via `get_all_elements`, not just page-level classes) must have their *content* changed
+  to Hinman's own branding/links (logo lockup text, nav link labels/hrefs, bottom-nav column
+  labels/links) — **but never by editing those two components in place**, since a Component
+  definition is shared by every instance of it sitewide; editing "Main Nav — MPPM" directly would
+  silently corrupt MPPM's own real navigation wherever that exact component is instanced. **The
+  correct procedure (already established precedent on this project, e.g. "Main Nav — UMD I-Corps"
+  being its own independent per-site component): duplicate "Main Nav — MPPM" → a new "Main Nav —
+  Hinman" component, and "Bottom Nav — MPPM" → a new "Bottom Nav — Hinman" component; repoint this
+  page's two ComponentInstance elements to the new components; edit content only on the new,
+  Hinman-only copies.** This is the "rename the pieces so styling them there doesn't mess anything
+  up on the page they were copied from" instruction, applied correctly to the fact that these two
+  particular retained pieces are Components, not ordinary classes.
+- **Only the layout guide's spec governs the content-body** (the part between the hero and the
+  footer, read broadly here to include the hero itself since the spec's own scope note places Hero
+  inside what it covers) — **primarily**, per the user's own qualifier, leaving room for the
+  Hero/nav/identity-band pieces to also draw on the spec (they do: E0–E41 above).
+- **The content-body's current MPPM-classed elements (`mppm-hero-sec` through `mppm-learnmore-sec`)
+  are not restyled in place** — doing so would corrupt live MPPM-Home style objects shared by
+  literal class-name identity within this same site (MPPM-Home is now a protected, superseded
+  historical artifact per HARD RULE #29, left exactly as it is). Instead, this entire stretch is
+  **deleted and rebuilt fresh** under the brand-new `hm-`-prefixed classes the spec already names —
+  so no fork-then-repoint step is needed here the way it is for the two Nav components (which must
+  persist structurally, just re-skinned, hence duplicate-the-component rather than
+  delete-and-rebuild).
+
+**Status: confirmed back to the user, fully documented here, git-committed. AWAITING THE USER'S
+EXPLICIT "GO" — no element, style, or component write has been made on this page yet.** When
+cleared to proceed, build order should be: (1) duplicate the two MPPM-named components into
+Hinman-named ones and repoint this page's instances; (2) rebuild the identity band + main nav
+content inside the new components; (3) delete the old `mppm-*` body sections; (4) build Hero →
+Overview → Impact → Quote fresh under the spec's `hm-` classes, using the 3 captured asset IDs; (5)
+verify render in the Designer (HARD RULE #1) and across all 4 breakpoints against the spec's own
+mockup renders (HARD RULE #2); (6) publish staging, document, commit.
