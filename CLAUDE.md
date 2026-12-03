@@ -1002,7 +1002,7 @@
   (`hinman-companies`/`hinman-team`/`hinman-alumni`/`hinman-apply` — empty shells awaiting their own
   future spec). Two real responsive bugs found by a full 21‑width sweep and fixed (an overflowing
   decorative bar; the impact‑stats row collapsing to single‑column one breakpoint too early) —
-  verified zero overflow 320–1600px after the fix. **⚠️ Two post‑build corrections, same day, both
+  verified zero overflow 320–1600px after the fix. **⚠️ Three post‑build corrections, same day, all
   user‑requested:** (1) the "Bottom Nav — Hinman" component **instance was removed from this page**
   (user: "we won't need that 'bottom nav' menu… on this site") — the component DEFINITION still
   exists (harmless, unused), but **Bottom Nav is NOT part of Hinman's design** — do not insert it on
@@ -1010,15 +1010,41 @@
   **black** `hm-quote-bar` div (absolute, `left:0;right:0;bottom:0`) was found spanning the full
   width of the bottom of the gold (`#ffd200`) Quote section, reading as an ugly black stripe across
   the yellow — user: "Get rid of this black bar." Removed the element AND its now‑orphaned style.
-  Verified via fresh live‑HTML fetch (0 occurrences of `hm-quote-bar`/Bottom Nav in the published
+  (3) the quote sentence (`hm-quote-text`) is a genuine native **Blockquote** element — Webflow's own
+  default tag styling (`blockquote{border-left:5px solid #e2e2e2;padding:10px 20px}`) was never
+  overridden, so a gray vertical line + left gutter was bleeding through in front of the text — user:
+  "Get rid of that vertical line… and close that margin." Fixed by adding explicit
+  `border-left-style:none`/`border-left-width:0px`/`padding-left:0px` to `hm-quote-text` (separate
+  longhand fields per HARD RULE #4); confirmed in the compiled CSS and via computed‑style check that
+  the text now starts flush at the card's left edge. **Lesson: `publish_site` is asynchronous — the
+  compiled CSS's hashed filename did not update for ~15s after the publish call returned; a fetch
+  immediately after publishing a pure style change can read stale CSS even though the call itself
+  "succeeded" — always re‑check the compiled‑CSS filename hash actually changed before trusting a
+  property‑level verification.** Verified via fresh live‑HTML fetch (0 occurrences of `hm-quote-bar`/Bottom Nav in the published
   page) + Playwright screenshots at 1280/991/767/479px (clean gold section, no bar; page now flows
-  straight from Quote section to Footer). Published to staging. **One item still open:** the native
-  Designer‑canvas snapshot check (`element_snapshot_tool`) failed on every attempt across both build
-  and correction passes (`{"status":false}`) — likely needs the user's own Designer tab opened to
-  Hinman‑Home first, then a retry; real‑browser verification was used as the documented fallback each
-  time. **Full build log, every class/ID, the bug root‑causes and fixes: CLAUDE‑HISTORY.md §430–§432
-  — read those before touching this page again.** Next: whatever the user hands over for
-  Companies/Team/Alumni/Apply, or further Hinman pages.
+  straight from Quote section to Footer). Published to staging. **Two scroll‑driven features added
+  same day, both as page‑scoped HTML Embeds (never added to the shared `idea-factory.js`, per HARD
+  RULE #17) and both HARD‑RULE‑#28‑compliant (register with the shared `window.ifScrollEngine`,
+  IntersectionObserver `rootMargin:'100% 0px'` proximity gate, pure read/write split):** (1) the hero
+  photo's gold bar (`hm-hero-div-4`) now grows via `transform:scaleX()` (38%/3≈12.7% → 38%) as it
+  scrolls into view, duplicating the exact mechanism of the shared `about-goldbars` module. (2) the 3
+  Impact stat numbers (`hm-impact-p-1`: 100+ / $1B+ / $10B+) now count up 0→value with the fade +
+  easeInCubic timing, duplicating the shared `count-up` module's own algorithm verbatim — **⚠️ NOTE:
+  that shared module's own code comment invites future pages to just add their class to its
+  selector list "no Designer‑side change required," but that comment pre‑dates/contradicts HARD RULE
+  #17 (2026‑09‑24) and several PAST sessions did exactly that anyway (Building/Impact‑page/UMD
+  I‑Corps MIE additions, all dated AFTER 2026‑09‑24) — flagged here as a known, out‑of‑scope
+  inconsistency in the existing shared file, NOT fixed/retrofitted as part of this task; Hinman's own
+  numbers were deliberately duplicated instead, per the standing rule.** Both verified via a realistic
+  scroll sequence in headless Chromium (bar's `scaleX` confirmed to change between two scroll
+  positions; numbers confirmed opacity:0/zeroed before scroll, fully counted‑up+opaque after
+  scrolling the section into view + waiting past the animation duration; 0 console errors). **One
+  item still open:** the native Designer‑canvas snapshot check (`element_snapshot_tool`) failed on
+  every attempt across every pass this day (`{"status":false}`) — likely needs the user's own
+  Designer tab opened to Hinman‑Home first, then a retry; real‑browser verification was used as the
+  documented fallback each time. **Full build log, every class/ID, the bug root‑causes and fixes:
+  CLAUDE‑HISTORY.md §430–§434 — read those before touching this page again.** Next: whatever the
+  user hands over for Companies/Team/Alumni/Apply, or further Hinman pages.
 - **⭐ PRIORITY SHIFT (2026‑09‑25): active build work now happens directly in the spun‑off "Idea Factory" site, not this master site.** The Idea Factory sub‑site was duplicated out of this master site today specifically to meet an external hosting/domain‑connection deadline (site ID `6ab68d5e2db5d054067d314b`, see §2 for the full current site‑landscape reference). The user made the deliberate call to finish building the remaining Idea Factory content **directly inside that spun‑off site** rather than completing it here and porting it over afterward — write access there is now explicitly authorized (HARD RULE #16's one pinned exception). **This master site (`6a316b1a0f02a4cda75a50e7`) is still the site every other current task in this file refers to** (I‑Corps CMS migration, etc.) — only NEW work specifically continuing the Idea‑Factory flagship build (remaining nav pages' real content, anything past the placeholder shells already shipped here) moves to the spun‑off site from this point forward. **Shared‑code discipline (HARD RULES #17/#18) applies with full force there too** — it's now an independent site like every other spin‑off, and per‑spin‑off segregation is what was explicitly re‑confirmed on this date. When something in the shared `idea-factory.css`/`.js` genuinely needs to change to support Idea‑Factory‑specific work, add a new block in that same file gated so it only ever fires on that one site (by a selector/class/attribute unique to it) — never edit the existing shared logic that every other site still relies on, unless the change is a same‑hooks, internal‑only fix per HARD RULE #18's own carve‑out.
 - **⚠️⚠️ MPPM HAS NOW ACTUALLY SPUN OFF — READ HARD RULE #29 BEFORE ACTING ON ANYTHING "MPPM" (2026‑11‑16).** The entire MPPM build block below describes work done **on THIS master site** (`6a316b1a0f02a4cda75a50e7`), back when MPPM was still being built here pre‑spinoff — every pageId/elementId named below is a MASTER‑SITE id. **That phase is over.** The independent MPPM site (`6afb5f248e7d4b4975da8c4e`, shortName `mppm-if`) is now connected AND write‑authorized (§2, HARD RULE #16/#29), and per HARD RULE #29, an unqualified "MPPM" from here on means **that** site, not this one. Treat everything below as the historical record of how the content now living on the spun‑off site was originally built — valuable for understanding WHY something looks the way it does, but **not** a set of live ids to write to unless the user explicitly says "on the master/Claude site." Any NEW MPPM work (content, styling, bug fixes) happens on the new site; re‑derive its element/style/page ids fresh there (HARD RULE #19) rather than reusing any id from the block below.
 - **⭐ NEW SPINOFF KICKED OFF (2026‑10‑27): "MPPM" (Masters of Professional Studies in Product Management), build in progress.** Built here in this master site first (same framework/process as every prior spinoff — ASPIRE/MIPS/CBSCF/Ventures/UMD I‑Corps/Minor all used this exact pattern), then duplicated out to its own independent site once complete. Source material = a series of annotated layout‑guide PDFs the user provides one at a time; the first (Home) is already in hand (`MPPM-Home-layout-guide.pdf`, saved to scratchpad) and its starting page already exists — a duplicate of ASPIRE‑Home (same header glyph), pageId `6ae12919b1185f38e861155f`, already correctly titled/slugged `mppm-home`. Images are already uploaded to this master site's assets (confirmed present, e.g. `mppm-hero.jpg`, the faculty/testimonial/feature photos, etc.).

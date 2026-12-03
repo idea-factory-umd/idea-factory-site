@@ -15072,3 +15072,155 @@ rather than skip it.
 **Status: both corrections verified live and published. Hinman-home's content is otherwise unchanged
 from §431 — Hero/Overview/Impact/Quote all intact, only the Bottom Nav instance and the one decorative
 bar were removed.**
+
+### 2026-12-03 — §433: Hinman-home — third post-build correction: native Blockquote's default border/padding removed from the quote sentence
+
+Same day as §430–§432. User sent a cropped screenshot of the quote sentence showing a thin gray
+vertical line down its left side with a visible gutter before the italic text started, and said:
+*"Get rid of that vertical line at the rleft of this box and close that margin so the text shows up
+where the ine is now."*
+
+**Diagnosis.** `query_elements` (style filter `hm-quote-text`) showed the element's `type` is
+**`Blockquote`** — a genuine native Webflow Blockquote, not a plain styled div. Checking the live
+compiled CSS for Webflow's own base/normalize rule (not something ever written by this project)
+confirmed the mechanism exactly:
+
+```
+blockquote {
+  border-left: 5px solid #e2e2e2;
+  margin: 0 0 10px;
+  padding: 10px 20px;
+  font-size: 18px;
+  line-height: 22px;
+}
+```
+
+`hm-quote-text`'s own stored properties had already overridden `margin` (all four sides to `0px`)
+and the typography (color/font-family/font-size/font-style/font-weight/line-height), but never
+touched `border-left` or `padding` — so the tag-level default border and padding were bleeding
+through untouched, rendering exactly the gray line + left gutter in the screenshot. Scoped the fix
+narrowly to what was actually reported (the LEFT side only) — `padding-top`/`-right`/`-bottom` were
+left as the native 10px/20px/10px defaults since the user's complaint was specifically about the
+vertical line and "that margin" (singular, the left-side gap), not the box's other padding.
+
+**Fix.** `update_style` on `hm-quote-text`, adding three properties as separate longhand fields per
+HARD RULE #4 (never a bundled shorthand): `border-left-style:none`, `border-left-width:0px`,
+`padding-left:0px`. Re-queried immediately via `query_styles` — exactly one match, all three new
+values present in the returned object.
+
+**Verification, and a timing lesson worth recording.** Published to staging, then immediately
+`curl`-fetched the live page — the compiled CSS's hashed filename (`…webflow.shared.008ffd37b.css`)
+had **not changed** from before the publish, and grepping it for `.hm-quote-text` showed only the
+pre-existing typography properties, none of the three new ones. This looked like the write hadn't
+taken, but `data_sites_tool.publish_site` returns a `publishTaskId` — it is asynchronous. Waited 15
+seconds and re-fetched: the hashed filename had changed (`…58e4b9c51.css`), and the new compiled rule
+now correctly showed `border-left-style:none; border-left-width:0; padding-left:0;` alongside the
+original typography. **Lesson for future sessions: after publishing a pure STYLE-property change (as
+opposed to an element being added/removed from the DOM, which this session's two earlier corrections
+in §432 were, and which verified correctly on the very first fetch), don't trust a compiled-CSS
+check made immediately after `publish_site` returns — confirm the compiled CSS's own hashed filename
+has actually changed before concluding a property is (or isn't) live.** This is consistent with, and
+an extension of, HARD RULE #3 item 6 ("fresh republish + refetch... never reason from a stale local
+copy") — the new wrinkle is that even a "fresh" fetch can still be stale if it's too soon after the
+publish call returns.
+
+Final check: loaded the newly-fetched live HTML + newly-fetched compiled CSS into real headless
+Chromium (the established offline-harness pattern), read `getComputedStyle()` on the actual
+`.hm-quote-text` element (`borderLeftStyle:"none"`, `borderLeftWidth:"0px"`, `paddingLeft:"0px"`,
+confirmed still a real `<blockquote>` tag) and screenshotted the quote card: the vertical line is
+gone and the italic sentence now starts flush at the card's left edge, exactly where the line used
+to sit — matching the user's request precisely.
+
+**Status: verified live, published, documented.** `element_snapshot_tool` was not re-attempted this
+round (already failing 3/3 earlier the same day per §431/§432, no reason to expect a different result
+without the user's Designer tab open) — the real-browser fallback above stands in its place, per HARD
+RULE #3's own instruction to state the gap plainly rather than silently skip it.
+
+### 2026-12-03 — §434: Hinman-home — two scroll-driven feature additions (hero photo gold-bar grow, impact-stats count-up), both as page-scoped embeds per HARD RULE #17/#28
+
+Same day as §430–§433. Two further user requests, both for recurring sitewide visual effects to be
+applied to this page's own elements:
+
+**(1) "Put the scroll animation onto that horizontal gold bar we use on pictures in the site here and
+there."** Identified the target as `hm-hero-div-4` — the 10px-tall, 38%-wide gold bar
+(`background-color:#ffd200`) sitting at the bottom-left of the hero photo, matching the screenshot
+exactly. Read the shared `idea-factory.js`'s own `about-goldbars` module in full (the sitewide
+reference for this exact effect — the hero gold bar, `.if-stg-goldbar`, `.if-syn-goldbar`, and
+`.program-page-icorps-hero-goldbar` all grow in width as they scroll into view) to copy its mechanism
+exactly rather than inventing a new one, per HARD RULE #28's own instruction. Key technique, copied
+verbatim: set the bar's CSS `width` ONCE to its own max value at init, then drive the actual growth
+via `transform:scaleX()` (compositor-only, never touches layout) with `transform-origin:left center`
+so it grows from the left edge — NOT by animating `width` per frame, which the module's own header
+comment documents as the original (fixed) perf bug. MIN/MAX picked as `MAX/3` (12.67%→38%), matching
+the reference's own 30/90 (also exactly 1:3) rather than inventing a new ratio.
+
+**(2) "Put the 'count up' animations we use on impact numbers all over the site onto these three
+figures here."** Target: the 3 big Impact-section numbers, `hm-impact-p-1` (100+ / $1B+ / $10B+,
+confirmed via `query_elements` — exactly 3 matches, each a Paragraph with one String child, text
+content exactly "100+"/"$1B+"/"$10B+"). Read the shared `idea-factory.js`'s `count-up` module in
+full — its regex `^([^\d]*)([\d.,]+)(.*)$` parses any prefix+digits+suffix combination (confirmed by
+its own comment handling cases like "$63.6M"/"1,360"/"62K+" already, so no parser changes were ever
+needed for "100+"/"$1B+"/"$10B+" either) — then animates 0→target over 1600ms with easeInCubic +
+a 480ms fade-in, once scrolled within 85% of the viewport height.
+
+**⚠️ A real tension found and resolved, worth recording:** the shared `count-up` module's own code
+comment says *"Any FUTURE page wanting this effect just needs its own number class added to this one
+selector list — no Designer-side change required"* — and the module's selector list shows this was
+in fact done repeatedly, including THREE TIMES after HARD RULE #17 took effect (2026-09-24): the
+Building's facts-band numbers (2026-09-28), the Impact page's Education Impact grid (2026-09-28), and
+UMD I-Corps' Maryland Innovation Extension page (2026-10-08) were all added directly to the shared
+file's selector, in apparent violation of HARD RULE #17's explicit "no exceptions, regardless of
+where it's housed" standing rule. **This session did NOT follow that precedent for Hinman.** HARD
+RULE #17 is the later, explicitly-superseding, PERMANENT standing instruction — its own text says
+new work is "never added to anything shared across sub-sites... If the same behavior is needed on
+two or more sub-sites, DUPLICATE the style/script once per sub-site." So Hinman's count-up was built
+as a full, faithful DUPLICATE of the shared module's algorithm (identical regex, identical easing/
+timing/fade, identical IntersectionObserver proximity gate), scoped only to `.hm-impact-p-1`, living
+in its own page-scoped HTML Embed — never touching the shared file's selector list. **This
+inconsistency in the existing shared file is flagged here as a known, pre-existing, out-of-scope
+issue — NOT retroactively fixed as part of this task** (HARD RULE #17 itself says its scope is
+"GOING FORWARD, not retroactive"; ripping those 3 entries out would be an unrequested, unverified,
+real-risk change to pages this session has no write access to recheck). If a future session or the
+user wants those 3 instances migrated to page-scoped duplicates too, that should be its own
+deliberate, explicitly-authorized task.
+
+**Build mechanics (both features).** Each was built as its own `HtmlEmbed` element
+(`data_element_builder`, `type:"HtmlEmbed"`) appended as the last child of the relevant section
+(Hero section for the gold-bar script, element `54fb8c73-a9a9-0680-0328-cbeddda021c5`; Impact
+section for the count-up script, element `44f18210-f6fb-2fef-7b26-add14f413ffb`), then its `code`
+setting written via `data_element_settings_tool.set_settings` (`key:"code"`, discovered by
+`get_settings` → `query_settings` on a freshly-created embed rather than assumed — it listed exactly
+3 settings: `domId`, `visibility`, `code`). Both scripts: wrapped in `try/catch`; defer init via
+`document.readyState!=='loading' ? init() : addEventListener('DOMContentLoaded', init)` (safe
+regardless of whether this embed's script tag sits before or after the shared `idea-factory.js`
+`<script src>` tag in the page, since `DOMContentLoaded` cannot fire until every synchronous script
+anywhere in the document — including that one — has already executed); guard on `!window.ifScrollEngine`
+before touching it; idempotent via a `__hmgb`/`__hmcu` flag on the target element(s). Each embed's
+own `code` field carries an HTML-comment header stating what it is, why it's page-scoped (citing
+HARD RULES #17/#28 by number), and "DO NOT DELETE," per this project's standing custom-code
+documentation convention.
+
+**Verification.** Re-queried both embeds' stored `code` via `get_settings` immediately after
+writing — byte-for-byte match both times. Published to staging; fresh `curl` of the live page
+confirmed both new classes/script markers present (13 total matches of
+`hm-impact-p-1`/`hm-hero-div-4`/`ifScrollEngine` in the served HTML). Built a Playwright check
+against the live HTML + compiled CSS (same offline-harness pattern as every prior round) that: (a)
+confirmed `window.ifScrollEngine` exists; (b) scrolled to the top, read the gold bar's computed
+`transform` (`matrix(0.4,0,0,1,0,0)`), scrolled ~15% down the page, re-read it
+(`matrix(0.736264,0,0,1,0,0)`) — confirmed the two values genuinely differ, proving the bar tracks
+scroll position continuously rather than being frozen or firing once; (c) confirmed all 3
+`.hm-impact-p-1` elements start at `opacity:0` with zeroed text (`"0+"`, `"$0B+"`, `"$0B+"` —
+correctly preserving each one's own prefix/suffix even at zero) before the Impact section scrolls
+into view; (d) scrolled the Impact section into view and waited past the 1600ms+480ms animation
+window, then confirmed all 3 numbers show their exact original text (`"100+"`, `"$1B+"`, `"$10B+"`)
+at `opacity:1`; (e) captured zero console errors throughout the whole sequence. This exercises a
+realistic scroll SEQUENCE (top → partial scroll → impact section in view), not just one isolated
+fresh-load check, consistent with HARD RULE #21's discipline even though a one-shot scroll-triggered
+animation is a different shape of "stateful interaction" than that rule's original click-sequence
+context. Screenshotted the rendered Impact section post-animation — all 3 numbers fully filled in,
+correctly styled, no layout issues, no leftover artifacts from the earlier corrections in §432/§433.
+
+**Status: both features built, verified live (functionally, not just visually), published,
+documented.** `element_snapshot_tool` was not re-attempted this round for the same reason as
+§432/§433 (still failing without the user's Designer tab open) — the real-browser functional/visual
+verification above stands in its place.
