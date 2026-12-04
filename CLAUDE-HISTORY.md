@@ -15766,3 +15766,51 @@ breakpoint.
 
 **Status: DONE, published to staging. Per explicit instruction ("DO THIS PAGE ONLY, then stop"), waiting
 for the user to confirm and hand over the real target pages for Team/Alumni/Apply before proceeding.**
+
+### §441 — Hinman Home: quote-text shrunk to match established cross-site quote precedent (2026-12-04)
+
+**User supplied a screenshot of the live Quote section and said the quote text "has to get a bit smaler
+to keep this item from being so large," directing to "use precedent for callout text from another site
+here."** Per the Proportionality design principle (§3 CONVENTIONS), this was treated as "find a genuine
+existing value, don't invent one" — surveyed every "quote"/"testimonial"/"callout" style on the master
+site via `query_styles` before picking a number.
+
+**Candidates found and compared** (all Georgia italic, same genre as Hinman's single-feature photo+quote
+section — a small MPPM course-testimonial-CARD in a grid was excluded as a different genre):
+- `program-page-icorps-home-quotetext` / `icorps-national-quotetext`: 22px, no breakpoint steps, `#1a1a1a`.
+- `program-page-mips-impact-quote-text`: 16px, but white-on-color context — not comparable.
+- **`program-page-ventures-impact-quote-text`: 26px main → 20px at `small`/`tiny`, Georgia italic,
+  `#1a1a1a`, `line-height:1.5`** — chosen as the precedent: same single-prominent-quote genre, same
+  font/color treatment, and it already has genuine native breakpoint steps to copy wholesale rather than
+  inventing new ones.
+
+**Applied to `hm-quote-text`** (3 `update_style` calls, each independently re-verified via `query_styles`
+— exactly one matching object throughout, same style id `f44484d6…` before and after):
+- `main`: `font-size` 40px→**26px**, `line-height` 1.3→**1.5** (adopted alongside the font-size per the
+  same precedent, since line-height is unitless and doesn't need a separate per-breakpoint override).
+- `small`: `font-size` 30px→**20px**. `tiny`: `font-size` 26px→**20px** (both breakpoints now share one
+  floor, matching the precedent's own single small/tiny value exactly).
+
+**Confirmed the section's HEIGHT actually responds to this, before claiming the user's stated goal was
+met:** `hm-quote-photo` has no fixed/min-height — `hm-quote-split`'s `align-items:stretch` makes the
+photo column track whatever height the text column resolves to, so a shorter quote block structurally
+produces a shorter section, not merely smaller type with a floating gap.
+
+**Verified:** published to staging (compiled CSS hash `...5c7dfbd8e.css`, confirmed changed from the
+pre-publish hash); fresh live HTML + compiled CSS fetched and spot-checked at all 3 breakpoint tiers (26px
+base, 20px at both `small` and `tiny` — exact matches, Webflow's own shorthand re-optimization aside);
+Playwright sweep at 1440/991/767/479/320 — zero overflow, zero console errors, quote text measured
+26px at ≥767 and 20px at ≤767 exactly as set, photo column height tracks the (now shorter) text column.
+Screenshots at 1440 and 767 reviewed directly: the quote now wraps to 3 lines instead of 5, reads
+clearly smaller relative to the photo, and the section is visibly more compact — matching the user's
+stated complaint. Designer-canvas snapshot not attempted this pass (the live-compiled-CSS + Playwright
+chain already gave direct, measured confirmation of both the property value and its rendered effect,
+which is the stronger of the two checks per HARD RULE #3 item 5's own standard — flagged here rather than
+silently omitted).
+
+**One observation, not acted on (not what was asked):** at 1440px there's a visible gap between the end
+of the (now shorter) quote and the attribution block below it — likely `justify-content` distributing the
+text column's leftover height now that the text itself takes less room. The user asked only about font
+size; this is noted in case it comes up as a follow-up, not treated as part of this task.
+
+**Status: DONE, published to staging.**
