@@ -15401,3 +15401,53 @@ rule remains there) and the 479px query now carries the stacking properties. Re-
 real-browser sweep with screenshots bracketing the new boundary — confirmed "beside" (200px avatar,
 same row as the name) holds all the way down through 480px, and "beneath" (160px avatar, stacked
 column) begins exactly at 479px, zero overflow and zero console errors at every sampled width.
+
+---
+
+### §437 — Hinman Hero: fixed dead-looking centered text column (2026-12-04)
+
+**The bug (user-reported, with a screenshot):** the hero's left text column (kicker label, "Hinman
+CEOs Program" headline, gold divider, lead paragraph) was crammed into the vertical middle of the
+tall black hero box, leaving large empty black gaps above and below — "Since you've condensed it all
+into the middle the section looks dead... Look at precedent from the other sites in the system and
+arrange this better, more space above and/or below the gold divider line would help."
+
+**Root cause:** `hm-hero-div-1` (the text column) was `display:flex;flex-direction:column;
+justify-content:center` inside `hm-hero-grid`, whose row has `min-height:min(72vh,640px)` — a tall
+container. The column's actual content (kicker+headline+divider+paragraph) is much shorter than that,
+so `center` bunched it all into one small cluster in the middle, exactly as reported.
+
+**Precedent checked, per the user's instruction:** this project's own master-site homepage hero-left
+column (CLAUDE.md §8, "the hero-left is a `space-between` flex column") already establishes the
+pattern for this exact situation — a tall flex column holding a few distinct content groups — and it
+uses `justify-content:space-between` rather than `center`, pinning the groups toward the top/bottom
+edges and letting the real empty space become one deliberate gap between them rather than a dead
+centered cluster.
+
+**Fix, applied natively (no code):**
+1. Moved `hm-hero-div-3` (the 160×6px gold divider bar) from being its OWN direct flex child of
+   `hm-hero-div-1`, into the previously-unnamed wrapper block that already held the kicker
+   (`hm-hero-span-1`) and headline (`hm-hero-h1`) — via `move_element`, append, verified by re-querying
+   both the wrapper's and `hm-hero-div-1`'s children before touching any style. This groups
+   kicker+headline+divider into ONE tight top unit (the divider stays right under the headline as its
+   underline accent, unchanged — only 4px margin-top, never touched), leaving `hm-hero-div-1` with
+   exactly two flex children: the head-group and `hm-hero-lead` (the paragraph).
+2. Changed `hm-hero-div-1`'s `justify-content` from `center` to `space-between` (main breakpoint only
+   — harmless to leave inherited at medium/small/tiny, since at `small` and below `hm-hero-div-1`
+   already switches to `flex-grow:0;flex-basis:auto`, i.e. it only ever takes its own natural content
+   height there, so there is no extra space for `justify-content` to distribute either way).
+
+**Result:** the head-group now sits near the top of the hero box, the lead paragraph near the bottom,
+with the previously-dead middle gap now reading as one deliberate, designed gap between two distinct
+content groups — matching the established sitewide hero-left precedent. Published to staging,
+re-fetched fresh (new compiled-CSS hash `913f8a1b0`, confirmed changed and showing
+`justify-content:space-between`), and screenshotted at 1440/992/767/375px: looks correct and
+intentional at 1440 and 992 (the two widths where the box is tall enough for this to matter), and
+confirmed the `small`/`tiny` stacked layout is completely unaffected (same natural-height flow as
+before, zero regression). Zero console errors. Designer-canvas snapshot check again returned
+`{"status":false}` — same documented fallback (real-browser screenshots) used as every other time
+this session.
+
+**Status: DONE, pending the user's own visual sign-off on taste** (this was a design/arrangement call,
+executed per their explicit instruction and the project's own established precedent) — technically
+verified live, responsive, zero regressions.
