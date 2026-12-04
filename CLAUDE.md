@@ -1066,12 +1066,17 @@
   name/role/alumnus elements were moved (not rebuilt) into a new `hm-quote-attr-text` wrapper alongside
   the avatar. **⚠️ Sized too small on the first pass (72px/64px, reasoned from the attribution text's
   own height) — user pushed back ("that picture has to be 2 or 3 times that big") — corrected to
-  200px at `medium` / 160px at `small`+`tiny`, plus `object-position:57% 30%` to match the big photo's
-  own crop.** Verified via a real‑browser sweep across 18 widths (1600→320px) **after the size
-  correction**: big photo unchanged at `main`, avatar correctly beside the text at 991–768px (200px),
-  correctly beneath it at 767px down to 320px (160px), zero horizontal overflow at every sampled
-  width, zero console errors. Designer‑canvas snapshot check again returned `{"status":false}` — same
-  documented fallback used. Published to staging. **Full build log, every class/ID, the bug
+  200px at `medium`+`small` / 160px at `tiny`, plus `object-position:57% 30%` to match the big photo's
+  own crop.** **⚠️ Third correction, same day: the "beside→beneath" switch originally happened at
+  `small` (≤767, phone‑horizontal) — user explicitly asked for "beside" to persist through the WHOLE
+  phone‑horizontal range and only switch to "beneath" at phone‑vertical.** Moved the switch from
+  `small` to `tiny` (≤479) by clearing `small`'s overrides entirely (so it inherits `medium`'s
+  row/200px layout by cascade) and adding the stack/160px properties fresh at `tiny`. Verified via a
+  21‑width real‑browser sweep **after this correction**: big photo unchanged at `main`, avatar beside
+  the text (200px) from 991px down through 480px, beneath it (160px) from 479px down to 320px, zero
+  horizontal overflow at every sampled width, zero console errors. Designer‑canvas snapshot check
+  again returned `{"status":false}` — same documented fallback used. Published to staging. **Full
+  build log, every class/ID, the bug
   root‑causes and fixes: CLAUDE‑HISTORY.md §430–§436 — read those before touching this page again.**
   Next: whatever the user hands over for Companies/Team/Alumni/Apply, or further Hinman pages.
 - **⭐ PRIORITY SHIFT (2026‑09‑25): active build work now happens directly in the spun‑off "Idea Factory" site, not this master site.** The Idea Factory sub‑site was duplicated out of this master site today specifically to meet an external hosting/domain‑connection deadline (site ID `6ab68d5e2db5d054067d314b`, see §2 for the full current site‑landscape reference). The user made the deliberate call to finish building the remaining Idea Factory content **directly inside that spun‑off site** rather than completing it here and porting it over afterward — write access there is now explicitly authorized (HARD RULE #16's one pinned exception). **This master site (`6a316b1a0f02a4cda75a50e7`) is still the site every other current task in this file refers to** (I‑Corps CMS migration, etc.) — only NEW work specifically continuing the Idea‑Factory flagship build (remaining nav pages' real content, anything past the placeholder shells already shipped here) moves to the spun‑off site from this point forward. **Shared‑code discipline (HARD RULES #17/#18) applies with full force there too** — it's now an independent site like every other spin‑off, and per‑spin‑off segregation is what was explicitly re‑confirmed on this date. When something in the shared `idea-factory.css`/`.js` genuinely needs to change to support Idea‑Factory‑specific work, add a new block in that same file gated so it only ever fires on that one site (by a selector/class/attribute unique to it) — never edit the existing shared logic that every other site still relies on, unless the change is a same‑hooks, internal‑only fix per HARD RULE #18's own carve‑out.

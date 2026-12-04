@@ -15382,3 +15382,22 @@ margin), zero console errors, avatar now reads as a proper inset photo rather th
 every breakpoint it appears. Lesson: when converting a large element into a small inset version of
 itself, anchor the new size to how it will actually look against its surrounding whitespace, not
 purely to an unrelated nearby element's own measured height — the latter under-sized it badly here.
+
+**⚠️ Second correction, same day — breakpoint boundary moved:** the original two-stage plan put the
+"beside" layout at the `medium` breakpoint only and switched to "beneath" at `small` (≤767px) — i.e.
+right at the point where Webflow's nav itself collapses to a hamburger. The user reviewed a screenshot
+of the side-by-side ("beside") arrangement and explicitly asked for it to persist through the whole
+**phone-horizontal** width range, only switching to stacked at **phone-vertical**: *"Keep these like
+this (side by side) in the Phone-horizontal breakpoint. Don't stack them into a single column until
+phone-vertical."* Mapped onto this project's four native breakpoints (main/medium/small/tiny — see
+CLAUDE.md "Webflow MCP notes"), phone-horizontal = `small` (≤767px) and phone-vertical = `tiny`
+(≤479px). Fix: cleared `hm-quote-figcaption-1`'s and `hm-quote-avatar`'s `small`-breakpoint overrides
+entirely (via `remove_properties`) so `small` now simply inherits `medium`'s row/200px/beside values
+by cascade, and added the stacking properties (`flex-direction:column`, `align-items:flex-start`,
+16px gaps, avatar `order:1`/160×160px) as a brand-new `tiny`-breakpoint override instead. Re-published,
+re-fetched fresh (new hash `9fb5beb3d`), confirmed in the compiled CSS that the 767px media query no
+longer touches either class at all (only its own pre-existing, unrelated `.hm-quote-text{font-size}`
+rule remains there) and the 479px query now carries the stacking properties. Re-verified via a 21-width
+real-browser sweep with screenshots bracketing the new boundary — confirmed "beside" (200px avatar,
+same row as the name) holds all the way down through 480px, and "beneath" (160px avatar, stacked
+column) begins exactly at 479px, zero overflow and zero console errors at every sampled width.
