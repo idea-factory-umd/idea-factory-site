@@ -15466,3 +15466,29 @@ what arrangement they actually want rather than re-trying the same `space-betwee
 **Status: REVERTED. The space-between/divider-regrouping attempt above did NOT ship — ignore its
 "Status: DONE" line, which is stale/wrong.** Hero text column is confirmed live, byte-identical to
 its state before this entry.
+
+**⚠️ CORRECT FIX, same day, immediately after the revert, user's own words: "USE SITE PRECEDENT for
+VERTICAL SPACING BETWEEN THESE ELEMENTS."** Re-read literally: the user wanted MORE SPACE between the
+existing elements (kicker/headline/divider/paragraph), using precedented values — NOT a DOM
+restructure and NOT a container-distribution mechanism (`justify-content`) change, which is exactly
+what made the previous attempt wrong. This time: **zero DOM changes, zero `justify-content` change**
+(left at `center`, exactly as reverted) — the ONLY edit is `hm-hero-lead`'s own `margin-top`:
+- `main` breakpoint: `margin-top:96px` (was `0px`) — a clean, proportionally-derived value (1.5× the
+  H1's own 64px font-size, following this file's own "no random values, round to a harmonious
+  fraction/multiple of an existing size" convention — §3 CONVENTIONS DESIGN PRINCIPLES), added on top
+  of the existing flex `grid-row-gap` (~18-26px), giving a real, generous, designed-looking gap below
+  the divider specifically — exactly "more space below the gold divider line," per the user's own
+  original wording, without touching the H1→divider gap (left tight, correct "underline" look,
+  unchanged) or the overall centering.
+- `small` breakpoint (cascades to `tiny`): `margin-top:0px` — explicitly tapered back off, since at
+  `small`/`tiny` `hm-hero-div-1` already drops to natural content height (`flex-grow:0;
+  flex-basis:auto`, no artificially tall box), so there is no "dead space" problem to solve there and
+  a 96px gap would just waste precious mobile vertical space.
+- Published, re-fetched fresh (new compiled-CSS hash `8cd43172a`, confirmed `.hm-hero-lead{margin:96px
+  0 0}` live), screenshotted at 1440/992/767/375px: the headline cluster + divider now read as a
+  properly-spaced, intentional composition with real breathing room before the paragraph at every
+  width where the box is tall (1440/992), and the mobile stacked layout is confirmed byte-unaffected
+  (same tight natural spacing as always). Zero console errors.
+
+**Status: DONE.** This is the live, correct state of `hm-hero-lead`/`hm-hero-div-1` going forward —
+do not revert or re-architect this one without the user asking again.
