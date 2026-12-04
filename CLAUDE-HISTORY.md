@@ -15224,3 +15224,70 @@ correctly styled, no layout issues, no leftover artifacts from the earlier corre
 documented.** `element_snapshot_tool` was not re-attempted this round for the same reason as
 §432/§433 (still failing without the user's Designer tab open) — the real-browser functional/visual
 verification above stands in its place.
+
+### 2026-12-04 — §435: Hinman-home — count-up now animates through real magnitude (K→M→B), not just the bare abbreviated digit
+
+User sent a screenshot of the Impact row ("100+" / "$1B+" / "$10B+") and observed: *"the 'B' is not
+that dramatic becaue it only goes from '0' to '1'... Instead of that is it possible to count up by
+Millions until it GETS to the '1B' or such? ... It has to look like a normal count--it cannot appear
+to suddenly 'jump' abruptly to the end."*
+
+**Root cause confirmed.** The original count-up (§434) parsed `$1B+` into prefix `$`, digit `1`,
+suffix `B+`, and animated ONLY the bare digit `0→1` over 1600ms with easeInCubic — with only one
+integer step available, the displayed text sat at `$0B+` for nearly the entire animation and then
+snapped to `$1B+` in the last couple of frames, exactly the "abrupt jump" the user described.
+`$10B+` (digit `0→10`) was only marginally better. `100+` (digit `0→100`, no letter suffix) already
+had plenty of integer steps and looked fine — the bug was specific to K/M/B-abbreviated targets.
+
+**Fix: animate the REAL underlying value, auto-pick the display unit from its own magnitude.**
+Rewrote the `fmt()` formatter inside the same Hinman-only count-up embed
+(`44f18210-f6fb-2fef-7b26-add14f413ffb` — edited in place, not duplicated, since it's already the
+page-scoped copy built earlier today per HARD RULE #17):
+- Detect a trailing `K`/`M`/`B` as the first character of the parsed suffix (e.g. `B+` → unit `B`,
+  remaining suffix `+`). If present, compute the real target (`target * {K:1e3,M:1e6,B:1e9}[unit]`)
+  and animate THAT value instead of the bare digit.
+- A 4-tier table (`[1e9,'B'],[1e6,'M'],[1e3,'K'],[1,'']`) picks, for whatever the CURRENTLY animated
+  real value is, the largest tier whose threshold it has reached — so early frames show plain
+  digits, then thousands, then millions, then finally billions, each transition driven purely by the
+  number's own growing magnitude as it counts up (no hardcoded per-element thresholds).
+- Decimal places: use the original target's own decimal count (e.g. `63.6` → 1 decimal) only while
+  displaying in the SAME tier as the final answer; every other (intermediate) tier shows whole
+  numbers — avoids false precision on numbers that are just passing through on their way to a
+  bigger unit.
+- Guarded a rounding edge case: if a value rounds up to `>=1000` in a non-top tier (e.g. `999,950`
+  in the K range rounding to `"1000"`), escalate one tier immediately so it reads `1M+` rather than
+  the nonsensical `1000K+`.
+- A plain, un-abbreviated target (`100+`, no letter) takes a completely separate, UNCHANGED code
+  path (`fmtPlain`) — the original comma-aware digit formatter, exactly as before. Zero behavioral
+  change for that case.
+- The final animation frame still always snaps to the literal original `value` string (unchanged
+  from §434), so the end state is guaranteed byte-identical to what shipped before, regardless of
+  anything the tiered logic does mid-animation.
+
+**Verification — sampled the live animation at 9 timestamps (0/150/350/600/900/1200/1500/1800/2200ms)
+instead of only checking before/after state, specifically to prove the multi-stage progression is
+real and not just a differently-placed single jump:**
+
+| t | `100+` | `$1B+` | `$10B+` |
+|---|---|---|---|
+| 2ms | `0+` | `$0+` | `$0+` |
+| 153ms | `0+` | `$726K+` | `$7M+` |
+| 352ms | `1+` | `$10M+` | `$99M+` |
+| 603ms | `5+` | `$51M+` | `$511M+` |
+| 903ms | `17+` | `$174M+` | `$2B+` |
+| 1201ms | `42+` | `$415M+` | `$4B+` |
+| 1503ms | `81+` | `$814M+` | `$8B+` |
+| 1803ms (final) | `100+` | `$1B+` | `$10B+` |
+| 2204ms | `100+` | `$1B+` | `$10B+` |
+
+Confirms: `$1B+` genuinely passes through K then M before landing on B; `$10B+` passes through M
+then B; `100+` is unaffected (still its original smooth plain-integer count); both abbreviated
+numbers land on the exact original text at the end and hold it; 0 console errors throughout.
+Published to staging first; re-confirmed via the live HTML (grepped for `tierIndexFor`/`UNIT_SCALE`,
+both present) before running this check, and reused the already-current compiled CSS (confirmed its
+hashed filename hadn't changed, since this round touched no Designer styles — only the embed's own
+script content) rather than re-fetching unnecessarily.
+
+**Status: enhancement built, verified live via timed animation sampling (not just a before/after
+check), published, documented. Same one outstanding item as every other pass today — the native
+Designer-canvas snapshot tool still returns `{"status":false}`.**

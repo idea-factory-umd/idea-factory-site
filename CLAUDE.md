@@ -1038,13 +1038,24 @@
   numbers were deliberately duplicated instead, per the standing rule.** Both verified via a realistic
   scroll sequence in headless Chromium (bar's `scaleX` confirmed to change between two scroll
   positions; numbers confirmed opacity:0/zeroed before scroll, fully counted‑up+opaque after
-  scrolling the section into view + waiting past the animation duration; 0 console errors). **One
-  item still open:** the native Designer‑canvas snapshot check (`element_snapshot_tool`) failed on
-  every attempt across every pass this day (`{"status":false}`) — likely needs the user's own
-  Designer tab opened to Hinman‑Home first, then a retry; real‑browser verification was used as the
-  documented fallback each time. **Full build log, every class/ID, the bug root‑causes and fixes:
-  CLAUDE‑HISTORY.md §430–§434 — read those before touching this page again.** Next: whatever the
-  user hands over for Companies/Team/Alumni/Apply, or further Hinman pages.
+  scrolling the section into view + waiting past the animation duration; 0 console errors).
+  **⭐ Count‑up enhanced same day (2026‑12‑04) to count through REAL magnitude, not just the bare
+  abbreviated digit:** `$1B+`/`$10B+` used to animate only `0→1`/`0→10` — too few integer steps to
+  read as a real count, so it looked like it snapped straight to the end. The Hinman‑only count‑up
+  embed (`44f18210-f6fb-2fef-7b26-add14f413ffb`) now detects a trailing K/M/B letter on the ORIGINAL
+  text, animates the full underlying value (1,000,000,000 for `$1B+`), and auto‑picks the smallest
+  sensible display unit for whatever the current animated value actually is — plain digits → K → M
+  → B — landing exactly on the original text at the final frame. `100+` (no letter) is untouched.
+  Verified by sampling the live animation at 9 timestamps: `$1B+` genuinely passes through
+  `$726K+ → $10M+ → $51M+ → $174M+ → $415M+ → $814M+ → $1B+`; `$10B+` through
+  `$7M+ → $99M+ → $511M+ → $2B+ → $4B+ → $8B+ → $10B+`; 0 console errors; final frame byte‑identical
+  to the original. **One item still open:** the native Designer‑canvas snapshot check
+  (`element_snapshot_tool`) failed on every attempt across every pass this day (`{"status":false}`)
+  — likely needs the user's own Designer tab opened to Hinman‑Home first, then a retry;
+  real‑browser verification was used as the documented fallback each time. **Full build log, every
+  class/ID, the bug root‑causes and fixes: CLAUDE‑HISTORY.md §430–§435 — read those before touching
+  this page again.** Next: whatever the user hands over for Companies/Team/Alumni/Apply, or further
+  Hinman pages.
 - **⭐ PRIORITY SHIFT (2026‑09‑25): active build work now happens directly in the spun‑off "Idea Factory" site, not this master site.** The Idea Factory sub‑site was duplicated out of this master site today specifically to meet an external hosting/domain‑connection deadline (site ID `6ab68d5e2db5d054067d314b`, see §2 for the full current site‑landscape reference). The user made the deliberate call to finish building the remaining Idea Factory content **directly inside that spun‑off site** rather than completing it here and porting it over afterward — write access there is now explicitly authorized (HARD RULE #16's one pinned exception). **This master site (`6a316b1a0f02a4cda75a50e7`) is still the site every other current task in this file refers to** (I‑Corps CMS migration, etc.) — only NEW work specifically continuing the Idea‑Factory flagship build (remaining nav pages' real content, anything past the placeholder shells already shipped here) moves to the spun‑off site from this point forward. **Shared‑code discipline (HARD RULES #17/#18) applies with full force there too** — it's now an independent site like every other spin‑off, and per‑spin‑off segregation is what was explicitly re‑confirmed on this date. When something in the shared `idea-factory.css`/`.js` genuinely needs to change to support Idea‑Factory‑specific work, add a new block in that same file gated so it only ever fires on that one site (by a selector/class/attribute unique to it) — never edit the existing shared logic that every other site still relies on, unless the change is a same‑hooks, internal‑only fix per HARD RULE #18's own carve‑out.
 - **⚠️⚠️ MPPM HAS NOW ACTUALLY SPUN OFF — READ HARD RULE #29 BEFORE ACTING ON ANYTHING "MPPM" (2026‑11‑16).** The entire MPPM build block below describes work done **on THIS master site** (`6a316b1a0f02a4cda75a50e7`), back when MPPM was still being built here pre‑spinoff — every pageId/elementId named below is a MASTER‑SITE id. **That phase is over.** The independent MPPM site (`6afb5f248e7d4b4975da8c4e`, shortName `mppm-if`) is now connected AND write‑authorized (§2, HARD RULE #16/#29), and per HARD RULE #29, an unqualified "MPPM" from here on means **that** site, not this one. Treat everything below as the historical record of how the content now living on the spun‑off site was originally built — valuable for understanding WHY something looks the way it does, but **not** a set of live ids to write to unless the user explicitly says "on the master/Claude site." Any NEW MPPM work (content, styling, bug fixes) happens on the new site; re‑derive its element/style/page ids fresh there (HARD RULE #19) rather than reusing any id from the block below.
 - **⭐ NEW SPINOFF KICKED OFF (2026‑10‑27): "MPPM" (Masters of Professional Studies in Product Management), build in progress.** Built here in this master site first (same framework/process as every prior spinoff — ASPIRE/MIPS/CBSCF/Ventures/UMD I‑Corps/Minor all used this exact pattern), then duplicated out to its own independent site once complete. Source material = a series of annotated layout‑guide PDFs the user provides one at a time; the first (Home) is already in hand (`MPPM-Home-layout-guide.pdf`, saved to scratchpad) and its starting page already exists — a duplicate of ASPIRE‑Home (same header glyph), pageId `6ae12919b1185f38e861155f`, already correctly titled/slugged `mppm-home`. Images are already uploaded to this master site's assets (confirmed present, e.g. `mppm-hero.jpg`, the faculty/testimonial/feature photos, etc.).
