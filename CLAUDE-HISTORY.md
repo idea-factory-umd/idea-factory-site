@@ -15636,3 +15636,19 @@ style name to classes that, right now, exist only on the Home page.
 measured heights closer to the original "about" estimates, that is a taste call on the clamp() ceiling
 values (e.g. raising the `96px`/`64px` ceilings, or the floor the Phone-Horizontal/Vertical breakpoints
 use) — flag it as an open dial, don't re-touch the mechanism itself without being asked.
+
+### §439 — Hinman: Dropbox links for the 4 remaining page specs (SAVED, NOT YET PROCESSED) (2026-12-04)
+
+**User-supplied, raw, saved verbatim per explicit instruction — save the LINKS first, before fetching or
+processing any of them, specifically so a mid-task compaction can't lose them.** None of these have been
+opened/downloaded/read yet as of this entry. Process one at a time, in this order, after this entry is
+committed:
+
+- **Companies** (`hinman-companies`, pageId `6b11c02fb75c29da1f5ac65a`): https://www.dropbox.com/scl/fi/1088mf48g0cdhiofgn0yy/02-Companies-spec.pdf?rlkey=x53wto2k1o075truivgmtmt34&st=f1wik0nx&dl=0
+- **Team** (`hinman-team`, pageId `6b11c02f5c31100c300888d0`): https://www.dropbox.com/scl/fi/xgubr4tw49jgrl0myrqm4/03-Team-spec.pdf?rlkey=d4lwp22tn5k9siiailzt03p5w&st=3uc88gz9&dl=0
+- **Alumni** (`hinman-alumni`, pageId `6b11c03070270f90b3dbe3e7`): https://www.dropbox.com/scl/fi/6mp30ubjfiulvgk3890p4/04-Alumni-spec.pdf?rlkey=4occzgottc3vgrpb2vh1q82yl&st=3j97idv8&dl=0
+- **Apply** (`hinman-apply`, pageId `6b11c031dfb136b67462dec8`): https://www.dropbox.com/scl/fi/nimimu80fxmr0kz16qt8z/05-Apply-spec.pdf?rlkey=rncy5lybz2d31hnsqdcnuax7n&st=wby4yqv8&dl=0
+
+All 4 are currently empty draft shells on the master site (`6a316b1a0f02a4cda75a50e7`), same site/pattern
+as Hinman-Home (§134–§438). **Status: links saved, awaiting the go-ahead to begin downloading/reading
+page 1 (Companies).**
