@@ -1076,31 +1076,31 @@
   the text (200px) from 991px down through 480px, beneath it (160px) from 479px down to 320px, zero
   horizontal overflow at every sampled width, zero console errors. Designer‑canvas snapshot check
   again returned `{"status":false}` — same documented fallback used. Published to staging.
-  **⭐ Hero text-column spacing — TWO ATTEMPTS, BOTH REVERTED, same day (2026‑12‑04). Currently back to
-  the untouched original state; no fix is live. Read this before touching `hm-hero-div-1`/`hm-hero-lead`
-  again.** First attempt (restructuring the DOM to group the divider with the headline, then switching
-  `hm-hero-div-1` to `justify-content:space-between`) was rejected outright by the user and fully
-  reverted (divider back to its original position, `justify-content` back to `center`). User then
-  clarified: "USE SITE PRECEDENT for VERTICAL SPACING BETWEEN THESE ELEMENTS" — i.e. add real spacing
-  VALUES between the existing elements, not a DOM/layout-mechanism change. **Second attempt: added
-  `hm-hero-lead` `margin-top` (96px, then reduced to 48px per follow-up feedback) — ALSO WRONG, and ALSO
-  FULLY REVERTED (margin-top back to `0px`, confirmed live via fresh compiled-CSS fetch, hash
-  `...bbebc1080.css`).** User's own words on why: *"what you did CASCADES DOWN and expands the HERO
-  VERTICALLY at ALL THE AUTO-SIZED BREAKPOINTS... The goal is not 'make a taller hero' the goal was 'use
-  up that dead space'."* **Root cause: `hm-hero-div-1` is a flex column whose own height is NOT fixed —
-  it auto-sizes to its content (via `flex-grow`/the hero row's own auto height), so adding `margin-top`
-  to one of its children doesn't redistribute the EXISTING empty space inside an already-fixed-height
-  box — it adds net NEW height, growing the whole column (and therefore the hero row/section) taller at
-  every breakpoint that inherits the value (`main` AND `medium`, since `medium` had no override).** This
-  is the opposite of what was asked. **⚠️ Any future fix for this must work WITHIN the box's current,
-  unchanged total height** — e.g. redistributing the existing `justify-content:center`'s free space
-  differently (without reverting to the already-rejected `space-between` DOM restructure), or some other
-  mechanism that provably does not change `hm-hero-div-1`'s or the hero section's own rendered height at
-  any breakpoint — verified by measuring total section height before/after, not just eyeballing the
-  internal spacing. **No further attempt has been made — awaiting the user's direction on approach.**
-  **Full
-  build log, every class/ID, the bug
-  root‑causes, the reverted attempt, and the correct fix: CLAUDE‑HISTORY.md §430–§437 — read those before touching this page again.**
+  **⭐ Hero text-column spacing/height — FIXED FOR REAL, same day (2026‑12‑04), after two earlier
+  attempts were tried and reverted.** Both earlier attempts (a DOM restructure + `justify-content:
+  space-between`; then adding `margin-top` to `hm-hero-lead` inside `hm-hero-grid`'s existing
+  `min-height:min(72vh,640px)` floor) grew the hero TALLER instead of redistributing dead space, and
+  were fully reverted — see CLAUDE‑HISTORY.md §437 for that history if it ever needs re‑deriving.
+  **The actual fix (from a user‑supplied literal, property‑level spec, implemented exactly as given):
+  removed `hm-hero-grid`'s `min-height` floor entirely at Desktop/Tablet** (so the hero wrapper's height
+  becomes pure shrink‑to‑fit — padding + content, nothing else, making a dead band structurally
+  impossible rather than just smaller) **and enlarged `hm-hero-div-1`'s `padding-top`/`-bottom` from
+  `clamp(36px,5vw,64px)` to `clamp(56px,7vw,96px)`** (left/right padding unchanged — already matched).
+  **Phone‑Horizontal (`small`) restores the original floor** (`hm-hero-grid` `min-height:
+  min(72vh,640px)`) **and the original uniform padding** (`hm-hero-div-1` all 4 sides back to
+  `clamp(36px,5vw,64px)`) — Phone‑Vertical (`tiny`) inherits Phone‑Horizontal, set to nothing, confirmed
+  no stray override existed at either `medium`/`tiny` before or after. `align-items:stretch` on the
+  wrapper (already present, untouched) is what makes the photo column track whatever height the text
+  column now resolves to. Companies/Team/Alumni/Apply confirmed unaffected (fresh `query_elements`:
+  zero `hm-hero-*` elements exist on any of those 4 pages yet — nothing there to touch). Measured via
+  real headless Chromium with real embedded Interstate fonts: 407px/484px/420px at 1440/1280/991
+  (Desktop/Tablet — somewhat under the task's own "about 500/488/445" estimates, fully explained by
+  real line-wrap counts; zero dead band either way, the one binary criterion that mattered), 640px at
+  both 767 and 479 (Phone‑Horizontal/Vertical correctly hold at the restored floor since real content
+  stays shorter than it). Published, verified live via fresh compiled‑CSS fetch (hash
+  `...bbebc1080.css`→`...9e92b50a8.css`). **Full
+  build log, every class/ID, the two reverted attempts, and this final fix's exact values/measurements:
+  CLAUDE‑HISTORY.md §430–§438 — read those before touching this page again.**
   Next: whatever the user hands over for Companies/Team/Alumni/Apply, or further Hinman pages.
 - **⭐ PRIORITY SHIFT (2026‑09‑25): active build work now happens directly in the spun‑off "Idea Factory" site, not this master site.** The Idea Factory sub‑site was duplicated out of this master site today specifically to meet an external hosting/domain‑connection deadline (site ID `6ab68d5e2db5d054067d314b`, see §2 for the full current site‑landscape reference). The user made the deliberate call to finish building the remaining Idea Factory content **directly inside that spun‑off site** rather than completing it here and porting it over afterward — write access there is now explicitly authorized (HARD RULE #16's one pinned exception). **This master site (`6a316b1a0f02a4cda75a50e7`) is still the site every other current task in this file refers to** (I‑Corps CMS migration, etc.) — only NEW work specifically continuing the Idea‑Factory flagship build (remaining nav pages' real content, anything past the placeholder shells already shipped here) moves to the spun‑off site from this point forward. **Shared‑code discipline (HARD RULES #17/#18) applies with full force there too** — it's now an independent site like every other spin‑off, and per‑spin‑off segregation is what was explicitly re‑confirmed on this date. When something in the shared `idea-factory.css`/`.js` genuinely needs to change to support Idea‑Factory‑specific work, add a new block in that same file gated so it only ever fires on that one site (by a selector/class/attribute unique to it) — never edit the existing shared logic that every other site still relies on, unless the change is a same‑hooks, internal‑only fix per HARD RULE #18's own carve‑out.
 - **⚠️⚠️ MPPM HAS NOW ACTUALLY SPUN OFF — READ HARD RULE #29 BEFORE ACTING ON ANYTHING "MPPM" (2026‑11‑16).** The entire MPPM build block below describes work done **on THIS master site** (`6a316b1a0f02a4cda75a50e7`), back when MPPM was still being built here pre‑spinoff — every pageId/elementId named below is a MASTER‑SITE id. **That phase is over.** The independent MPPM site (`6afb5f248e7d4b4975da8c4e`, shortName `mppm-if`) is now connected AND write‑authorized (§2, HARD RULE #16/#29), and per HARD RULE #29, an unqualified "MPPM" from here on means **that** site, not this one. Treat everything below as the historical record of how the content now living on the spun‑off site was originally built — valuable for understanding WHY something looks the way it does, but **not** a set of live ids to write to unless the user explicitly says "on the master/Claude site." Any NEW MPPM work (content, styling, bug fixes) happens on the new site; re‑derive its element/style/page ids fresh there (HARD RULE #19) rather than reusing any id from the block below.

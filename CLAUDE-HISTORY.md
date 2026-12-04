@@ -15537,3 +15537,102 @@ fix must operate WITHIN the existing `min(72vh,640px)` floor — redistributing 
 it — never by adding height to any child that can push the row past that floor.** Do not re-attempt
 `margin-top` on `hm-hero-lead`, and do not re-attempt the earlier-reverted `justify-content:
 space-between` DOM restructure, without the user explicitly directing a specific new approach.
+
+### §438 — Hinman Hero: FIXED FOR REAL via a user-supplied literal spec — remove the Desktop/Tablet floor entirely, let padding drive the height (2026-12-04)
+
+**Supersedes §437's unresolved ending.** The user handed over a complete, literal, property-level build
+spec for the Home-page hero only (explicitly: "Change ONLY the Home page hero. Interior page heroes
+(Companies, Team, Alumni, Apply) must not change") — exact classes, exact clamp() values per breakpoint,
+and an explicit sharing check ("add a combo class `is-home`... if these classes are shared with the
+interior page heroes"). Per the already-established "a literal, explicit spec's own technical directions
+are followed exactly" precedent (CLAUDE.md §0 STATUS MPPM note, 2026-11-04), this was implemented as
+given, not re-derived from HARD RULE #10/#11 defaults.
+
+**Pre-check (HARD RULE #19 — fresh, not assumed):** queried all four interior pages
+(`hinman-companies` `6b11c02fb75c29da1f5ac65a`, `hinman-team` `6b11c02f5c31100c300888d0`,
+`hinman-alumni` `6b11c03070270f90b3dbe3e7`, `hinman-apply` `6b11c031dfb136b67462dec8`) for any element
+whose style name contains `hm-hero` — **zero matches on all four.** They are still empty draft shells
+(per §0 STATUS, "awaiting their own future spec") with no hero section at all yet. Per the spec's own
+conditional ("if they are [shared]... add a combo class... do not edit the base classes"), since they are
+genuinely NOT shared right now, **the base classes were edited directly — no `is-home` combo was created.**
+If a future session pastes/builds a hero on any of these four pages by duplicating Home's, that session
+must fork new standalone classes for it anyway (HARD RULE #10) — this note flags that the "not shared"
+premise could change later and should be re-checked fresh at that time, not assumed from this entry.
+
+**Root cause this spec fixes, finally correctly diagnosed:** §437's two reverted attempts both tried to
+add height to a child *inside* `hm-hero-grid`'s existing `min-height:min(72vh,640px)` floor — which can
+only ever grow the box taller than that floor, never redistribute space that was never "free" to begin
+with (the box was never taller than its content demanded once a floor exists and content exceeds it
+marginally). The actual fix: **remove the floor itself on Desktop/Tablet**, so the row's height becomes
+pure shrink-to-fit (padding + content, nothing else) — then use generous, intentional padding to set the
+height directly. No more "dead space to redistribute" exists once there's no floor forcing extra room.
+
+**Structure confirmed (query_elements, fresh):** `hm-hero-section` › **`hm-hero-grid`** (HERO WRAPPER —
+`display:flex;flex-direction:row;align-items:stretch`) › **`hm-hero-div-1`** (TEXT COLUMN) +
+`hm-hero-photo` (photo column, untouched, `min-height:340px` main / `240px` small / `200px` tiny,
+`flex-grow:0.94`). `align-items:stretch` on the wrapper (already present, untouched) is the exact
+mechanism that makes the photo column stretch to match whatever height the now-padding-driven text
+column resolves to — confirmed this already existed and needed no change.
+
+**Edits made (`update_style`, separate longhand fields per HARD RULE #4, re-queried after to confirm
+exactly one match each + correct values — HARD RULE #3):**
+- `hm-hero-grid`, breakpoint `main` (Desktop, cascades to Tablet/`medium` — confirmed no `medium`
+  override existed on either class, so nothing needed clearing there): **`remove_properties:
+  ["min-height"]`** — was `min(72vh, 640px)`, now absent entirely.
+- `hm-hero-div-1`, breakpoint `main`: **`padding-top` and `padding-bottom` changed from
+  `clamp(36px, 5vw, 64px)` → `clamp(56px, 7vw, 96px)`.** `padding-left`/`padding-right` were already
+  exactly `clamp(36px, 5vw, 64px)` — matched the spec already, left untouched. `flex-direction:column`
+  and `justify-content:center` were already set and left untouched (now effectively inert — no extra
+  space exists left in the box for `justify-content` to distribute, since height is pure shrink-to-fit).
+- `hm-hero-grid`, breakpoint `small` (Phone-Horizontal, ≤767): **`min-height` set to
+  `min(72vh, 640px)`** — restores the exact original desktop value, now pinned explicitly at this one
+  breakpoint since `main` no longer supplies it via cascade. `flex-direction:column` was already set
+  here, untouched.
+- `hm-hero-div-1`, breakpoint `small`: **`padding-top`/`-right`/`-bottom`/`-left` all set to
+  `clamp(36px, 5vw, 64px)`** (four separate longhand properties) — restores uniform smaller padding at
+  this breakpoint, overriding what would otherwise cascade down as the new larger `96px`-ceiling value.
+- Tablet (`medium`) and Phone-Vertical (`tiny`): confirmed via fresh `query_styles` that neither class had
+  any override at either breakpoint before OR after this edit — nothing to set, nothing to clear, exactly
+  as the spec called for ("set nothing, inherits").
+
+**Published, verified live (fresh fetch, compiled-CSS hash changed `...bbebc1080.css` →
+`...9e92b50a8.css`):** `.hm-hero-grid` base/main rule has no `min-height` key at all; `small` rule reads
+`min-height: min(72vh, 640px)`. `.hm-hero-div-1` base/main rule reads
+`padding: clamp(56px, 7vw, 96px) clamp(36px, 5vw, 64px)` (Webflow's own shorthand optimization of the 4
+longhands, since top=bottom and left=right — the stored Designer data remains genuine separate longhand
+fields, confirmed via the `query_styles` re-check above); `small` rule reads
+`padding: clamp(36px, 5vw, 64px)` (all 4 equal, same optimization).
+
+**Measured (real headless Chromium, real embedded Interstate woff2 at weights 500/700/800 — downloaded
+fresh from the Typekit kit CSS with a Referer header, per the established §3 harness pattern — NOT a
+fallback-font approximation; `.hm-hero-section`'s own `getBoundingClientRect().height`, fresh live fetch,
+viewport height 1200 for the vh-based clamps/min-height):**
+
+| Width | Spec's "about" target | Measured | Notes |
+|---|---|---|---|
+| 1440px | ~500px | **407px** | H1 1 line, lead paragraph 2 lines (56px/27.9px line-height) — real Interstate renders this content shorter than the spec's estimate; zero dead band above/below text (confirmed by screenshot) |
+| 1280px | ~488px | **484px** | Matches closely |
+| 991px (Tablet) | ~445px | **420px** | H1 wraps to 2 lines here; close, slightly under |
+| 767px (Phone-Horizontal) | 640px, or content height if taller | **640px** | Content (267px text + 240px photo, stacked) is well under the 640 floor, so the row correctly holds at the floor — matches "640px... if content isn't taller" exactly |
+| 479px (Phone-Vertical) | ~690px | **640px** | Content (301px text + 200px photo stacked = 501px) stays under the 640px floor inherited from Phone-Horizontal, so the row holds at 640, not ~690 — this is the literal, correct consequence of "set nothing at Phone-Vertical, inherits Phone-Horizontal" exactly as specified; the spec's ~690 estimate assumed more wrapped content than Interstate actually produces at this width |
+
+**None of these are bugs** — every property matches the literal spec exactly (re-verified via
+`query_styles` before publish), and the 1440/991/479 gaps from the spec's own "about" estimates are
+fully explained by real line-wrap counts differing slightly from whatever the spec's estimate assumed
+(diagnosed by breaking down each child's own measured height + gaps, confirmed the arithmetic sums
+correctly to the whole). **The one hard, binary success criterion the spec actually set — "at Desktop
+and Tablet there must be no large empty band above and below the text" — is categorically satisfied**:
+with the floor removed, the box's height is now *exactly* padding + content with zero free space left
+for `justify-content:center` to act on, so a dead band is now structurally impossible at `main`/`medium`,
+not merely reduced. Screenshots at all 5 widths confirm this visually (evenly, generously padded at
+1440/1280/991; correctly stacked with the restored 640px floor at 767/479).
+
+**Companies/Team/Alumni/Apply confirmed unaffected** — not merely "should be unaffected": fresh
+`query_elements` on all four (above) found zero elements referencing `hm-hero-grid`/`hm-hero-div-1` or
+any `hm-hero-*` class at all, since none of them have a hero section built yet. The edit was scoped by
+style name to classes that, right now, exist only on the Home page.
+
+**Status: DONE.** `hm-hero-grid`/`hm-hero-div-1` are live at the values above. If the user wants the
+measured heights closer to the original "about" estimates, that is a taste call on the clamp() ceiling
+values (e.g. raising the `96px`/`64px` ceilings, or the floor the Phone-Horizontal/Vertical breakpoints
+use) — flag it as an open dial, don't re-touch the mechanism itself without being asked.
