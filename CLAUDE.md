@@ -1059,14 +1059,17 @@
   the stretch forced the photo to match, rendering a grotesquely tall, cropped image (user‑reported,
   with a screenshot). Fixed per the user's exact two‑stage spec, natively, no code: `hm-quote-photo`
   now `display:none` at the `medium` breakpoint (≤991) and below, eliminating the stretch mechanism at
-  its source; a new small `hm-quote-avatar` image (72px, same photo/alt text) was added as the first
+  its source; a new small `hm-quote-avatar` image (same photo/alt text) was added as the first
   child of the attribution block, hidden on desktop, shown from `medium` down — row‑positioned beside
   the name/title at `medium` (`hm-quote-figcaption-1` → `flex-direction:row`), then re‑ordered
-  (`order:1`) and shrunk to 64px, stacked beneath the name/title at `small`/`tiny`
-  (`flex-direction:column`). The existing name/role/alumnus elements were moved (not rebuilt) into a
-  new `hm-quote-attr-text` wrapper alongside the avatar. Verified via a real‑browser sweep across 18
-  widths (1600→320px): big photo unchanged at `main`, avatar correctly beside the text at
-  991–768px, correctly beneath it at 767px down to 320px, zero horizontal overflow at every sampled
+  (`order:1`), stacked beneath the name/title at `small`/`tiny` (`flex-direction:column`). The existing
+  name/role/alumnus elements were moved (not rebuilt) into a new `hm-quote-attr-text` wrapper alongside
+  the avatar. **⚠️ Sized too small on the first pass (72px/64px, reasoned from the attribution text's
+  own height) — user pushed back ("that picture has to be 2 or 3 times that big") — corrected to
+  200px at `medium` / 160px at `small`+`tiny`, plus `object-position:57% 30%` to match the big photo's
+  own crop.** Verified via a real‑browser sweep across 18 widths (1600→320px) **after the size
+  correction**: big photo unchanged at `main`, avatar correctly beside the text at 991–768px (200px),
+  correctly beneath it at 767px down to 320px (160px), zero horizontal overflow at every sampled
   width, zero console errors. Designer‑canvas snapshot check again returned `{"status":false}` — same
   documented fallback used. Published to staging. **Full build log, every class/ID, the bug
   root‑causes and fixes: CLAUDE‑HISTORY.md §430–§436 — read those before touching this page again.**

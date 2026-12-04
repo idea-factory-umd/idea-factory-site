@@ -15368,3 +15368,17 @@ documented fallback.
 errors, matches the user's exact two-stage spec. Designer-canvas visual check still unavailable this
 session (tool down) — real-browser verification used as the documented fallback, as in every other
 pass today.**
+
+**⚠️ Immediate size correction, same day:** the first pass sized the avatar at 72px (`medium`) /
+64px (`small`+`tiny`) — reasoned from the attribution text block's own measured height. The user
+pushed back hard with a screenshot: "You can't jump from so big to so TINY like that!!! that picture
+has to be 2 or 3 times that big at this point." Re-sized `hm-quote-avatar` to **200px at `medium`**
+and **160px at `small`/`tiny`** (both still clean 8px-step values, ~2.5x the original pair), and added
+`object-position:57% 30%` (base) to match the big photo's own framing/crop so the smaller photo isn't
+cropped differently than the original. Re-published, re-fetched fresh (new compiled-CSS hash
+`471c8645f`, confirmed changed), re-ran the full 18-width real-browser sweep — zero overflow at every
+width including the narrowest (320px, where the 160px photo + 56px padding still leaves comfortable
+margin), zero console errors, avatar now reads as a proper inset photo rather than a thumbnail icon at
+every breakpoint it appears. Lesson: when converting a large element into a small inset version of
+itself, anchor the new size to how it will actually look against its surrounding whitespace, not
+purely to an unrelated nearby element's own measured height — the latter under-sized it badly here.
