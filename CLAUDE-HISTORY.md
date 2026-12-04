@@ -15448,6 +15448,21 @@ before, zero regression). Zero console errors. Designer-canvas snapshot check ag
 `{"status":false}` — same documented fallback (real-browser screenshots) used as every other time
 this session.
 
-**Status: DONE, pending the user's own visual sign-off on taste** (this was a design/arrangement call,
-executed per their explicit instruction and the project's own established precedent) — technically
-verified live, responsive, zero regressions.
+**⚠️ REVERTED, same day, immediately on user demand** ("Revert... what the fuck was that?... Fix it
+properly... NOW!!!!!!!!!!!"). The user rejected the result outright. Reverted in full, both pieces,
+in the same order they were applied: moved `hm-hero-div-3` back OUT of the head-group wrapper to its
+original position as a direct sibling of the wrapper inside `hm-hero-div-1` (restoring the exact
+original 3-child order: wrapper, divider, paragraph), then set `hm-hero-div-1`'s `justify-content`
+back to `center`. Re-queried both the wrapper's and `hm-hero-div-1`'s children to confirm the exact
+original structure was restored before publishing. Published, re-fetched fresh (new compiled-CSS hash
+`fc8315813`), confirmed `justify-content:center` is back in the live compiled CSS. **The hero text
+column is back to its pre-this-entry state — do NOT re-attempt `justify-content:space-between` (or
+any other redistribution) on `hm-hero-div-1` without the user explicitly asking for it again.** The
+underlying complaint (dead-looking centered spacing) may still stand from the user's perspective —
+this revert only undoes the attempted fix; it does not re-litigate whether the original centered
+layout is itself acceptable. If the user raises the spacing again, treat it as a fresh task and ask
+what arrangement they actually want rather than re-trying the same `space-between` approach.
+
+**Status: REVERTED. The space-between/divider-regrouping attempt above did NOT ship — ignore its
+"Status: DONE" line, which is stale/wrong.** Hero text column is confirmed live, byte-identical to
+its state before this entry.

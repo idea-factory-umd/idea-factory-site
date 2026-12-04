@@ -1076,18 +1076,20 @@
   the text (200px) from 991px down through 480px, beneath it (160px) from 479px down to 320px, zero
   horizontal overflow at every sampled width, zero console errors. Designer‑canvas snapshot check
   again returned `{"status":false}` — same documented fallback used. Published to staging.
-  **⭐ Hero text-column spacing fixed same day (2026‑12‑04):** the kicker/headline/divider/paragraph
-  cluster was crammed into the vertical middle of the tall hero box (`justify-content:center` on
-  `hm-hero-div-1`), reading as "dead" with big empty gaps top and bottom — user: "Look at precedent
-  from the other sites in the system and arrange this better." Grouped the divider into the same
-  wrapper as the kicker+headline (so it stays a tight underline unit), then switched `hm-hero-div-1`
-  to `justify-content:space-between` — matching the master homepage's own established hero-left
-  precedent (CLAUDE.md §8) — so the headline cluster now sits near the top and the paragraph near the
-  bottom, with one deliberate gap between them instead of a dead centered clump. Verified via
-  screenshots at 1440/992/767/375px: correct at 1440/992 (where the box is tall enough to matter),
-  zero regression on the small/tiny stacked layout. Published to staging. **Full
+  **⚠️ Hero text-column spacing: attempted fix REVERTED same day (2026‑12‑04) — user rejected it
+  outright.** The kicker/headline/divider/paragraph cluster reads as "dead," crammed into the
+  vertical middle of the tall hero box (`justify-content:center` on `hm-hero-div-1`) — user: "Look at
+  precedent from the other sites in the system and arrange this better." Tried grouping the divider
+  into the kicker+headline wrapper and switching `hm-hero-div-1` to `justify-content:space-between`
+  (matching the master homepage's own hero-left precedent) — user immediately demanded a revert
+  ("what the fuck was that?... NOW"). **Fully reverted, same session: divider moved back to its
+  original position, `justify-content` restored to `center`, re-queried to confirm exact original
+  structure, published, confirmed live.** `hm-hero-div-1` is back to its pre-existing state —
+  **do NOT re-attempt `justify-content:space-between` or any other redistribution here without the
+  user explicitly asking again.** The underlying "looks dead" complaint is still open; treat any
+  future request about this as a fresh task, not a retry of the same approach. **Full
   build log, every class/ID, the bug
-  root‑causes and fixes: CLAUDE‑HISTORY.md §430–§437 — read those before touching this page again.**
+  root‑causes, fixes, and this revert: CLAUDE‑HISTORY.md §430–§437 — read those before touching this page again.**
   Next: whatever the user hands over for Companies/Team/Alumni/Apply, or further Hinman pages.
 - **⭐ PRIORITY SHIFT (2026‑09‑25): active build work now happens directly in the spun‑off "Idea Factory" site, not this master site.** The Idea Factory sub‑site was duplicated out of this master site today specifically to meet an external hosting/domain‑connection deadline (site ID `6ab68d5e2db5d054067d314b`, see §2 for the full current site‑landscape reference). The user made the deliberate call to finish building the remaining Idea Factory content **directly inside that spun‑off site** rather than completing it here and porting it over afterward — write access there is now explicitly authorized (HARD RULE #16's one pinned exception). **This master site (`6a316b1a0f02a4cda75a50e7`) is still the site every other current task in this file refers to** (I‑Corps CMS migration, etc.) — only NEW work specifically continuing the Idea‑Factory flagship build (remaining nav pages' real content, anything past the placeholder shells already shipped here) moves to the spun‑off site from this point forward. **Shared‑code discipline (HARD RULES #17/#18) applies with full force there too** — it's now an independent site like every other spin‑off, and per‑spin‑off segregation is what was explicitly re‑confirmed on this date. When something in the shared `idea-factory.css`/`.js` genuinely needs to change to support Idea‑Factory‑specific work, add a new block in that same file gated so it only ever fires on that one site (by a selector/class/attribute unique to it) — never edit the existing shared logic that every other site still relies on, unless the change is a same‑hooks, internal‑only fix per HARD RULE #18's own carve‑out.
 - **⚠️⚠️ MPPM HAS NOW ACTUALLY SPUN OFF — READ HARD RULE #29 BEFORE ACTING ON ANYTHING "MPPM" (2026‑11‑16).** The entire MPPM build block below describes work done **on THIS master site** (`6a316b1a0f02a4cda75a50e7`), back when MPPM was still being built here pre‑spinoff — every pageId/elementId named below is a MASTER‑SITE id. **That phase is over.** The independent MPPM site (`6afb5f248e7d4b4975da8c4e`, shortName `mppm-if`) is now connected AND write‑authorized (§2, HARD RULE #16/#29), and per HARD RULE #29, an unqualified "MPPM" from here on means **that** site, not this one. Treat everything below as the historical record of how the content now living on the spun‑off site was originally built — valuable for understanding WHY something looks the way it does, but **not** a set of live ids to write to unless the user explicitly says "on the master/Claude site." Any NEW MPPM work (content, styling, bug fixes) happens on the new site; re‑derive its element/style/page ids fresh there (HARD RULE #19) rather than reusing any id from the block below.
