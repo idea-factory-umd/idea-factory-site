@@ -15291,3 +15291,80 @@ script content) rather than re-fetching unnecessarily.
 **Status: enhancement built, verified live via timed animation sampling (not just a before/after
 check), published, documented. Same one outstanding item as every other pass today — the native
 Designer-canvas snapshot tool still returns `{"status":false}`.**
+
+---
+
+### §436 — Hinman Quote section: fixed the photo stretching at narrower widths (2026-12-04)
+
+**The bug (user-reported, with a screenshot):** "This picture gets far too big as one narrows the
+browser width (because the text line-breaks many times and this forces the picture to grow to
+accommodate the increased height. We need another solution to this. At the first breakpoint the
+picture needs to become inset within this box — say, first to the left of the name and title, and
+then (next breakpoint) stacked beneath the name and title. Try that."
+
+**Root cause, confirmed via a fresh `query_styles` fetch of every class in the Quote section's own
+chain (`hm-quote-split`/`-photo`/`-photo-fig`/`-img-1`/`-figure-1`/`-figcaption-1`, all breakpoints):**
+`hm-quote-split` (the flex row holding photo + text) has `align-items:stretch` (the flex default,
+never overridden) and `flex-wrap:wrap` — but `hm-quote-photo` stays a fixed `430px`/`flex-basis:430px`
+column all the way down to the `small` breakpoint (≤767px, where it finally becomes `width:100%`), and
+`hm-quote-figure-1` (the text column) has `flex-grow:1;flex-shrink:1;flex-basis:0` with no `min-width`
+— so between `main` and `small` the row never actually wraps; the text column just keeps shrinking and
+wrapping across more lines as the viewport narrows, growing ever taller, and `align-items:stretch`
+forces the fixed-width photo column (and its absolutely-positioned, `object-fit:cover` image) to match
+that ever-increasing height — exactly the "picture gets far too big" symptom, worst in the `medium`
+range (768–991px) where the hamburger nav is already active but the photo hadn't yet gone full-width.
+
+**Fix — restructured natively, per the user's exact two-stage spec, no code/hacks:**
+1. Created two new standalone classes: `hm-quote-avatar` (a small square image, `display:none` at
+   base/`main`, `72×72px`, `object-fit:cover`, `flex-shrink:0`) and `hm-quote-attr-text` (a plain
+   `display:flex;flex-direction:column;min-width:0` wrapper, matching the zero-gap spacing the name/
+   role/alumnus lines already had).
+2. Created the new `hm-quote-attr-text` wrapper as the last child of `hm-quote-figcaption-1` (via
+   `data_element_builder`, `append`), then moved the existing `hm-quote-name`, `hm-quote-span-2`,
+   `hm-quote-span-3` elements into it one at a time (via `move_element`, each verified individually —
+   no batching a move with any removal, per standing project safety rules), preserving their original
+   top-to-bottom order. Re-queried the full subtree to confirm the final structure before any style
+   changes: `hm-quote-figcaption-1` now holds exactly two children — the (still-hidden) avatar image,
+   then the attr-text wrapper.
+3. Created a new `hm-quote-avatar` Image element (same asset as the big photo, `6b11afb2f145ea202c9556c2`,
+   same alt text) as the **first** (`prepend`) child of `hm-quote-figcaption-1` — so at any breakpoint
+   where it's shown, it renders before (left of, or above, depending on flex-direction) the text.
+4. Breakpoint overrides (all separate longhand properties, HARD RULE #4):
+   - `hm-quote-photo` at **medium** (≤991): `display:none` — the fixed-width photo column disappears
+     entirely, eliminating the stretch mechanism at its source (nothing left to `align-items:stretch`
+     against).
+   - `hm-quote-avatar` at **medium**: `display:block` (shown, still 72×72, natural DOM order = first =
+     left of the text in a row).
+   - `hm-quote-figcaption-1` at **medium**: `flex-direction:row;align-items:center;grid-column-gap:20px;
+     grid-row-gap:20px` — avatar sits beside (left of) the name/title block, vertically centered.
+   - `hm-quote-avatar` at **small** (≤767, cascades to `tiny`): `display:block;width:64px;height:64px;
+     order:1` — tapered one step smaller (matching the project's established taper pattern elsewhere,
+     e.g. the footer C-Rail), and pushed to `order:1` so it now renders *after* the text in DOM/visual
+     order.
+   - `hm-quote-figcaption-1` at **small** (cascades to `tiny`): `flex-direction:column;
+     align-items:flex-start;grid-column-gap:16px;grid-row-gap:16px` — stacked column, avatar now
+     beneath the name/title block (per `order:1`), left-aligned to match the rest of the card's text.
+   - Sizing (72px/64px, 20px/16px gaps) was derived from the existing attribution text block's own
+     measured height (~75.55px: name's 25px/1.15 line-height + 6px margin-bottom + two 17px/1.2 lines)
+     and the site's established spacing scale, per the "no random values" convention — not arbitrary.
+
+**Verification (full sweep, not a sample — HARD RULE #2/#3):** published to staging
+(`publishToWebflowSubdomain:true`); confirmed the compiled CSS's hashed filename actually changed
+(`6602c01de`, new) before trusting it, per the async-publish lesson from §433; grepped it directly and
+confirmed every rule compiled exactly as intended, including the two breakpoints' `@media` blocks.
+Re-fetched the live page fresh and ran a real-browser (headless Chromium) sweep across 18 widths from
+1600px down to 320px — confirmed: the big photo renders unchanged at `main` (≥992, no regression); at
+every width from 991 down to 768 the avatar renders to the LEFT of the name/title (same vertical
+position, avatar's left edge left of the name's); at every width from 767 down to 320 the avatar
+renders BENEATH the name/title (same horizontal/left position, avatar's top below the name's); **zero
+horizontal overflow at any of the 18 sampled widths**; zero console errors. Screenshots taken at
+1440/900/700/375px and visually confirmed the layout matches the user's literal spec at each stage.
+**The native Designer-canvas snapshot check (`element_snapshot_tool`) again returned `{"status":false}`**
+(same as every other attempt this session, per the standing note in §434/§435) — flagged explicitly
+per HARD RULE #3 item 5 rather than silently skipped; the real-browser screenshot sweep above is the
+documented fallback.
+
+**Status: DONE. Verified live across the full practical width range, zero overflow, zero console
+errors, matches the user's exact two-stage spec. Designer-canvas visual check still unavailable this
+session (tool down) — real-browser verification used as the documented fallback, as in every other
+pass today.**
