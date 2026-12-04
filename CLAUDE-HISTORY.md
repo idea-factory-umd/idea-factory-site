@@ -15652,3 +15652,117 @@ committed:
 All 4 are currently empty draft shells on the master site (`6a316b1a0f02a4cda75a50e7`), same site/pattern
 as Hinman-Home (§134–§438). **Status: links saved, awaiting the go-ahead to begin downloading/reading
 page 1 (Companies).**
+
+### §440 — Hinman: Companies page built, verified, published (2026-12-04)
+
+**⚠️ CORRECTION TO §439: the Companies pageId recorded there (`6b11c02fb75c29da1f5ac65a`) was WRONG.**
+That id is an empty draft stub never actually used. The user instead supplied a direct Designer link to
+a different, pre-existing page — **`6b12e5ebb1f388e5d833f82a`**, title "Hinman-Companies", slug
+`hinman-companies` — and gave explicit instructions: *"DO THIS PAGE ONLY... DO NOT RE-INVENT THE WHEEL.
+DO NOT DELETE EVERYTHING AND REBUILD IT ALL. KEEP THE SECTIONS THAT ARE RELEVANT, MODIFY (and rename
+styles as appropriate) THE HERO so that it is proper form for the site's interior (non-home) pages."*
+That page turned out to be a wholesale, unedited duplicate of Hinman-Home's entire body (Hero + Overview +
+Impact + Quote). **Team/Alumni/Apply's pageIds in §439 are therefore UNVERIFIED by this same pattern —
+do not assume they are correct until the user supplies/confirms each one directly, the same way Companies
+was.**
+
+**What was kept, untouched, exactly per instruction:** the shared chrome — `if-header` wrapper (UMD Bar
+component instance, Main Nav — Hinman component instance, the `afd96462…` "DO NOT DELETE" in-site CSS
+HtmlEmbed) and the Footer component instance. Nothing in this chrome was touched.
+
+**What was removed (no Companies equivalent in the spec):** Home's hero scroll-grow gold bar
+(`hm-hero-div-4`) + its paired HtmlEmbed; the entire Overview section (`hm-overview-section`); the entire
+Impact/stats section (`hm-impact-section`, its count-up HtmlEmbed auto-removed with it); the entire Quote
+section (`hm-quote-section`). Verified via a fresh `get_all_elements` call that nothing of Home's body
+content remained before building anything new.
+
+**Hero reforked to a complete, independent `hm-ihero-*` ("interior hero") class family — 12 classes, full
+property sets, never touching or reusing Home's live `hm-hero-*` classes (HARD RULE #10/#11):**
+`hm-ihero-section` (black bg), `hm-ihero-grid` (flex row, `small`→column), `hm-ihero-div-1` (flex column,
+`flex-grow:7`, clamp padding, `small`→`flex:0 0 auto;width:100%`), `hm-ihero-span-1` (gold uppercase
+kicker), `hm-ihero-h1` (white, 64/48/40px across main/medium/small — unitless line-height `0.98` and
+em letter-spacing auto-scale with font-size alone, confirmed by back-computing the spec's own values, so
+no separate overrides were needed for those two properties), `hm-ihero-div-3` (gold underline bar),
+`hm-ihero-lead` (18px→16px at small), `hm-ihero-photo` (flex column partner, `flex-grow:5`,
+`small`→reorders above text via `order:1`), `hm-ihero-photo-fig` (placeholder-striped background,
+overflow hidden), `hm-ihero-img-1` (absolute cover fill), `hm-ihero-figcaption-1` (gradient-scrim caption
+bar), `hm-ihero-redbar` (10px left accent, hidden at `small`). Content updated to Companies' own copy:
+kicker "HINMAN CEOS PROGRAM", H1 "Companies", lead "More than 100 startups, launched by Hinman CEOs
+students and alumni.", photo = existing asset `companies-cupids-cup.jpg` (id `6b11afb30caa66695e31ff78`)
+with real alt/caption text ("Hinman CEOs students win $80,000 at the Cupid's Cup Competition. Photo
+Credit: Matt Rybczynski").
+
+**Two new sections built, both genuinely new content (not in Home):**
+- `hm-companies-intro-section` → `hm-split` (flex row, `small`→column, clamp gaps/padding) →
+  `hm-companies-intro-p-1` (18px/30px Interstate paragraph) with the spec's exact intro sentence.
+- `hm-company-list-section` → `hm-companies` (flex-wrap row, 1240px max-width, clamp vertical padding,
+  14px gaps) → 33 × `hm-company-list-li-1` (flex-basis 25%/33.33%/50%/100% across
+  main/medium/small/tiny — confirmed in compiled CSS at all 4 tiers) → `hm-company` (native `LinkBlock`,
+  white card, 1px border, `aspect-ratio:1.618/1`, hover lift `translateY(-3px)` + shadow + red
+  underlined text, all transition properties as separate longhand per HARD RULE #4) → `hm-company-list-img-1`
+  (native `Image`, `object-fit:contain`, 86%×72% of the card).
+
+**List-structure decision (HARD RULE #9 + #23):** tested whether a native Block element's tag could be
+set to `"ul"` via `set_tag` first, rather than assuming — rejected with
+`"Invalid block element tag \"ul\". Valid tags: div, header, footer, nav, main, section, article, aside,
+address, figure."` No native List/ListItem creatable type exists in `data_element_builder`'s type enum
+either. Since the spec's own CSS already strips list semantics (`list-style:none`) and nothing here needs
+list-specific accessibility behavior, both wrapper levels were built as plain native `Box` elements
+(render as `<div>`) and the clickable card as a native `LinkBlock` — **zero `type:"DOM"` elements anywhere
+in this build**, fully native and Designer-editable throughout.
+
+**River Financial logo genuinely missing (HARD RULE #6 — flagged, not fabricated):** confirmed absent
+across two full `list_assets` pages (newest 200 assets). That one card was built with the correct href
+(`https://river.com/`) and link text "River Financial" (no `Image` child) instead of inventing or
+omitting the entry — renders as a clean centered-text fallback card, confirmed in screenshots at every
+breakpoint.
+
+**Verification (HARD RULE #3, full sweep, every item):**
+1. **Style-write integrity** — all 20 new/forked classes re-queried via `query_styles` by exact name;
+   each resolved to exactly one object (the multi-match noise from substring search was confirmed to be
+   ordinary substring collisions, e.g. "hm-company" also matching "hm-company-list-img-1" — never two
+   objects sharing one identical name); every property, including the `.hm-company:hover` transition
+   triple, matched what was set.
+2. **Full sweep** — fresh `get_all_elements` confirmed the complete tree: header chrome (unchanged) →
+   `hm-ihero-section` → `hm-companies-intro-section` → `hm-company-list-section` (exactly 33
+   `hm-company-list-li-1` children, in spec order, River Financial as item 15 with no Image child) →
+   Footer (unchanged).
+3. **Native-vs-shared-code check** — zero DOM/custom-tag elements; nothing added to the shared
+   `idea-factory.css`/`.js`.
+4. **Responsive check** — real headless Chromium (Playwright) with real embedded Interstate woff2 fonts,
+   sampled 320–1600px (20 widths): zero horizontal overflow in any Companies-page-owned content at every
+   width; hero `row`→`column` exactly at 767px; company grid column count 4→3→2→1 exactly at
+   992/767/479px (confirmed against the compiled CSS's own breakpoint values, not assumed); River
+   Financial card renders correctly at every width; 0 console errors throughout. **One overflow WAS found
+   at 320px, in `if-component-library--iflib-foot-bottom-right`/`-foot-link`** — this is the shared,
+   untouched Footer component instance, not anything built in this task; flagged as a pre-existing
+   observation, not fixed (out of this task's scope per the user's own "keep the sections, don't rebuild"
+   instruction).
+5. **Designer-canvas snapshot** — attempted via `element_snapshot_tool`; returned `{"status":false}`
+   (down for the whole session, as previously documented elsewhere in this file). **Said so explicitly
+   rather than silently skipping**, and used the documented real-browser-screenshot fallback instead
+   (Playwright, 1440/991/767/479px, reviewed directly).
+6. **Fresh republish + refetch** — `publish_site` to the Webflow subdomain only (no `customDomains`);
+   waited ~20s for the async publish to actually land (per the known lesson that the compiled CSS's
+   hashed filename lags the publish call's return); re-fetched the live page fresh
+   (`/hinman-companies`, 45,538 bytes) and the fresh compiled stylesheet (hash
+   `...666755395.css`) — confirmed 33 `hm-company-list-li-1`, 33 `hm-company` links (Webflow appends its
+   own `w-inline-block` utility class, so the exact selector is `class="hm-company w-inline-block"` — the
+   first and last hrefs matched the intended Squarespace→Pinch order exactly), 32
+   `hm-company-list-img-1` (River Financial correctly has none), 1 "River Financial" text occurrence; spot
+   -checked the compiled CSS directly and confirmed Webflow's own shorthand re-optimization (longhand
+   `border-*`/`padding-*`/`transition-*` compiled back to `border:`/`padding:`/`transition:` shorthand —
+   expected and correct per HARD RULE #4, which is about the STORED Designer data, not the compiled
+   output) at all 4 breakpoint tiers.
+
+**Two open items flagged for the user, not acted on unilaterally:**
+- **River Financial's logo asset is missing from the site's asset library** — the card currently shows
+  text only. Upload `logo-river.png` (or equivalent) whenever convenient and the card can be switched to
+  an `Image` child the same way the other 32 were.
+- **The live "Main Nav — Hinman" component's own "COMPANIES" menu link still points at the OLD empty
+  stub page** (`6b11c02fb75c29da1f5ac65a`), not at this real, now-built page
+  (`6b12e5ebb1f388e5d833f82a`). Not repointed — flagged for the user's decision, since the component is
+  shared chrome and this discrepancy predates this session's work.
+
+**Status: DONE, published to staging. Per explicit instruction ("DO THIS PAGE ONLY, then stop"), waiting
+for the user to confirm and hand over the real target pages for Team/Alumni/Apply before proceeding.**

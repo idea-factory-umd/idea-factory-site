@@ -1101,7 +1101,30 @@
   `...bbebc1080.css`→`...9e92b50a8.css`). **Full
   build log, every class/ID, the two reverted attempts, and this final fix's exact values/measurements:
   CLAUDE‑HISTORY.md §430–§438 — read those before touching this page again.**
-  Next: whatever the user hands over for Companies/Team/Alumni/Apply, or further Hinman pages.
+  **⭐ "Companies" page BUILT, VERIFIED, PUBLISHED (2026‑12‑04).** The REAL target was a different,
+  pre‑existing page the user pointed to directly — pageId `6b12e5ebb1f388e5d833f82a`, slug
+  `hinman-companies` (NOT the empty stub pageId recorded in CLAUDE‑HISTORY.md §439, which was wrong —
+  Team/Alumni/Apply's pageIds there are correspondingly unverified until the user confirms each the same
+  way). It was a wholesale, unedited duplicate of Hinman‑Home's body; per explicit instruction ("KEEP THE
+  SECTIONS THAT ARE RELEVANT... MODIFY the HERO"), the Overview/Impact/Quote sections (no Companies
+  equivalent) were removed, the hero was reforked into a standalone `hm-ihero-*` class family (12
+  classes, HARD RULE #10/#11) with Companies' own copy/photo, and two new sections were built: an intro
+  paragraph (`hm-companies-intro-section`/`hm-split`/`hm-companies-intro-p-1`) and a 33‑logo company grid
+  (`hm-company-list-section`/`hm-companies`/`hm-company-list-li-1`/`hm-company`/`hm-company-list-img-1`,
+  all native `Box`/`LinkBlock`/`Image` — zero DOM elements, per HARD RULE #23, after `set_tag` confirmed
+  no native `<ul>`/`<li>` tag is available). Verified: all 20 styles re‑queried (exactly one match each),
+  full element tree fresh‑fetched (33 cards, correct order/hrefs), published to staging, live
+  HTML + compiled CSS fresh‑fetched (33/33 cards, 32/33 images — River Financial's logo is genuinely
+  missing from the asset library, flagged not fabricated per HARD RULE #6), Playwright sweep 320–1600px
+  (zero overflow in anything built this task, correct 4→3→2→1 grid collapse, hero row→column at 767,
+  0 console errors — one pre‑existing, untouched shared‑Footer overflow at 320px noted but out of scope).
+  Designer snapshot tool still down this session (said so explicitly, used the real‑browser‑screenshot
+  fallback). **Two open flags for the user, not acted on unilaterally:** River Financial's logo asset
+  needs uploading; the live Main Nav — Hinman component's "COMPANIES" link still points at the old empty
+  stub page, not this real one. Full build log: CLAUDE‑HISTORY.md §440. **Per explicit instruction ("DO
+  THIS PAGE ONLY, then stop"), paused here awaiting the user's confirmation and the real target pages for
+  Team/Alumni/Apply — do NOT assume the stub pageIds in §439 are correct for those, the same way Companies
+  turned out not to be.**
 - **⭐ PRIORITY SHIFT (2026‑09‑25): active build work now happens directly in the spun‑off "Idea Factory" site, not this master site.** The Idea Factory sub‑site was duplicated out of this master site today specifically to meet an external hosting/domain‑connection deadline (site ID `6ab68d5e2db5d054067d314b`, see §2 for the full current site‑landscape reference). The user made the deliberate call to finish building the remaining Idea Factory content **directly inside that spun‑off site** rather than completing it here and porting it over afterward — write access there is now explicitly authorized (HARD RULE #16's one pinned exception). **This master site (`6a316b1a0f02a4cda75a50e7`) is still the site every other current task in this file refers to** (I‑Corps CMS migration, etc.) — only NEW work specifically continuing the Idea‑Factory flagship build (remaining nav pages' real content, anything past the placeholder shells already shipped here) moves to the spun‑off site from this point forward. **Shared‑code discipline (HARD RULES #17/#18) applies with full force there too** — it's now an independent site like every other spin‑off, and per‑spin‑off segregation is what was explicitly re‑confirmed on this date. When something in the shared `idea-factory.css`/`.js` genuinely needs to change to support Idea‑Factory‑specific work, add a new block in that same file gated so it only ever fires on that one site (by a selector/class/attribute unique to it) — never edit the existing shared logic that every other site still relies on, unless the change is a same‑hooks, internal‑only fix per HARD RULE #18's own carve‑out.
 - **⚠️⚠️ MPPM HAS NOW ACTUALLY SPUN OFF — READ HARD RULE #29 BEFORE ACTING ON ANYTHING "MPPM" (2026‑11‑16).** The entire MPPM build block below describes work done **on THIS master site** (`6a316b1a0f02a4cda75a50e7`), back when MPPM was still being built here pre‑spinoff — every pageId/elementId named below is a MASTER‑SITE id. **That phase is over.** The independent MPPM site (`6afb5f248e7d4b4975da8c4e`, shortName `mppm-if`) is now connected AND write‑authorized (§2, HARD RULE #16/#29), and per HARD RULE #29, an unqualified "MPPM" from here on means **that** site, not this one. Treat everything below as the historical record of how the content now living on the spun‑off site was originally built — valuable for understanding WHY something looks the way it does, but **not** a set of live ids to write to unless the user explicitly says "on the master/Claude site." Any NEW MPPM work (content, styling, bug fixes) happens on the new site; re‑derive its element/style/page ids fresh there (HARD RULE #19) rather than reusing any id from the block below.
 - **⭐ NEW SPINOFF KICKED OFF (2026‑10‑27): "MPPM" (Masters of Professional Studies in Product Management), build in progress.** Built here in this master site first (same framework/process as every prior spinoff — ASPIRE/MIPS/CBSCF/Ventures/UMD I‑Corps/Minor all used this exact pattern), then duplicated out to its own independent site once complete. Source material = a series of annotated layout‑guide PDFs the user provides one at a time; the first (Home) is already in hand (`MPPM-Home-layout-guide.pdf`, saved to scratchpad) and its starting page already exists — a duplicate of ASPIRE‑Home (same header glyph), pageId `6ae12919b1185f38e861155f`, already correctly titled/slugged `mppm-home`. Images are already uploaded to this master site's assets (confirmed present, e.g. `mppm-hero.jpg`, the faculty/testimonial/feature photos, etc.).
