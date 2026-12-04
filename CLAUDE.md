@@ -1076,26 +1076,29 @@
   the text (200px) from 991px down through 480px, beneath it (160px) from 479px down to 320px, zero
   horizontal overflow at every sampled width, zero console errors. Designer‑canvas snapshot check
   again returned `{"status":false}` — same documented fallback used. Published to staging.
-  **⭐ Hero text-column spacing FIXED, correctly, same day (2026‑12‑04), after one wrong attempt was
-  reverted first.** First attempt (restructuring the DOM to group the divider with the headline, then
-  switching `hm-hero-div-1` to `justify-content:space-between`) was rejected outright by the user and
-  fully reverted (divider back to its original position, `justify-content` back to `center`). The
-  user then clarified: "USE SITE PRECEDENT for VERTICAL SPACING BETWEEN THESE ELEMENTS" — i.e. add
-  real spacing VALUES between the existing elements, not a DOM/layout-mechanism change. **Correct fix:
-  zero DOM changes, zero `justify-content` change — only `hm-hero-lead`'s own `margin-top`, set to
-  `96px` at `main`/`medium` (1.5× the H1's own 64px font-size, a proportionally-derived, precedented
-  value per this file's "no random values" convention) and tapered to `0px` at `small`/`tiny` (where
-  the box is no longer artificially tall, so no extra gap is needed).** This gives a real, generous,
-  designed-looking gap below the divider — exactly "more space below the gold divider line," per the
-  user's own original wording — while leaving the tight kicker→headline→divider "underline" cluster
-  and the overall centering untouched. Verified via screenshots at 1440/992/767/375px: properly
-  composed at 1440/992, mobile stacked layout confirmed byte-unaffected. Published, live, zero
-  console errors. **⚠️ Reduced same day, same‑session, per immediate follow‑up feedback ("less space
-  below the bar"): `hm-hero-lead` `margin-top` at `main` (cascading to `medium`) dropped `96px→48px`**
-  (0.75× the 64px H1, matching this file's own pre‑existing Premise‑callout 48px=¾ precedent — still a
-  proportionally‑derived value, not arbitrary). `small`/`tiny` remain `0px`, unaffected. Verified live:
-  republished, compiled‑CSS hash changed (`...8cd43172a.css`→`...9b2275f21.css`), `.hm-hero-lead`'s
-  base/main rule confirmed reading `margin: 48px 0 0` in the freshly‑fetched stylesheet. **Full
+  **⭐ Hero text-column spacing — TWO ATTEMPTS, BOTH REVERTED, same day (2026‑12‑04). Currently back to
+  the untouched original state; no fix is live. Read this before touching `hm-hero-div-1`/`hm-hero-lead`
+  again.** First attempt (restructuring the DOM to group the divider with the headline, then switching
+  `hm-hero-div-1` to `justify-content:space-between`) was rejected outright by the user and fully
+  reverted (divider back to its original position, `justify-content` back to `center`). User then
+  clarified: "USE SITE PRECEDENT for VERTICAL SPACING BETWEEN THESE ELEMENTS" — i.e. add real spacing
+  VALUES between the existing elements, not a DOM/layout-mechanism change. **Second attempt: added
+  `hm-hero-lead` `margin-top` (96px, then reduced to 48px per follow-up feedback) — ALSO WRONG, and ALSO
+  FULLY REVERTED (margin-top back to `0px`, confirmed live via fresh compiled-CSS fetch, hash
+  `...bbebc1080.css`).** User's own words on why: *"what you did CASCADES DOWN and expands the HERO
+  VERTICALLY at ALL THE AUTO-SIZED BREAKPOINTS... The goal is not 'make a taller hero' the goal was 'use
+  up that dead space'."* **Root cause: `hm-hero-div-1` is a flex column whose own height is NOT fixed —
+  it auto-sizes to its content (via `flex-grow`/the hero row's own auto height), so adding `margin-top`
+  to one of its children doesn't redistribute the EXISTING empty space inside an already-fixed-height
+  box — it adds net NEW height, growing the whole column (and therefore the hero row/section) taller at
+  every breakpoint that inherits the value (`main` AND `medium`, since `medium` had no override).** This
+  is the opposite of what was asked. **⚠️ Any future fix for this must work WITHIN the box's current,
+  unchanged total height** — e.g. redistributing the existing `justify-content:center`'s free space
+  differently (without reverting to the already-rejected `space-between` DOM restructure), or some other
+  mechanism that provably does not change `hm-hero-div-1`'s or the hero section's own rendered height at
+  any breakpoint — verified by measuring total section height before/after, not just eyeballing the
+  internal spacing. **No further attempt has been made — awaiting the user's direction on approach.**
+  **Full
   build log, every class/ID, the bug
   root‑causes, the reverted attempt, and the correct fix: CLAUDE‑HISTORY.md §430–§437 — read those before touching this page again.**
   Next: whatever the user hands over for Companies/Team/Alumni/Apply, or further Hinman pages.

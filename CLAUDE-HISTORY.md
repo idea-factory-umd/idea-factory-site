@@ -15490,8 +15490,9 @@ what made the previous attempt wrong. This time: **zero DOM changes, zero `justi
   width where the box is tall (1440/992), and the mobile stacked layout is confirmed byte-unaffected
   (same tight natural spacing as always). Zero console errors.
 
-**Status: DONE.** This is the live, correct state of `hm-hero-lead`/`hm-hero-div-1` going forward —
-do not revert or re-architect this one without the user asking again.
+**Status: DONE.** ~~This is the live, correct state of `hm-hero-lead`/`hm-hero-div-1` going forward —
+do not revert or re-architect this one without the user asking again.~~ **SUPERSEDED, see below — this
+entire `margin-top` approach was also wrong and has been fully reverted.**
 
 **⚠️ AMENDMENT, same day, immediately after the above: user feedback "less space below the bar."**
 The 96px value above was too generous. Reduced `hm-hero-lead`'s `margin-top` at `main` (cascading to
@@ -15500,5 +15501,39 @@ matching this file's own pre-existing Premise-callout `48px = ¾ of 64px manifes
 stays within the "no random values" convention rather than reverting to one). `small`/`tiny` remain
 untouched at `margin-top:0px` (correct, no change needed there). Republished; re-fetched fresh —
 compiled-CSS hash changed `8cd43172a` → `9b2275f21`; `.hm-hero-lead`'s base/main rule confirmed
-reading `margin: 48px 0 0` in the new stylesheet. **This `48px` value, not the `96px` figure earlier
-in this entry, is the current live/correct state going forward.**
+reading `margin: 48px 0 0` in the new stylesheet. ~~This `48px` value, not the `96px` figure earlier
+in this entry, is the current live/correct state going forward.~~ **WRONG — see the full revert
+below, same day, immediately after this.**
+
+**⚠️⚠️ BOTH `margin-top` VALUES ABOVE (96px AND 48px) FULLY REVERTED, same day, immediately on forceful
+user demand.** User's own words: *"what you did CASCADES DOWN and expands the HERO VERTICALLY at ALL
+THE AUTO-SIZED BREAKPOINTS... The goal is not 'make a taller hero' the goal was 'use up that dead
+space'. You apparently can't do that... REVERT IT."*
+
+**Root cause of why this whole approach was wrong, not just the wrong number:** `hm-hero-div-1` sits in
+`hm-hero-grid`'s row, which uses `min-height:min(72vh,640px)` — a FLOOR, not a fixed height. The
+column's actual content was shorter than that floor, which is exactly what created the visible "dead
+space" the user originally complained about (§ above). Adding `margin-top` to `hm-hero-lead` does not
+redistribute that pre-existing empty space within the box — it adds a flat amount of NEW total content
+height. Once the column's real content height (plus the added margin) exceeds the `min-height` floor,
+the ROW ITSELF grows past `min(72vh,640px)` to fit it — so the fix didn't use up the dead space at all;
+it made the box physically taller, at both `main` and `medium` (the only two breakpoints the edit
+touched/inherited into), which is precisely the "expands the HERO VERTICALLY at ALL THE AUTO-SIZED
+BREAKPOINTS" the user caught. Any future attempt at this task must verify the hero row's/section's own
+rendered height is byte/pixel-unchanged before and after — not just that the internal gap looks bigger
+— since "looks more spaced out" and "grew the box" are easy to conflate and only the second one is the
+bug here.
+
+**Fix: reverted `hm-hero-lead`'s `margin-top` at `main` back to `0px`** (the untouched original value —
+not a smaller nonzero compromise; a full revert, per the user's explicit "REVERT IT"). Republished,
+re-fetched fresh — compiled-CSS hash changed `9b2275f21` → `bbebc1080` — confirmed `.hm-hero-lead`'s
+base/main rule reads `margin: 0` in the new stylesheet, and the `small`-breakpoint rule still reads
+`margin-top: 0` (unaffected, as it always was).
+
+**Status: REVERTED IN FULL. `hm-hero-lead`/`hm-hero-div-1` are back to byte-identical-to-original —
+zero net change from before this entire §437 began.** The underlying complaint (dead-looking centered
+spacing, real empty space inside the `min-height` floor) still stands and is NOT fixed. **Any future
+fix must operate WITHIN the existing `min(72vh,640px)` floor — redistributing the space already inside
+it — never by adding height to any child that can push the row past that floor.** Do not re-attempt
+`margin-top` on `hm-hero-lead`, and do not re-attempt the earlier-reverted `justify-content:
+space-between` DOM restructure, without the user explicitly directing a specific new approach.
