@@ -1090,7 +1090,12 @@
   user's own original wording — while leaving the tight kicker→headline→divider "underline" cluster
   and the overall centering untouched. Verified via screenshots at 1440/992/767/375px: properly
   composed at 1440/992, mobile stacked layout confirmed byte-unaffected. Published, live, zero
-  console errors. **Full
+  console errors. **⚠️ Reduced same day, same‑session, per immediate follow‑up feedback ("less space
+  below the bar"): `hm-hero-lead` `margin-top` at `main` (cascading to `medium`) dropped `96px→48px`**
+  (0.75× the 64px H1, matching this file's own pre‑existing Premise‑callout 48px=¾ precedent — still a
+  proportionally‑derived value, not arbitrary). `small`/`tiny` remain `0px`, unaffected. Verified live:
+  republished, compiled‑CSS hash changed (`...8cd43172a.css`→`...9b2275f21.css`), `.hm-hero-lead`'s
+  base/main rule confirmed reading `margin: 48px 0 0` in the freshly‑fetched stylesheet. **Full
   build log, every class/ID, the bug
   root‑causes, the reverted attempt, and the correct fix: CLAUDE‑HISTORY.md §430–§437 — read those before touching this page again.**
   Next: whatever the user hands over for Companies/Team/Alumni/Apply, or further Hinman pages.

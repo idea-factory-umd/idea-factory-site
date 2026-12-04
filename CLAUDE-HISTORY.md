@@ -15492,3 +15492,13 @@ what made the previous attempt wrong. This time: **zero DOM changes, zero `justi
 
 **Status: DONE.** This is the live, correct state of `hm-hero-lead`/`hm-hero-div-1` going forward —
 do not revert or re-architect this one without the user asking again.
+
+**⚠️ AMENDMENT, same day, immediately after the above: user feedback "less space below the bar."**
+The 96px value above was too generous. Reduced `hm-hero-lead`'s `margin-top` at `main` (cascading to
+`medium`) from `96px` → **`48px`** — still a proportionally-derived value (0.75× the 64px H1,
+matching this file's own pre-existing Premise-callout `48px = ¾ of 64px manifesto` precedent, so this
+stays within the "no random values" convention rather than reverting to one). `small`/`tiny` remain
+untouched at `margin-top:0px` (correct, no change needed there). Republished; re-fetched fresh —
+compiled-CSS hash changed `8cd43172a` → `9b2275f21`; `.hm-hero-lead`'s base/main rule confirmed
+reading `margin: 48px 0 0` in the new stylesheet. **This `48px` value, not the `96px` figure earlier
+in this entry, is the current live/correct state going forward.**
