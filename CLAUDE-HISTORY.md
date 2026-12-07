@@ -16213,3 +16213,74 @@ into a fixed position BEFORE taking either reading, every time a before/after po
 
 **Status: DONE, published to staging, verified end-to-end against the real live page at every
 breakpoint, including ruling out a measurement artifact before trusting the result.**
+
+---
+
+### §447 — MIPS Apply: sticky page-nav docked too high at small/tiny breakpoints, clipping the top row (2026-12-07, same day)
+
+**User report (screenshot):** on the Apply page, the gray sticky sub-navigation bar ("BEFORE YOU
+APPLY / ELIGIBILITY & MATCHING / HOW TO APPLY / SCHEDULE / INTELLECTUAL PROPERTY / FAQ" — a 2-column
+grid of same-page jump links, `program-page-mips-apply-walkcopy-row` inside `.if-stage-wrap
+.grey-page-nav`) "adheres properly but at this breakpoint it doesn't 'stick' at the right place, it
+cuts the top row of page-nav items off a bit."
+
+**Root cause, found by direct inspection rather than assumption:** the sticky mechanism is not on the
+nav wrapper at all — `position:sticky`/`top` lives directly on the SECTION itself,
+`program-page-mips-apply-walkcopy-sec` (style id `8d92afb8-da01-b3a3-c649-0af14c85a068`), with a
+per-breakpoint `top` value meant to equal the real header's height so the nav docks flush beneath it.
+Querying it fresh across all 4 breakpoints: `main top:179px` / `medium top:129px` / `small
+top:138.59px` / `tiny top:136.28px`. A fine-grained Playwright sweep of the REAL header height
+(finding, at runtime, whichever element is `position:fixed`/`sticky`, spans most of the viewport
+width, and sits at `top:0` — HARD RULE #31 point 1's measurement discipline, never a hardcoded
+selector) across 320–1600px in 15–20px steps found the header is a CONSTANT height within each
+breakpoint (not continuously fluid) but **main and medium already matched exactly (179px, 129px —
+zero mismatch), while small and tiny were measured at 154.39px and 150.92px respectively — a flat,
+constant +15.8px / +14.64px undershoot** on the stored `top` values, present at every single width
+inside those two breakpoints' ranges. This is why the user saw it at one specific breakpoint shape
+and not others: main/medium were never broken; only small/tiny were.
+
+**Fix:** `update_style` on `program-page-mips-apply-walkcopy-sec`, `top` → `154.39px` at `small`,
+`150.92px` at `tiny` (exact measured values, no added buffer — unlike a scroll-margin-top jump-link
+buffer, a sticky dock position should sit flush with zero gap, which is how main/medium already
+behaved and were confirmed "adhering properly"). `main`/`medium` untouched. Re-queried independently
+after the write: exactly one match, new values present, main/medium unchanged.
+
+**Verification, full chain, real live page:**
+1. Published to staging only (`publishToWebflowSubdomain:true`, `customDomains:[]` confirmed empty in
+   the echo — per the standing MIPS staging-only constraint, HARD RULE #16).
+2. Waited ~20s, re-fetched the live Apply page + compiled CSS fresh (hash
+   `...13e9da7ab.css`→`...7bf91216e.css`, confirming the publish actually landed before trusting
+   anything fetched after it).
+3. Grepped the fresh compiled CSS directly: `small top:154.39px`, `tiny top:150.92px` confirmed live.
+4. Rebuilt the offline Playwright reconstruction from this fresh HTML/CSS and re-ran the SAME
+   fine-grained header-vs-sticky-top sweep (320–1600px): **worst mismatch across the entire range is
+   now exactly 0.** Zero horizontal overflow introduced by this change (the one overflow band found,
+   320–400px, was traced to the unrelated shared Footer's `if-component-library--iflib-foot-bottom-right`
+   — a pre-existing Shared-Library-install artifact, HARD RULE #24, nothing to do with this section).
+   Console errors (`$ is not defined` ×70) confirmed the same pre-existing offline-harness artifact
+   documented earlier this session (external `<script>` tags stripped to avoid live network calls).
+5. **Tested a realistic scroll SEQUENCE, not a single fresh action (HARD RULE #21):** at both 600px
+   (small) and 375px (tiny), scrolled through `300→900→1800→900→0→1200` in one continuous page session
+   and read the nav's actual top vs. the header's bottom edge at every step. Correctly un-stuck (normal
+   flow position) before the engagement point; correctly stuck flush (`gap ≈ -0.01px`, i.e. touching
+   with zero overlap) at every scrolled-down position; correctly released back to normal flow at
+   `scrollTo(0)`; correctly re-engaged flush again on a second downward scroll — confirmed stable and
+   repeatable across a real back-and-forth sequence, not just one isolated fresh-load click.
+6. Screenshotted the stuck state at both widths, before and after: before clearly shows the top row
+   ("BEFORE YOU APPLY"/"ELIGIBILITY & MATCHING") visually cramped with almost no clearance against the
+   header; after shows all 6 items with identical, comfortable spacing — matching the user's reported
+   symptom and its fix. A header-title-overlap artifact visible at 375px in BOTH before and after
+   screenshots (the "Maryland Industrial Partnerships (MIPS)" title overlapping the SCALE-UP badge/
+   hamburger at that exact width) was checked and confirmed byte-for-byte present in the UNCHANGED
+   "before" state too — pre-existing, unrelated to this fix, not touched (out of scope; flagged to the
+   user rather than silently fixed or silently ignored, per HARD RULE #6's "don't wave away something
+   odd" discipline).
+7. Designer-canvas snapshot attempted post-fix, still `{"status":false}` — down for the entire session
+   as documented repeatedly elsewhere in this file; said so explicitly, real-browser verification used
+   as the documented fallback.
+
+**Status: DONE, published to staging, verified end-to-end against the real live page via a fresh
+re-fetch, a full-width-range sweep (0 mismatch), and a realistic multi-step scroll sequence — not just
+a single static read. One unrelated, pre-existing bug flagged but intentionally not fixed (out of
+scope): at exactly 375px width, the Apply page header's own title text overlaps the SCALE-UP badge and
+hamburger icon.**
