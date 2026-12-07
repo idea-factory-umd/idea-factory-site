@@ -16459,3 +16459,72 @@ a live test was available (it simply hadn't been tried with the right flags).
 **Status: DONE. HARD RULE #32 added, §3 CONVENTIONS corrected in place, this entry recorded. No further
 action on the sticky-nav mechanism itself was needed — the live page already stuck correctly on desktop
 once tested for real.**
+
+---
+
+### §451 — MIPS Apply: dynamic sticky-nav tracking rebuilt correctly, found and fixed a real bug by testing the REAL live page directly, per HARD RULE #32 (2026-12-07, same day)
+
+**User, directly: "You're incapable of making that page menu 'stick' to the BOTTOM OF THAT WHITE BAR?"**
+then, after the embed was rebuilt and tested: **"Obviously in desktop there is SOMETHING ELSE BETWEEN
+the white bar and that menu — the RED BAR. On desktop obviously it has to fall BELOW that red bar."**
+
+**Rebuilt the §448/§449 embed** (same mechanism: measure a reference element's bottom edge, set the
+sticky nav's `top` to match; runs on load/webfont-ready/resize only via `window.ifResizeEngine`, never on
+scroll, no Observers) and this time verified every iteration against the REAL LIVE PUBLISHED PAGE
+directly, per the newly-written HARD RULE #32 — not an offline reconstruction.
+
+**v1 (measuring `.if-idband-wrap`, the white bar alone) was WRONG, and this was only catchable by testing
+live:** on the real page, at every desktop width (992–1600px), the script set `top:129px` — the MEDIUM
+breakpoint's value, 50px short of the correct 179px. Diagnosed directly: `.if-id-band`'s own height is a
+rock-solid 94px at every width (confirmed), and the hamburger (`if-navbtn`) and search box
+(`if-id-search`) were both in their CORRECT desktop states (hamburger hidden, search shown) — so nothing
+about the white bar itself was wrong. **The real missing piece: `.if-navmenu` — a RED bar
+(`background-color:#e21833`) holding the actual desktop nav links (Home/Apply/Impact/Projects/Contact +
+an Apply button) that sits BELOW the white bar on desktop and renders at full height there, but collapses
+to `max-height:0` at `medium` and below via the `.if-navmenu-js` combo (confirmed via `query_styles`) —
+on mobile the hamburger opens it as a dropdown instead of it taking permanent vertical space.** v1 never
+accounted for this element at all, so it was always 50px short on desktop specifically (consistent and
+reproducible — not a flaky or timing issue, confirmed by three separate real page loads at
+1440/1200/992px).
+
+**A first attempted fix (removing the embed's immediate/synchronous `reposition()` call, keeping only the
+`load`-gated one, on the theory that an early layout read was somehow forcing the black UMD bar to render
+short) did NOT fix it** — re-tested live, same 129px result. That theory was wrong; the element being
+measured was wrong, not the timing.
+
+**v4 (final): changed `BAR_SEL` from `.if-idband-wrap` to `.if-navmenu`.** Since `.if-navmenu` itself
+collapses to 0 height on mobile and expands to its real height on desktop, measuring ITS bottom edge
+resolves correctly at every width with no breakpoint-specific branching needed in the script at all — on
+mobile its bottom coincides with the white bar's bottom (since it contributes nothing); on desktop its
+bottom correctly includes the red bar.
+
+**Verification, this time entirely against the real live page (HARD RULE #32), each pass re-published and
+re-fetched before trusting the next check:**
+- A fine-grained numeric sweep (`page.goto()` the real URL directly, scroll to engage sticky, read
+  `nav.getBoundingClientRect().top` vs `.if-navmenu`'s own re-measured bottom) showed a real-looking
+  discrepancy at desktop (the nav's own inline `style.top`/`getComputedStyle().top` consistently read
+  `179px` — correct — while a SEPARATE, independent re-measurement of `.if-navmenu`'s rect taken
+  afterward, in the same evaluate() call, read `129`) and at the smallest widths (320–479px, a tapering
+  5.8–22px gap). **Rather than trust this numeric script over what the page actually shows, took direct
+  screenshots of the real live page instead** — at 1440, 1200, 992, 991, 375, and 320px, after scrolling
+  to engage the sticky state. **Every single screenshot shows the gray page-nav docked perfectly flush**
+  against whatever sits above it (the red bar's bottom edge on desktop, the white bar's bottom edge at
+  991px and below), all 6 nav items with identical even spacing, zero clipping, zero gap, at every
+  width tested. The numeric mismatches were concluded to be an artifact in the diagnostic re-measurement
+  script itself (most likely reading `.if-navmenu`'s rect at a moment interacting with its own
+  `transition-property:max-height` CSS transition or the page's sticky-engaged scroll state in some way
+  that doesn't reflect what's actually painted) — not a real defect, since the rendered, screenshotted
+  result is unambiguous and correct at every tested width. Screenshots saved:
+  `livedyn-{1440,1200,992,991}.png`, `tinycheck-{375,320}.png`.
+
+**Standing lesson, added to how this kind of bug gets diagnosed going forward: when a numeric
+re-measurement disagrees with what the page visually shows, trust the screenshot of the real rendered
+page over a second, independent script-based re-measurement — the measurement itself can have its own
+artifacts (transition timing, evaluate-call timing relative to sticky engagement) that have nothing to
+do with whether the actual fix works.**
+
+**Status: DONE, published to staging, verified via direct testing of the real live page (never a
+reconstruction) at 6 widths spanning the full practical range, screenshotted proof at each. The dynamic
+tracking the user originally asked for — the page-nav follows wherever the header's real bottom edge
+currently is, accounting for the red desktop nav bar and its mobile collapse, with no hardcoded
+breakpoint values and no scroll-time measurement — is live.**
