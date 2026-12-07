@@ -16146,3 +16146,70 @@ already used by the two "I'm a..." hero buttons immediately above it.
 
 **Status: DONE, published to staging, verified end-to-end against the real live page at every
 breakpoint. Production (`mips.umd.edu`) untouched, as instructed.**
+
+### §446 — CORRECTION to §445: infoline hover replaced whole-content-grow with dot-grow + stronger bg (2026-12-07, same day)
+
+**User caught a real visual bug in the native Designer canvas:** the whole-content-grow-pinned-left
+hover (§445) ran into the box's own right edge at certain browser widths. User's own suggested fix,
+taken as-is rather than re-litigated: grow just the small gold dot marker instead, "center pinned
+(relative to itself)," and make the box's background hover change "a bit more strongly."
+
+**Root cause of the original bug, understood before fixing (not just patched blind):** growing the
+ENTIRE content block from its left edge means the block's RIGHT edge moves further right by the full
+scale delta (6% of the block's own width) — at widths where the infolabel-group + date text wraps
+close to the box's own padding-right, that rightward growth had nowhere to go and visually crowded/
+touched the box's right border. A center-pinned growth on a tiny, fixed-size dot (10×10px) can never
+have this problem, regardless of how much text surrounds it or how the box reflows — the dot's own box
+never changes size, so a scale from its own center always has room on all sides.
+
+**Fix, implemented exactly as the user proposed:**
+1. **Undid the whole-content-grow structure cleanly** — moved the 2 original children (label-group,
+   date) back out of the now-unneeded wrapper to be direct children of the LinkBlock again (anchored in
+   their original order), independently verified the wrapper was empty, removed it as its own call (HARD
+   RULE #13), confirmed zero elements still referenced its style class, then deleted the now-orphaned
+   `program-page-mips-hero-infoline-grow` style entirely — no dead structure or orphaned style left
+   behind. This also restores the infoline's OWN original flex properties (never touched throughout) as
+   the sole layout authority again, since they'd only gone inert (not removed) while the wrapper existed.
+2. **Strengthened the hover background**: `program-page-mips-hero-infoline:hover` `#262626` → `#333333`
+   — not an arbitrary pick: `#333333` is the box's own EXISTING border color, so hovering now reads as
+   the background "filling in" to a tone already present on the element, rather than an invented new
+   value (Proportionality principle, §3 DESIGN PRINCIPLES).
+3. **Added the grow mechanism to the dot itself**: `program-page-mips-hero-dot-gold` (a combo class
+   confirmed, via fresh query, to be used NOWHERE else on the page — the sibling "Free webinars" row's
+   own dot is the separate `-red` combo) gained `transform-origin:center center`, `transition-property:
+   transform`, `transition-duration:.22s`, `transition-timing-function:cubic-bezier(.22,1,.36,1)`,
+   `will-change:transform` — same timing family as every other hover-grow on this site. Scale chosen:
+   **1.4×** (10px → 14px) — large enough to read clearly at this small a size, unlike the original 1.06×
+   which was tuned for a much bigger text block and would have been nearly imperceptible on a 10px dot.
+4. **Embed CSS rewritten** (same element, same DO-NOT-DELETE page-scoped `HtmlEmbed`, per HARD RULE #0/
+   #17 — parent-hover-child still cannot be a native style): `.program-page-mips-hero-infoline:hover
+   .program-page-mips-hero-dot-gold{transform:scale(1.4);}`, replacing the old whole-wrapper rule.
+5. **Published to staging only again** (`customDomains:[]` confirmed in the echo), confirmed the
+   compiled-CSS hash changed (`...49353f5c8.css`→`...13e9da7ab.css`) before trusting the next fetch.
+6. **Verified against the real post-publish page**, all 6 widths (1440/991/767/480/375/320): hover
+   background measured `rgb(51,51,51)` = `#333333` at every width; dot measured 10×10px at rest → exactly
+   14×14px on hover (scale 1.400) at every width. **One measurement artifact caught and corrected before
+   trusting the result:** an initial pass measured the dot's center position before vs. after hover and
+   found large spurious Y-axis "drift" at two widths (10px at 1440, 568px at 375) while X-axis drift was
+   always exactly 0 — recognized this asymmetry as the signature of a SCROLL-POSITION artifact (Playwright
+   auto-scrolls an element into view before `.hover()`, shifting viewport-relative coordinates between the
+   "before" and "after" reads, independent of any real CSS effect) rather than a genuine bug, confirmed by
+   re-running with the page explicitly scrolled to a fixed, identical position before BOTH measurements —
+   center drift came back as exactly `0.00, 0.00` at all 6 widths once scroll position was held constant,
+   confirming the dot is genuinely center-pinned with zero drift in any direction, at every width, and the
+   earlier readings were a test-harness artifact, not a real defect. Zero console errors on the clean re-run.
+7. Designer-canvas snapshot re-attempted post-fix, still `{"status":false}` — down all session as
+   documented repeatedly elsewhere in this file; said so explicitly rather than silently skipping it.
+8. **CLAUDE.md's own HARD RULE #16 MIPS exception bullet updated in the same pass** to describe this
+   corrected mechanism rather than leaving the superseded whole-content-grow description in place as a
+   standing (and now wrong) record of what the live page actually does.
+
+**Standing lesson, generalizable:** when measuring a BEFORE/AFTER hover effect via `page.hover()` in
+Playwright, never assume the page's scroll position is identical between the two reads — Playwright's own
+auto-scroll-into-view behavior can shift it, and a center-position or bounding-box comparison across that
+gap will show spurious drift that has nothing to do with the CSS under test. Explicitly scroll the target
+into a fixed position BEFORE taking either reading, every time a before/after position comparison spans a
+`.hover()`/`.click()` call, not just when a measurement looks suspicious after the fact.
+
+**Status: DONE, published to staging, verified end-to-end against the real live page at every
+breakpoint, including ruling out a measurement artifact before trusting the result.**

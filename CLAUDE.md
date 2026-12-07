@@ -394,12 +394,15 @@
 >   only a `scroll-margin-top` added at all 4 breakpoints (203/153/178/175px) so a cross-page landing
 >   clears MIPS's sticky header; and the Home page's hero "Next proposal deadline" infoline
 >   (`program-page-mips-hero-infoline`), converted from a plain `Block` to a native `LinkBlock` pointing
->   at `/mips-apply#schedule`, same class reused so REST-state styling is byte-identical, plus a native
->   `:hover{background-color:#262626}` and a new standalone `program-page-mips-hero-infoline-grow`
->   wrapper (page-specific, not combined with any shared `if-` class per HARD RULE #11) giving a
->   parent-hover-child content-grow effect — exact same 1.06× scale/timing as the two buttons above it
->   (`if-grow-box:hover .if-grow-inner`), with `transform-origin:left` so it grows from the box's left
->   edge, implemented as a page-scoped `HtmlEmbed` per HARD RULE #0/#17. **⚠️ Per the user's explicit,
+>   at `/mips-apply#schedule`, same class reused so REST-state styling is byte-identical. **⚠️ Hover
+>   mechanism CORRECTED same day:** a first pass grew the WHOLE content block pinned-left, but the user
+>   found it ran into the box's own right edge at certain widths — replaced with a native
+>   `:hover{background-color:#333333}` (strengthened from an initial `#262626`) plus growing only the
+>   small gold dot marker (`program-page-mips-hero-dot-gold`, scale 1.4, `transform-origin:center`,
+>   center-pinned so it can never overflow regardless of width) via a page-scoped parent-hover-child
+>   embed rule, matching the timing of the two buttons above it (`if-grow-box:hover .if-grow-inner`),
+>   implemented as a page-scoped `HtmlEmbed` per HARD RULE #0/#17 (never added to the shared
+>   `idea-factory.css`). **⚠️ Per the user's explicit,
 >   standing instruction for this round of MIPS work: every publish on these two pages must go to the
 >   webflow.io STAGING subdomain ONLY — `publishToWebflowSubdomain:true`, `customDomains` always
 >   omitted/empty — never the production custom domains (`mips.umd.edu`/`www.mips.umd.edu`), until the
