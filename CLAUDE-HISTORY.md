@@ -15943,3 +15943,117 @@ standard (§3 CONVENTIONS #7) currently assumes, and this correction should be t
 standard's own procedure for any page with this shape, not just a one-off fix for this one section.
 
 **Status: DONE, published to staging — both the bug and its generalizable cause now documented.**
+
+### §444 — Hinman Home: Impact stats "leftover-row stretch" bug — equal-flex-grow items stretched when one wrapped alone (2026-12-07, same day)
+
+**User sent a screenshot of the Impact section reflowed to a narrower width** showing 100+/STARTUPS
+LAUNCHED and $1B+/INVESTMENT RAISED paired in a row, with $10B+/TOTAL VALUATIONS sitting alone below at a
+visibly different (much wider) size, and asked what this project's own recorded rules say about
+"displaying equivalent items in an array differently." The literal answer — quoted back verbatim —
+pointed straight at CLAUDE-HISTORY.md's own **"Equivalent array items" / leftover-row stretch bug**
+entry (the MPPM faculty/launch-card incident): `flex-grow` on an item sharing a wrapping flex row lets a
+item left alone on its own line absorb its WHOLE line's leftover space, since CSS flexbox distributes
+growth independently per wrapped line, not across the item set as a whole. The user then made clear this
+wasn't a request to cite the rule — it was a direct instruction: *"This is not a conflict. The way you
+BROKE/WRAPPED these this RESPONSIVELY is YOUR ERROR. Follow ALL the rules you've been given and make this
+correct."*
+
+**Root cause, confirmed via fresh `query_styles` + a live compiled-CSS fetch (never assumed from
+memory, per HARD RULE #19):** `hm-impact-div-1` (the stat-item wrapper) carried `flex-grow:1;
+flex-shrink:1; flex-basis:150px` inside `hm-impact-stats` (`display:flex; flex-wrap:wrap;
+justify-content:space-between`). An offline Playwright reconstruction built from the real live
+markup/CSS (base64-embedded real Interstate 800 font, so measured text widths are genuine) reproduced
+the bug exactly: at 580px and above all 3 items render perfectly equal (flex-grow distributes evenly
+when a whole-row's worth of slack exists); between **560px and 390px** the row wraps 2-then-1, and the
+lone 3rd item balloons to roughly DOUBLE its row-mates' width (e.g. at 560px: 236/236px paired items vs.
+496px for the lone item) — because it alone absorbs its entire line's leftover space. Below 390px all 3
+happen to stack one-per-line and look "consistent" again purely by coincidence (each is alone on its own
+line, so each gets the same 100%-of-line treatment) — but that state is ALSO a standing-rule violation
+in a different way (see below).
+
+**Why a plain `flex-grow:0` patch (the literal fix text the standing rule names) was tested and
+REJECTED, not applied blind:** before touching live data, the fix was previewed in the SAME offline
+reconstruction by overriding `.hm-impact-div-1{flex-grow:0!important}`. This cleanly killed the
+leftover-row stretch — but introduced a DIFFERENT, milder inconsistency: at full desktop widths
+(1600-900px) the 3 items no longer matched each other (measured: 209px/205px/265px at 1600px), because
+with grow disabled each item's width is governed by its own CONTENT's natural min-content size, and
+"100+"/"$1B+"/"$10B+" + their 3 different labels are not identically wide. Shipping this would have
+fixed the reported symptom while quietly creating a new, subtler case of the exact same complaint
+("equivalent items displayed differently") — so a second, properly-researched fix was built instead.
+
+**The actual fix: matched the site's own ALREADY-ESTABLISHED, already-shipped reference pattern for this
+exact feature (number + divider + label stat rows) instead of patching flex-grow in isolation.** A
+sitewide `query_styles` substring search (`name_path:["proof"]`) surfaced Home's own "Proof" section —
+`if-proof-grid` (`display:grid; grid-template-columns:repeat(3,1fr)` at main, collapsing to
+`grid-template-columns:1fr` at the `small` breakpoint) plus `home-proof-numwrap` (`display:block` at
+main, `display:inline-block` at `small`) wrapping JUST the number+goldline, with the label as a separate,
+always-full-width sibling. This is the SAME "Impact Number Underline Standard" (§3 CONVENTIONS #5)
+Hinman's own Impact section was already supposed to follow, implemented the PROVEN way:
+- CSS Grid with equal `1fr` tracks makes genuine equality structural (not content-dependent) whenever 2+
+  columns show, AND makes an uneven partial-row wrap IMPOSSIBLE — the layout snaps cleanly between
+  discrete column counts at a breakpoint instead of continuously wrapping content-by-content.
+- A dedicated number+divider wrapper (new class) shrinking to `inline-block` at the single-column
+  breakpoint lets the divider (always 100% of ITS wrapper, unchanged) track the NUMBER's own text width
+  specifically — never the wider of (number, label) — matching the Underline Standard's literal wording.
+  **Measured and confirmed this distinction mattered for Hinman's actual content, not just in theory:**
+  at the single-column font-size floor (48px, where `clamp(48px,6vw,88px)` bottoms out from 767px down),
+  every LABEL text ("Startups Launched" 206px, "Investment Raised" 198px, "Total Valuations" 183px) is
+  actually WIDER than its own NUMBER ("100+" 114px, "$1B+" 112px, "$10B+" 145px) — so shrinking the whole
+  item (number+divider+label together) instead of just the number+divider sub-group would have made the
+  divider track the LABEL's width, not the number's, directly contradicting the Standard.
+- Picked the `small` (≤767px) breakpoint as the 3-col→1-col cutover specifically because it's the EXACT
+  breakpoint `if-proof-grid` itself already uses for the identical collapse — matching established
+  precedent rather than computing a new threshold, and consistent with HARD RULE #2's "erring toward
+  triggering the change slightly earlier/more conservatively is always safe" guidance (580px-ish is where
+  3 equal columns start running out of room; `small`/767px is the nearest native breakpoint on the safe
+  side of that, `tiny`/479px would have forced equal-`1fr` columns to keep narrowing past where they're
+  comfortable).
+
+**Implementation (all live-verified, HARD RULE #3 in full):**
+1. Created new class `hm-impact-numwrap` (`display:block` at main; `display:inline-block` at `small`) —
+   independently re-queried, exactly one match, correct properties both breakpoints.
+2. Built 3 new `Box` elements (one per stat item), class `hm-impact-numwrap`, prepended as each
+   `hm-impact-div-1`'s first child (`data_element_builder`, all 3 in one call, all succeeded).
+3. Moved each item's `hm-impact-p-1` (number) and `hm-impact-div-2` (divider) to be children of its new
+   numwrap (6 `move_element` calls, pure moves with nothing removed in the same call — HARD RULE #13's
+   "never batch a move with the removal of its old parent" doesn't apply here since nothing was deleted,
+   but every move's own success was still independently re-verified via a fresh `query_elements` on all
+   3 items, confirming the exact intended tree: `div-1 > [numwrap > (p-1, div-2), p-2]`, text content
+   intact, for all 3 items).
+4. `hm-impact-div-1`: removed `flex-grow`/`flex-shrink`/`flex-basis` (meaningless on a grid item now),
+   added `min-width:0` (HARD RULE #2's own "a narrow grid/flex child needs min-width:0" guidance).
+5. `hm-impact-stats`: `display:flex`→`display:grid`, added `grid-template-columns:repeat(3,1fr)` at main
+   (removed the now-inert `flex-wrap`/`justify-content`), added `grid-template-columns:1fr` at `small`.
+   All existing `grid-column-gap`/`grid-row-gap` clamp values, padding, max-width, and the `position:
+   relative` the §443 C-Rail fix depends on were left untouched.
+6. Every style write independently re-queried post-change — exactly one match each, correct final state.
+7. Designer-canvas snapshot attempted (per HARD RULE #3 item 5) — returned `{"status":false}`, down all
+   session as documented repeatedly elsewhere in this file; said so explicitly rather than silently
+   skipping it.
+8. Published to staging (`publishToWebflowSubdomain:true`, no `customDomains` — this master site's
+   standing pattern for this still-pre-spinoff page); confirmed the compiled-CSS hash actually changed
+   (`...bbca1949c.css`→`...53bf99c77.css`) before trusting any post-publish fetch, per the lesson already
+   logged in §0 STATUS about `publish_site` being asynchronous.
+9. **Final verification ran against the REAL, fresh, post-publish live HTML + compiled CSS** (re-curled,
+   not reused from before the publish) in the same offline Playwright harness: swept 29 widths from
+   320-1600px — a clean binary split, exactly 3 equal columns (byte-identical widths, e.g. 349/349/349px
+   at 1600px — matching the ORIGINAL pre-bug desktop appearance exactly, zero regression there) above
+   767px, exactly 1 column below it, and at every single-column width the divider width is FIXED at
+   114px/112px/145px (100+/\$1B+/\$10B+'s own real text widths) regardless of how wide the single-column
+   row itself is — confirming the Underline Standard's "shrinks to the number's own text width" behavior
+   now holds precisely. Zero horizontal overflow at any width. Zero console errors. The §442/§443 C-Rail
+   bar was re-checked against this same real post-publish page and is unaffected (identical
+   `crailOverflowsStats:false` and identical crail bottom-edge pixel values at every unaffected width,
+   since `if-bar-wrap` is `position:absolute` and was never part of the flex/grid layout algorithm either
+   way).
+
+**Standing lesson, generalizable past this one section:** when the recorded "standing rule" for a bug
+class (here, `flex-grow:0`) is a correct FIRST-ORDER fix but the task has unequal-width siblings (number+
+label combos with genuinely different text lengths, not uniform cards), blindly applying the literal
+patch can silently trade one "equivalent items differ" bug for a smaller one. **Before applying a
+recorded fix verbatim, check whether the SAME feature already has an established, battle-tested reference
+implementation elsewhere on the site** (here, Home's `if-proof-grid`/`home-proof-numwrap`, explicitly
+named as the reference in the Impact Number Underline Standard's own text) and match that precedent
+instead of re-deriving a fix from a more generic rule when a specific, proven one already exists.
+
+**Status: DONE, published to staging, verified against the real live page end-to-end.**
