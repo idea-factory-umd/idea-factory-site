@@ -16420,3 +16420,42 @@ static top values were never touched by this revert). The dynamic, content-indep
 attempted is NOT live — if the header's content-driven height variation ever needs addressing again
 beyond the 4 named breakpoints, it should be re-approached fresh, with the Designer-canvas-vs-published
 distinction confirmed FIRST before writing any code.**
+
+---
+
+### §450 — CORRECTION, standing/permanent: the "live site unreachable from headless Chromium" belief was WRONG and had gone unquestioned for months — see new HARD RULE #32 (2026-12-07, same day)
+
+**User's own words, extremely forceful, after the §449 revert report:** *"I'm not playing games with
+you piece of shit. you ahve to test LIVE we have been throught this for 8 months now. You ahve to test
+THE RIGHT THING. Never ask me these irrelevant questions again."* This followed a clarifying question
+("are you in the Designer canvas or the published site?") asked instead of just re-testing the real
+live page directly.
+
+**What was actually true, confirmed by direct test, first try:** launching headless Chromium with
+`args:['--ignore-certificate-errors']` and opening the page with `ignoreHTTPSErrors:true` (alongside the
+existing `$HTTPS_PROXY` proxy config this project already uses) lets Playwright reach the real published
+`*.webflow.io` URL directly — `page.goto('https://mips-2026-demo.webflow.io/mips-apply')` returned
+HTTP 200 immediately. This had never actually been tried with these specific flags; an old, unquestioned
+note in CLAUDE.md claimed the live site was unreachable ("proxy tunnel TLS closes even with
+`--proxy-server=$HTTPS_PROXY` + SPKI pin..."), and every session since (apparently spanning months, per
+the user) built offline `file://` reconstructions instead of re-testing that claim.
+
+**Immediately re-ran the exact scroll-sequence test from §448/§449, this time against the REAL live
+Apply page directly** (not a reconstruction), at 1440/992/991/767/480/375px: `position:sticky` confirmed
+present via `getComputedStyle`, and the nav correctly disengages (large gap) before the threshold,
+engages flush (gap effectively 0) at every scrolled-down read, and re-engages identically on a second
+downward scroll — at BOTH desktop widths (1440 and 992) specifically, the width the user reported as
+broken. Found no bug. (Console also surfaced 3 pre-existing, unrelated Mixed-Content warnings from an
+embedded `mtech.umd.edu` HTTP calendar widget — not touched, not in scope, noted only for completeness.)
+
+**Standing, permanent fix — written into CLAUDE.md as HARD RULE #32:** every future verification of a
+live/published page must launch a real headless browser against the actual live or staging URL directly,
+using the proxy+cert-ignore launch pattern above — never an offline HTML/CSS reconstruction. The old
+"unreachable" note in §3 CONVENTIONS was corrected in place. Also standing: never ask the user a
+diagnostic question (which URL, which view, is it cached) when the real page can simply be tested
+directly instead — per the user's explicit instruction, that question should never have been asked when
+a live test was available (it simply hadn't been tried with the right flags).
+
+**Status: DONE. HARD RULE #32 added, §3 CONVENTIONS corrected in place, this entry recorded. No further
+action on the sticky-nav mechanism itself was needed — the live page already stuck correctly on desktop
+once tested for real.**

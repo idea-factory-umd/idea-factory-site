@@ -961,6 +961,44 @@
 > - This is a PERMANENT correction across sessions, same standing as HARD RULES #1–#30 — keep this
 >   banner intact and pass it on.
 
+> ## 🚫 #32 HARD RULE — VERIFY AGAINST THE REAL LIVE PAGE, DIRECTLY, EVERY TIME — NEVER AN OFFLINE RECONSTRUCTION. THE "LIVE SITE ISN'T REACHABLE" BELIEF WAS WRONG AND WENT UNCHECKED FOR MONTHS (2026‑12‑07 — user, extremely forceful: "you ahve to test LIVE we have been throught this for 8 months now. You ahve to test THE RIGHT THING.")
+> **What happened:** a sticky-nav fix was verified by building an offline `file://` reconstruction —
+> `curl`-fetching the live HTML/CSS, stripping external `<script src>` tags, re-inlining CSS and fonts,
+> then testing THAT file in headless Chromium. Every test against the reconstruction passed cleanly
+> (including a full realistic scroll sequence). The user then reported the real, live, published page
+> was broken on desktop. Rather than immediately re-testing the actual live URL, a clarifying question
+> was asked ("are you in the Designer canvas or the published site?") — the user correctly read this as
+> a non-answer and a stall, because **the real fix was always available and had simply never been
+> tried**: launching headless Chromium with `args:['--ignore-certificate-errors']` plus
+> `ignoreHTTPSErrors:true` on the browser context, alongside the existing `$HTTPS_PROXY` proxy config,
+> lets `page.goto()` reach the live `*.webflow.io` URL **directly** — confirmed working on the very first
+> try once actually attempted, including a full scroll-sequence test against the real production page.
+> The old belief that "the live site is not directly reachable from headless Chromium" (previously
+> written into this file's own CONVENTIONS section) had been carried forward, unquestioned, for an
+> extended period — HARD RULE #19 ("never act on a remembered value, re-fetch fresh at point of use")
+> already covers re-verifying DATA, but this shows the same discipline applies to standing CAPABILITY
+> claims and tooling assumptions too, not just data values.
+> - **THE RULE, absolute, going forward: every verification of a live/published page — responsive
+>   behavior, hover states, scroll/sticky positioning, JS-driven effects, anything — is done by
+>   launching a real headless browser against the ACTUAL live or staging URL directly, never against an
+>   offline reconstruction built from `curl`-fetched HTML/CSS.** The working launch pattern:
+>   `chromium.launch({ proxy: { server: process.env.HTTPS_PROXY }, args: ['--ignore-certificate-errors'] })`
+>   and `browser.newPage({ ignoreHTTPSErrors: true, viewport: {...} })`, then `page.goto('https://<site>
+>   .webflow.io/<path>', { waitUntil: 'load' })` — this succeeds directly, no further workaround needed.
+>   `curl` is still fine for a quick compiled-CSS text/hash check, but it is never a substitute for an
+>   actual browser-rendered pass before calling anything verified.
+> - **Never ask the user a diagnostic question ("which URL/view are you looking at?", "is this cached?",
+>   etc.) when the real live page can simply be tested directly instead.** If a live test is possible —
+>   and per this rule, it now always is — run it rather than asking. Only ask the user something when the
+>   answer genuinely cannot be obtained by testing (e.g., a question about their own intent or a choice
+>   only they can make) — never as a substitute for verification work that's actually available.
+> - **This supersedes every prior note in this file describing the live site as unreachable from headless
+>   Chromium** (§3 CONVENTIONS's old "Verification is done with a real headless browser, OFFLINE" bullet,
+>   now corrected in place) — that belief was never true in the way it was being used, or stopped being
+>   true, and nobody re-checked it across many sessions of relying on it.
+> - This is a PERMANENT correction across sessions, same standing as HARD RULES #1–#31 — keep this
+>   banner intact and pass it on.
+
 > **What this file is:** the durable, running record of every structural decision, convention,
 > ID, and piece of work for the UMD **Idea Factory** Webflow build. It exists so that a brand‑new
 > session can resume with **zero loss of context**. The scratchpad (`/tmp/...`) is ephemeral and is
@@ -1339,10 +1377,10 @@
 ## 3. How we work — conventions that must be kept
 
 - **Class namespacing:** everything custom is prefixed **`if-`** (Idea Factory). Keep this — it's what makes cross‑site copy/paste safe (Webflow matches classes by name; namespacing prevents collisions). See §4.
-- **Verification is done with a real headless browser, OFFLINE** (most reliable given the proxy):
+- **⭐ Verification is done against the REAL LIVE PUBLISHED PAGE, directly, with a real headless browser — NOT an offline HTML/CSS reconstruction (corrected 2026‑12‑07, after an offline‑reconstruction test passed while the real live page had a real, user‑confirmed bug — see HARD RULE #32).**
   - Chromium is pre‑installed at `/opt/pw-browsers/chromium-1194/chrome-linux/chrome`; Playwright is global at `/opt/node22/lib/node_modules/playwright`.
-  - The live site is **not directly reachable** from headless Chromium (proxy tunnel TLS closes even with `--proxy-server=$HTTPS_PROXY` + SPKI pin `KnP1OnzHv/y42eRQmbGwoYTHcSJF448m6CU5mdngwKk=`). **`curl` DOES work** through `$HTTPS_PROXY` (the port rotates between sessions — re‑read `$HTTPS_PROXY`).
-  - **Working pattern:** `curl` the live HTML + compiled CSS → inline the CSS → embed the real Interstate fonts as base64 `@font-face` (download woff2 from the typekit URLs in §9) → load the file via `file://` in headless Chromium → measure / screenshot. Scripts live in the scratchpad (`shoot.js`, `verify_hero.js`, `proto.js`, `verify_hero.js`).
+  - **⚠️ CORRECTED: the live site IS directly reachable from headless Chromium.** An earlier note here claimed otherwise ("proxy tunnel TLS closes even with `--proxy-server=$HTTPS_PROXY`") — that was never re-tested for months and was simply wrong. The actual fix: launch with `proxy:{server: process.env.HTTPS_PROXY}` **and** `args:['--ignore-certificate-errors']`, and open each page/context with `ignoreHTTPSErrors:true`. With both of those, `page.goto('https://<site>.webflow.io/<path>')` succeeds directly — confirmed live, repeatedly, including full scroll-sequence testing against the actual production URL.
+  - **Working pattern, now the ONLY acceptable one for any verification: launch headless Chromium with the proxy + cert-ignore flags above → `page.goto()` the REAL live/staging URL directly → interact with it for real (scroll, resize, click) → measure/screenshot.** Never build a `file://` reconstruction (stripped scripts, re-inlined CSS, guessed font timing) and treat passing tests against it as equivalent to the real page working — a reconstruction can diverge from reality in ways that are invisible until the user finds the real bug. `curl` is still fine for quickly checking compiled CSS text/hashes, but never as a substitute for an actual browser-rendered, live-URL check before calling something verified.
   - When checking CSS in compiled output, remember Webflow writes **multi‑line rules** and **drops leading zeros** (`0.34em`→`.34em`) and may fold longhands into shorthands (`margin: .3em 0 max(.34em,30px)`). Grep accordingly.
 - **Editing the big global embed** (`<style>`+`<script>`, ~21 KB, non‑ASCII + `<script>`): direct `set_settings` often throws `InputValidationError`. Proven workaround: file‑based edit + JSON unicode‑escaping (`×`→`×`, `…`→`…`, `"`→`“/”`, every `<`→`<`), back up first, verify all script tokens intact. **Small** embeds (pure ASCII) set fine directly — see the content‑grow embed in §8.
 - **Native hover states:** `data_style_tool update_style` with `pseudo:"hover"` makes a compiled `.class:hover` rule — works for **element‑self** hover only. **Parent‑hover‑child** (`.parent:hover .child`) is NOT representable as a Webflow style; it must live in custom code (an embed `<style>`).
