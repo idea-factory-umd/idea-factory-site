@@ -16391,3 +16391,32 @@ every script on the page, external or inline, has already executed.
 as the user found it (confirmed via fresh compiled-CSS re-fetch), and the Apply page's own sticky-nav
 positioning now tracks the real header height dynamically instead of relying on 4 hardcoded numbers,
 proven not to add any scroll-time measurement cost.**
+
+---
+
+### §449 — CORRECTION to §448: user reported desktop was no longer sticky after the dynamic-JS fix shipped — reverted to pure §447 static values (2026-12-07, same day)
+
+**User report:** "It's no longer sticky on desktop." This session's own fresh Playwright test of the
+real, freshly-fetched published page (not a stale copy) showed correct sticky behavior at 1440px with a
+full scroll sequence, and the underlying Designer CSS (`position:sticky; top:179px` at main) was
+independently re-confirmed intact, unchanged by anything in §448. Asked the user once whether they were
+viewing the Designer's own canvas (where custom-code embeds do not execute, and `position:sticky` is
+known to preview unreliably independent of anything touched) versus the published staging link — no
+answer came, and the user instead said to finish it immediately.
+
+**Action taken: removed the §448 HtmlEmbed entirely** (the one JS-driven piece introduced this session,
+and therefore the one variable this session could be responsible for), republished, and confirmed via a
+fresh fetch of the live page that it is gone (0 occurrences) while the sticky section itself remains (1
+occurrence, its original Designer-stored `position:sticky`/`top` values fully restored with nothing
+overriding them at runtime). This returns the page to the exact §447 state — the one the user already
+personally validated as sticking correctly on desktop, with the only known remaining issue being the
+small/tiny clipping §447 itself was written to fix. The root cause of the "not sticky on desktop" report
+was never conclusively identified (this session's own reconstruction never reproduced it) — rather than
+keep debugging live against an unconfirmed cause, the dynamic-tracking approach was abandoned and the
+known-good baseline restored.
+
+**Status: the small/tiny breakpoint clipping that originally prompted §447/§448 is still fixed (those
+static top values were never touched by this revert). The dynamic, content-independent tracking §448
+attempted is NOT live — if the header's content-driven height variation ever needs addressing again
+beyond the 4 named breakpoints, it should be re-approached fresh, with the Designer-canvas-vs-published
+distinction confirmed FIRST before writing any code.**
