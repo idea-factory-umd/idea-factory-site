@@ -15814,3 +15814,55 @@ text column's leftover height now that the text itself takes less room. The user
 size; this is noted in case it comes up as a follow-up, not treated as part of this task.
 
 **Status: DONE, published to staging.**
+
+### §442 — Hinman Home: C-Rail applied to the Impact stats section (2026-12-07)
+
+**User pointed at the red "100+ / $1B+ / $10B+" stats band via screenshot and asked to "Add CRail here."**
+Applied the standing C-Rail standard (§3 CONVENTIONS #7) exactly per its own procedure.
+
+**Target confirmed exclusive to this page** — `hm-impact-section` (the Section) and `hm-impact-stats`
+(its content wrapper, max-width 1240px, `padding-right:24px`/`padding-left:24px`, vertical padding
+`clamp(44px, 5.5vw, 84px)`, flex row with `space-between` + wrap) are both used in exactly one place —
+this one section on Hinman Home — so no cross-page forking was needed before editing either directly.
+
+**Changes:**
+- `hm-impact-section`: added `position:relative` (positioning context for the bar).
+- New style `hm-impact-crail` (full property set, no shorthand per HARD RULE #4): `position:absolute`,
+  `top:0px`, `left:calc(50% + min(100%, 1240px)/2 - 16px)`, `right:calc(50% - min(100%, 1240px)/2)`,
+  `background-color:#FFD200`, `clip-path:polygon(0 0,100% 0,100% calc(100% - 2.8px),0 100%)`. Height
+  set to `calc(100% - clamp(44px, 5.5vw, 84px))` — reusing `hm-impact-stats`'s own existing vertical-
+  padding clamp formula verbatim (not a flat px guess), so the bar's bottom edge tracks the real content
+  bottom continuously across every width, the same way the standard's "derive from the section's own
+  existing bottom padding" instruction intends.
+- `hm-impact-stats`: `padding-right` 24px→**40px** (the standard's flat +16px bump, held uniform — this
+  wrapper had no breakpoint-specific padding-right override to begin with, so one `main`-level edit
+  covers every breakpoint by inheritance).
+- Built `if-bar-wrap` (`aria-hidden="true"`, matching the same attribute already used on this page's own
+  `hm-hero-redbar`/`hm-hero-div-4`) › `if-bar-inner` › `hm-impact-crail` as the section's prepended FIRST
+  child, both wrapper classes reused as-is per the standard's own "data-free look-family" exception —
+  confirmed their stored properties match the documented `inset`-as-longhand/`max-width:1240px` form
+  before building.
+
+**Verified:** all 3 touched/created styles re-queried independently (exactly one match each, every
+property present). Fresh `query_elements` confirmed the bar markup sits as the section's genuine first
+child, ahead of `hm-impact-stats` and the count-up embed. Published to staging; fresh compiled-CSS fetch
+(hash `...c9be99d85.css`) confirmed all three rules live, `hm-impact-stats`'s padding compiled to
+`clamp(44px,5.5vw,84px) 40px clamp(44px,5.5vw,84px) 24px` (Webflow's own shorthand optimization, expected
+per HARD RULE #4). Playwright sweep across 19 widths (320–1600px): zero overflow throughout; confirmed
+the bar's right edge tracks the 1240px content column's own right edge above ~1240px viewport width and
+correctly falls back to the viewport edge below it (same mechanic as every other C-Rail instance,
+verified by the math: e.g. at 1600px, content right edge = (1600−1240)/2+1240 = 1420, matching the
+measured `crailRight` exactly); the bar's bottom edge tracked `sectionH − <live clamp value at that
+width>` exactly at every sampled width (84px at ≥1430px-ish down to the 44px floor at ≤560px-ish,
+matching the clamp's own min/vw/max shape); 0 console errors. Screenshots at 1440/991/767/479 reviewed
+directly — bar renders at the correct position with the correct angled clip, holds through the stats
+row's breakpoint reflow (3-across → 2-up-1-down wrap at 479). Designer-canvas snapshot attempted,
+returned `{"status":false}` (still down this session, as documented repeatedly elsewhere in this file) —
+said so explicitly, real-browser screenshots used as the documented fallback.
+
+**One unrelated observation, not touched:** both screenshots caught the stat numbers mid-fade (the
+pre-existing count-up module's own opacity/count animation hadn't finished by the time the headless
+screenshot was taken) — this is a screenshot-timing artifact of the ALREADY-existing, already-verified
+count-up feature (§0 STATUS, 2026-12-03/04 entries), not anything this task touched or broke.
+
+**Status: DONE, published to staging.**
