@@ -15866,3 +15866,80 @@ screenshot was taken) — this is a screenshot-timing artifact of the ALREADY-ex
 count-up feature (§0 STATUS, 2026-12-03/04 entries), not anything this task touched or broke.
 
 **Status: DONE, published to staging.**
+
+### §443 — CORRECTION to §442: Impact-section C-Rail overflowed past the section in the Designer canvas — root cause + fix (2026-12-07, same day)
+
+**User screenshotted the native Designer canvas and reported the gold bar visibly running past the
+bottom edge of the red section, into the gray canvas below — "none of the others do that."** This was a
+real bug in §442's build, not a false alarm, and not a duplicate-style-object issue (re-checked per HARD
+RULE #3 — `hm-impact-crail` still resolved to exactly one object with the correct properties).
+
+**Root cause:** `hm-impact-crail`'s height was `calc(100% - clamp(44px, 5.5vw, 84px))`, with `100%`
+resolving against `if-bar-wrap`'s containing block — which, in §442's build, was `hm-impact-section`
+itself (the bar was `position:relative`'d and inset:0'd off the SECTION, matching the standard's usual
+pattern). But **this section, unlike every prior C-Rail target, has a second normal-flow child besides
+the padded content wrapper: the count-up `HtmlEmbed`** (confirmed via the live published HTML:
+`hm-impact-section` contains `hm-impact-stats` AND a sibling `<div class="w-embed w-script">` holding the
+count-up `<script>`). On the published page that embed div is genuinely invisible/zero-height (nothing
+but a script tag) — but Webflow's Designer canvas renders an HtmlEmbed as a visible, non-zero-height
+"custom code" placeholder box in Edit mode (scripts never execute there), which **adds real height to
+`hm-impact-section`'s own rendered height that does not exist on the published page.** Since the crail's
+`calc(100% - …)` was tied to that inflated section height, its computed bottom edge landed well past
+where the actual red content (`hm-impact-stats`) ends — exactly the overflow the user saw. Confirmed
+empirically (not just reasoned): loaded the real published HTML/CSS offline, manually gave the same
+`.w-embed.w-script` div a simulated 200px-tall visible box (standing in for the Designer's own
+placeholder chrome) — under the OLD structure this reproduces the identical symptom.
+
+**Fix:** moved the bar's positioning context from the SECTION to the padded content wrapper
+(`hm-impact-stats`) itself, which has NO sibling embed inside it — only the 3 stat items. Concretely:
+removed `position:relative` from `hm-impact-section` (no longer needed), added `position:relative` to
+`hm-impact-stats`, and `move_element`'d the existing `if-bar-wrap`→`if-bar-inner`→`hm-impact-crail`
+markup to be `hm-impact-stats`'s prepended first child instead of the section's. **The horizontal (X-axis)
+math is unaffected** — `hm-impact-stats` is itself `max-width:1240px;margin:auto`, centered within the
+section, so its own padding-box width/center coincide exactly with the section's; `min(100%, 1240px)` in
+the crail's `left`/`right` formulas resolves to the identical absolute pixel positions either way (verified
+by re-running the full 19-width sweep post-fix: `crailLeft`/`crailRight` numerically identical to the
+pre-fix run at every width). **The vertical fix is structural, not cosmetic:** the crail's containing
+block no longer includes the embed sibling AT ALL, so no amount of Designer-only placeholder height on
+that embed can ever reach the bar's height calculation again, regardless of how tall Webflow renders it.
+
+**Verified:**
+1. Re-queried `hm-impact-section` (no `position` property, confirmed removed) and `hm-impact-stats`
+   (`position:relative` present) — exactly one object each, as before.
+2. Fresh `query_elements` confirmed `if-bar-wrap` is now genuinely nested inside `hm-impact-stats`, ahead
+   of the 3 `hm-impact-div-1` stat items, with the `HtmlEmbed` now a clean, separate sibling at the
+   SECTION level (never again in the same containing block as the bar).
+3. Published; fresh compiled-CSS fetch (hash `...bbca1949c.css`) confirmed `.hm-impact-section` dropped
+   `position: relative` and `.hm-impact-stats` gained it.
+4. **Direct empirical proof of the fix**, not just an assertion: loaded the real live HTML/CSS offline,
+   gave the real `.w-embed.w-script` sibling a simulated 200px visible height (`min-height:200px;
+   background:#ddd;border:1px dashed #999` — a stand-in for Webflow's own "custom code" placeholder
+   chrome), and measured: section height grew 301px→501px (confirming the embed really would inflate
+   section height exactly as hypothesized), while the crail's own bottom edge stayed BYTE-IDENTICAL at
+   222px relative to the section top, `crailOverflowsStats:false` — i.e. completely unaffected by the
+   embed's simulated height, proving the fix holds structurally regardless of how tall Designer renders
+   that placeholder. Screenshot of this exact simulated scenario (`impact-crail-sim-placeholder.png`)
+   shows the gold bar correctly stopping at the red section's real bottom, with the gray simulated
+   placeholder sitting cleanly below it, never touched by the bar — the same shape of fix the user's own
+   screenshot called for.
+5. Re-ran the full 19-width (320–1600px) Playwright sweep against the real, un-simulated, fixed
+   published page: every value (section height, crail left/right/bottom, zero overflow, 0 console
+   errors) came back numerically IDENTICAL to the pre-fix sweep — confirming zero regression to normal
+   (non-Designer) rendering, exactly as expected since the embed was already invisible there either way.
+6. Designer-canvas snapshot re-attempted post-fix, still returned `{"status":false}` (down all session,
+   as documented repeatedly elsewhere in this file) — said so explicitly; the simulated-placeholder test
+   above is offered as the strongest available substitute evidence, not a silent skip.
+
+**Generalizable lesson for every future C-Rail application:** before anchoring the bar's positioning
+context to a section via `calc(100% - …)`, check whether that section has ANY other normal-flow sibling
+besides the padded content wrapper — a scroll-driven JS embed living in the same section (as several
+Hinman sections now have, per HARD RULE #28's page-scoped-embed pattern) is invisible on the published
+page but can render with nonzero height in the Designer's own Edit-mode placeholder UI, and that mismatch
+is exactly what breaks a section-anchored height formula. **Default to anchoring the C-Rail's
+positioning context to the section's own padded content wrapper (the same element whose padding supplies
+the bar's height formula), not the outer section itself, whenever the section contains ANY sibling
+besides that wrapper** — this is a strictly safer default than the section-anchored form the written
+standard (§3 CONVENTIONS #7) currently assumes, and this correction should be treated as amending that
+standard's own procedure for any page with this shape, not just a one-off fix for this one section.
+
+**Status: DONE, published to staging — both the bug and its generalizable cause now documented.**
