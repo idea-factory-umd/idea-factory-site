@@ -384,6 +384,30 @@
 > - **⭐ CBSCF "HOME" PAGE TEAM SECTION — STANDING WRITE EXCEPTION (2026‑10‑14, user‑authorized by directly naming the site/page/section for new work):** write access to **CBSCF** (`6ab6a9f5fb68d4cb08726d8e`) is ALSO granted for ongoing work on its **Home page's "Who runs the fund" team‑card section** (pageId `6ab6a9f5fb68d4cb08726db1`, root `/`, section id `c75fe440-ce5c-3af3-3622-070635122883`, class `program-page-cbscf-team-sec`). Built a two‑column layout (photo column + info column) inside the Ari Engelberg card, then replicated the identical structure into the Scott Christensen card using the SAME shared classes (`cbscf-team-ari-cols`/`-photocol`/`-infocol`/`-photo`, deliberately NOT forked per‑card — user's explicit call: "equivalent items" meant to always share one "look," formatting changes to one should propagate to the other). Both cards' photo slots are empty placeholders awaiting real headshots. **This exception covers continuing/finishing/refining THIS section** (the team cards' layout, styles, elements, content, publish) — it does **not** reopen general write access to the rest of CBSCF beyond the already‑completed Nav Alignment Crisis exception. A genuinely new task on a DIFFERENT CBSCF page/section still needs its own explicit authorization.
 > - **⭐ CBSCF "APPLY" PAGE — STANDING WRITE EXCEPTION (2026‑10‑14, user‑authorized by directly naming the page for new work — the C‑Rail hero addition):** write access to **CBSCF** (`6ab6a9f5fb68d4cb08726d8e`) is ALSO granted for ongoing work on its **"Apply" page** (pageId `6ab6a9f5fb68d4cb08726dd3`, slug `/cbscf-apply`). Added the standard C‑Rail (§ OPERATING PROTOCOL convention #7) to its hero section: forked `cbscf-apply-hero-wrap` (merged `if-hero-left` base + the page's own combo, padding‑right flat‑bumped +16px at every breakpoint: 88/65.55/54.35/44px) and `cbscf-apply-hero-crail` (height tracking the wrap's own per‑breakpoint bottom padding: 72/49.55/38.35/28px), repointed the hero‑left element to the new wrap class alone, built the bar as the hero section's first child. **This exception covers continuing/finishing/refining THIS page** (layout, styles, elements, content, publish) — it does **not** reopen general write access to the rest of CBSCF. A genuinely new task on a DIFFERENT CBSCF page still needs its own explicit authorization.
 > - **⭐ MPPM SPINOFF SITE — FULL WRITE ACCESS AUTHORIZED (2026‑11‑16, user‑authorized, explicit, same scope as the Idea Factory exception — NOT a narrow page/component exception like most entries above):** write access is ALSO granted, generally, to the **MPPM spinoff site** — `6afb5f248e7d4b4975da8c4e`, displayName "Master of Professional Studies in Product Management", shortName `mppm-if` (the independent site first confirmed connected this same day, §2). User's own words: *"YES you are AUTHORIZED to work directly on the MPPM spinoff now."* **This is a full‑site grant, not scoped to one page/section** — mirrors the Idea Factory exception's breadth, not the narrower per‑page exceptions listed above for UMD I‑Corps/CBSCF. **Critical companion instruction, see HARD RULE #29 for the full rule:** from this date forward, an unqualified "MPPM" in conversation means THIS site, never the master's own `mppm-*`‑prefixed pages (which remain on the master, `6a316b1a0f02a4cda75a50e7`, as the now‑superseded build‑in‑place artifact) — do not apply this write exception to the master's `mppm-*` pages under the assumption they're "the same MPPM," and do not act on the master's `mppm-*` pages at all when the user says "MPPM" unqualified.
+> - **⭐ MIPS "HOME" + "APPLY" PAGES — STANDING WRITE EXCEPTION (2026‑12‑07, user‑authorized by directly
+>   naming the site and both pages for new work):** write access to **Maryland Industrial Partnerships
+>   (MIPS)** (`6aa3a8e3bee6d38a120264a1`) is ALSO granted for ongoing work on its **Home page** (pageId
+>   `6aa3a8e3bee6d38a1202647d`, slug `/`) and **Apply page** (pageId `6aa3a8e3bee6d38a1202647e`, slug
+>   `/mips-apply`) — the user directly instructed "GO TO THE MIPS SITE HOME PAGE AND APPLY PAGES," then
+>   pointed at specific elements on each: the Apply page's "SCHEDULE" section (`program-page-mips-apply-
+>   sched-sec`), which already carried a native `id="schedule"` — confirmed live, no write needed there,
+>   only a `scroll-margin-top` added at all 4 breakpoints (203/153/178/175px) so a cross-page landing
+>   clears MIPS's sticky header; and the Home page's hero "Next proposal deadline" infoline
+>   (`program-page-mips-hero-infoline`), converted from a plain `Block` to a native `LinkBlock` pointing
+>   at `/mips-apply#schedule`, same class reused so REST-state styling is byte-identical, plus a native
+>   `:hover{background-color:#262626}` and a new standalone `program-page-mips-hero-infoline-grow`
+>   wrapper (page-specific, not combined with any shared `if-` class per HARD RULE #11) giving a
+>   parent-hover-child content-grow effect — exact same 1.06× scale/timing as the two buttons above it
+>   (`if-grow-box:hover .if-grow-inner`), with `transform-origin:left` so it grows from the box's left
+>   edge, implemented as a page-scoped `HtmlEmbed` per HARD RULE #0/#17. **⚠️ Per the user's explicit,
+>   standing instruction for this round of MIPS work: every publish on these two pages must go to the
+>   webflow.io STAGING subdomain ONLY — `publishToWebflowSubdomain:true`, `customDomains` always
+>   omitted/empty — never the production custom domains (`mips.umd.edu`/`www.mips.umd.edu`), until the
+>   user explicitly lifts this**, mirroring HARD RULE #30's UMD I‑Corps mechanism exactly. **This
+>   exception covers continuing/finishing/refining THESE TWO pages** (layout, styles, elements, content,
+>   publish-to-staging) — it does **not** reopen general write access to the rest of MIPS. A genuinely
+>   new task on a DIFFERENT MIPS page still needs its own explicit authorization, the same way every
+>   other exception on this list does.
 > - This is a PERMANENT correction across sessions, same standing as HARD RULES #1–#15 — keep this
 >   banner intact and pass it on.
 

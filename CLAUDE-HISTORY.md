@@ -16057,3 +16057,92 @@ named as the reference in the Impact Number Underline Standard's own text) and m
 instead of re-deriving a fix from a more generic rule when a specific, proven one already exists.
 
 **Status: DONE, published to staging, verified against the real live page end-to-end.**
+
+### §445 — MIPS: Apply page Schedule section anchor + Home page hero infoline link (2026-12-07, same day, NEW write exception, CLAUDE.md HARD RULE #16)
+
+**First, a confirmation, not a fix:** asked to "find this section" (a screenshot of the Apply page's
+red/gold "SCHEDULE / ROUND 80 CYCLE" timeline) and "be sure this has the anchor" for a future cross-page
+link, a fresh `query_elements`/live-HTML check found the section (`program-page-mips-apply-sched-sec`)
+already carried a native `id="schedule"` on the real `<section>` element itself — confirmed live on
+staging, zero writes needed. Reported this plainly rather than claiming credit for pre-existing work.
+
+**Second, the actual new build, user-confirmed before executing (per the user's own explicit "please
+confirm this is ok first"):** the Home page's hero "Next proposal deadline" infoline
+(`program-page-mips-hero-infoline` — gold dot + label + "May 3, 2027", inside a dark bordered box) made
+clickable, linking to the Apply page's Schedule section, with a hover that (a) lightens the box's
+background slightly and (b) grows its content, pinned to the left edge, matching the exact scale/timing
+already used by the two "I'm a..." hero buttons immediately above it.
+
+**Implementation, all live-verified (HARD RULE #3 in full):**
+1. **Header clearance measured empirically first** (HARD RULE #31 point 1, never hardcode) — built an
+   offline Playwright reconstruction of the real live Home page (real compiled CSS + real embedded
+   Interstate font), scanned for any `position:fixed`/`sticky` element spanning ≥80% of viewport width
+   at `top:0`: found `<header class="if-header">`, height 179px (main) / 129px (medium) / 154px
+   (small/≈480) / 151px (tiny/320) — confirmed stable before and after scrolling (no shrink-on-scroll).
+2. **Added `scroll-margin-top` to the Schedule section** at all 4 breakpoints (203/153/178/175px = each
+   measured header height + a flat 24px buffer, matching the site's own established clearance convention)
+   — the compiled CSS had **zero** `scroll-margin` anywhere on the whole site before this, confirming the
+   cross-page link would otherwise have landed the heading hidden behind the sticky header, exactly the
+   failure HARD RULE #14/#31 warn about.
+3. **Converted the plain `Block` infoline to a native `LinkBlock`**, same existing class
+   (`program-page-mips-hero-infoline`) reused verbatim so the REST-state look is byte-identical at every
+   breakpoint — confirmed via direct measurement (background `#1a1a1a`, padding `20/24/20/24`, border all
+   unchanged, at 1440/991/767/480/375/320px). Link: `linkType:"url"`, `/mips-apply#schedule` — a plain
+   cross-page href, deliberately NOT the same-page click-interception machinery HARD RULE #31 otherwise
+   requires, since a cross-page link gets a genuine fresh page load, and the browser's own native
+   hash-landing already honors `scroll-margin-top` (confirmed: HARD RULE #31 point 2's own reasoning).
+4. **Native `:hover{background-color:#262626}`** added directly to `program-page-mips-hero-infoline` —
+   simple element-self hover, no custom code needed.
+5. **Content-grow hover — investigated the existing mechanism before inventing a new one.** The two
+   hero buttons immediately above the infoline (`program-page-mips-hero-btn`, linking to the Company/
+   Faculty Statement-of-Interest pages) already carry the shared `if-grow-box`/`if-grow-inner`/
+   `if-grow-inner-stack` classes — read their real stored Designer properties fresh (`display:inline-
+   flex; transform-origin:center center; transition-property:transform; transition-duration:.22s;
+   transition-timing-function:cubic-bezier(.22,1,.36,1)`) and the shared file's own hover rule
+   (`.if-grow-box:hover .if-grow-inner{transform:scale(1.06)}`) rather than guessing at "the same growth
+   factor." **Did NOT reuse these shared `if-` classes directly on the new element** — per HARD RULE #11
+   (never co-apply/combo a shared `if-` class onto page-specific work), built one new standalone class,
+   `program-page-mips-hero-infoline-grow`, copying `if-grow-inner`'s exact values but with
+   `transform-origin:left center` (not center) so the content grows from the box's left edge, "pinned
+   left" as asked — plus the infoline's own existing flex/gap/wrap values at all 3 of its breakpoints
+   (main/small/tiny — it has no medium override, confirmed, so none was added here either) so wrapping
+   both existing children (the label-group + the date) inside this one new wrapper reproduces the
+   identical row/column layout with zero visual drift.
+6. **Built the new `LinkBlock` → `Box(grow wrapper)` tree, moved the 2 existing children into the
+   wrapper** (`data_element_builder` then 2 `move_element` calls — pure moves, no delete batched in, per
+   HARD RULE #13), **independently re-queried the new tree (correct: Link > Box > [label-group, date], text
+   content intact) and the old Block (confirmed empty, 0 children) BEFORE removing the old Block as its
+   own separate call.**
+7. **Added the parent-hover-child grow rule as a page-scoped `HtmlEmbed`** (`.program-page-mips-hero-
+   infoline:hover .program-page-mips-hero-infoline-grow{transform:scale(1.06);}`) — this combinator can
+   never be a native Designer style (HARD RULE #0), and per HARD RULE #17 it is NOT added to the shared
+   `idea-factory.css`/`.js`, only to this one MIPS page, with a `DO NOT DELETE` banner explaining why.
+8. **Designer-canvas snapshot attempted, returned `{"status":false}`** — down all session as documented
+   repeatedly elsewhere in this file; said so explicitly, real-browser verification used as the fallback.
+9. **Published STAGING ONLY** (`publishToWebflowSubdomain:true`, `customDomains` empty — confirmed in the
+   call's own echo) per the user's explicit instruction not to touch `mips.umd.edu`/`www.mips.umd.edu`
+   this round. Confirmed the compiled-CSS hash actually changed (`...d65925a7e.css`→`...49353f5c8.css`)
+   before trusting any post-publish fetch.
+10. **Full verification against the REAL, fresh, post-publish live HTML + compiled CSS** (re-curled, not
+    reused from before publish): link tag/href/class correct; rest-state background/padding/border
+    byte-identical to the pre-change values at 1440/991/767/480/375/320px; hover background measured as
+    `rgb(38,38,38)` (`#262626`) at every width; hover content-grow measured at ≈1.06× with the grow
+    wrapper's own left edge stable within 1px (confirming "pinned left," not centered growth) at every
+    width; the cross-page `#schedule` landing measured directly (loaded the real Apply page with the hash
+    already in the URL, per HARD RULE #31 point 3's "handle a direct/fresh load, not just a click") —
+    heading top sat a consistent 23–24px below the sticky header's own bottom edge at EVERY one of 5
+    tested widths (1440/991/767/480/320), confirming the `scroll-margin-top` values land correctly, not
+    just technically compile. **Two findings investigated and confirmed PRE-EXISTING, not introduced by
+    this change:** a horizontal-overflow condition at 375/320px (traced to an unrelated class,
+    `program-page-mips-dark-meta`, byte-identical `scrollWidth`/worst-offender both before and after this
+    edit) and one console error (`$ is not defined`, confirmed identical before and after — an artifact of
+    this project's own offline-harness convention of stripping external `<script src>` tags, i.e. jQuery/
+    webflow.js, to avoid live network calls — not a real site defect). Zero new overflow, zero new errors.
+11. **New HARD RULE #16 write exception logged** for MIPS's Home + Apply pages specifically (not a
+    full-site grant), including the staging-only publish constraint, since neither page had any standing
+    write authorization before this task — the user's own explicit, direct naming of the site and both
+    pages for new work is what authorizes it, per this project's own established exception-creation
+    pattern (identical to how every other HARD RULE #16 bullet came to exist).
+
+**Status: DONE, published to staging, verified end-to-end against the real live page at every
+breakpoint. Production (`mips.umd.edu`) untouched, as instructed.**
