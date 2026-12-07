@@ -16284,3 +16284,110 @@ re-fetch, a full-width-range sweep (0 mismatch), and a realistic multi-step scro
 a single static read. One unrelated, pre-existing bug flagged but intentionally not fixed (out of
 scope): at exactly 375px width, the Apply page header's own title text overlaps the SCALE-UP badge and
 hamburger icon.**
+
+---
+
+### §448 — CORRECTION to §447: user flagged the per-breakpoint fixed `top` values were the wrong mechanism entirely — replaced with a dynamic, JS-measured offset that tracks the header's real height (2026-12-07, same day)
+
+**User's own words, after seeing §447 live:** *"this sticky adheres properly but when it gets to this
+breakpoint it doesn't 'stick' at the right place... in the narrower one, now you have the white bar with
+the logo shrinking in height as the items within it shrink to keep the space correct... these changes
+need to occur for this fitting to occur — the undesirable thing is now that with the bar's height
+shrinking and growing to accommodate its content this creates problems with the sticky. So we need to
+keep that bar's height consistent, and keep the content in it vertically centered exactly as it is
+now... AND DO NOT CHANGE ANYTHING HORIZONTALLY, just the vertical height of that bar only."* Then, after
+an attempted fixed-height approach on the shared header: *"NO. DON'T CHANGE THAT IF IT'S SHARED ACROSS
+SITES... make that 'page menu' on that single page stay pinned so that it follows the change in the
+white bar's height — it needs to stay pinned to the bottom of that white bar, not as an absolute value
+relative to the height of the page. And do not include 'observers' on this which [mess] with the
+scrolling by constantly measuring at every place."*
+
+**What this corrects, precisely:** §447 treated the header's height as a fixed, Designer-controlled
+constant per breakpoint (`top:179/129/154.39/150.92px` on `program-page-mips-apply-walkcopy-sec`) and
+tuned those 4 numbers to match 4 sampled measurements. The user's report proved this premise wrong — the
+white header bar (`if-id-band`, inside the shared "Main Nav — MIPS" Component) genuinely changes height
+*within* what looked like a single breakpoint shape, because its own content (the search box, the
+hamburger toggle) legitimately drops on/off at specific widths to keep the row fitting horizontally —
+confirmed directly via `query_styles`: `if-id-search` is `display:none` from `medium` down, while the
+`if-navbtn.if-navbtn-js` combo is `display:none` at `main`/`block` from `medium` down — a real, desired
+trade that the fixed-per-breakpoint-value approach could never fully track, since Webflow's 4 named
+breakpoints don't necessarily line up with every point where content composition actually changes.
+
+**First attempt (REVERTED, not the final fix):** set an explicit `height:94px` (the logo's own fixed
+content height, 58px + 18px+18px padding) on `if-id-band` at all 4 breakpoints, leaving `align-items:
+stretch` untouched specifically so nothing about how children (including the hamburger) fill the row
+changed. This DID stabilize the row — verified via `query_styles` (one of the two duplicate `if-id-band`
+style objects took the write; confirmed via the compiled CSS, fetched fresh after publish, that no
+conflicting `height` existed on the second duplicate, so the cascade applied correctly) and via a fresh
+offline reconstruction (constant 94px at every sampled width 320–1600, hamburger unaffected in that test).
+**But the user explicitly rejected this on sight** — `if-id-band` is part of a Component used on every
+page of the MIPS site, so pinning its height is sitewide-on-MIPS by nature, not scoped to Home+Apply
+(the two pages this session's write exception actually covers) — exactly the kind of out-of-scope,
+shared-surface edit HARD RULE #16 exists to prevent. **Reverted in full, independently re-verified
+(re-queried both duplicate style objects, confirmed zero `height` property anywhere, republished,
+re-fetched the live compiled CSS fresh and confirmed it compiled back down to a single clean
+`.if-id-band{...}` rule with no height) before building anything else.**
+
+**Final fix, exactly matching the user's spec:** a new page-scoped `HtmlEmbed` (per HARD RULE #17 — MIPS
+only, never touching the shared `idea-factory.js`), appended as the last child of
+`program-page-mips-apply-walkcopy-sec` itself. It measures `.if-idband-wrap`'s (the white bar's own
+wrapper, including its visible 1px border-bottom) real `getBoundingClientRect().bottom` and sets the
+sticky nav's `style.top` to that exact value — so the nav's position is always derived from wherever the
+bar's bottom edge actually is, never a hardcoded number. Runs once immediately, once on `window.load`,
+once on `document.fonts.ready` (so a webfont swap after first paint doesn't leave it stale), and
+re-registers via the shared `window.ifResizeEngine.add()` on resize — **never on scroll, and with no
+`MutationObserver`/`ResizeObserver`/`IntersectionObserver` anywhere**, directly satisfying the user's "no
+observers constantly measuring during scrolling" instruction. Nothing horizontal (width, padding,
+display toggles) was touched anywhere — only this one `top` value, exactly as instructed.
+
+**A real ordering bug was found and fixed before shipping, not after:** the embed sits earlier in the
+page's DOM than the shared `idea-factory.js` `<script src>` tag (confirmed directly: byte-offset
+13916 vs. 16164 in the fetched HTML), so a synchronous `if(window.ifResizeEngine)` check at the embed's
+own top-level execution would almost always find it undefined yet — not because the engine doesn't
+exist, but purely because of DOM/script-execution order, which the project's offline test harness caught
+by actually inlining the real fetched `idea-factory.js` (not just the CSS) into the reconstruction and
+checking file byte-offsets, rather than assuming order from habit. **Fixed by deferring the
+engine-registration decision to inside the `window.load` handler** (the one-time `reposition()` call
+that runs immediately at parse time is unaffected, since it doesn't depend on the engine at all) —
+verified harmless/correct regardless of embed-vs-shared-script ordering, since `load` only fires after
+every script on the page, external or inline, has already executed.
+
+**Verification, full chain, against the real live page:**
+1. Reverted `if-id-band` write published and re-confirmed live (compiled CSS fetched fresh, single clean
+   rule, zero `height` anywhere) BEFORE building the replacement, so the shared surface was never left in
+   a half-changed state.
+2. Embed code independently re-queried after every write (`get_settings`/`query_settings`) to confirm the
+   stored value matched exactly what was intended, both before and after the ordering fix.
+3. Published to staging only each time (`customDomains:[]`), waited for the compiled-CSS/HTML hash to
+   actually change before trusting any subsequent fetch.
+4. Full fine-grained sweep, 320–1600px (every ~20px plus all 6 breakpoint-boundary widths), measuring the
+   REAL nav-top vs. REAL bar-bottom after scrolling to engage the sticky state: **worst mismatch across
+   the entire range = 0.42px** (sub-pixel `Math.round()` artifact, not a real gap). Zero new overflow or
+   console errors beyond the same two pre-existing, independently-confirmed-unrelated items already on
+   record (a shared-Footer overflow band at 320–340px traced to
+   `if-component-library--iflib-foot-bottom-right`, and the harness's own jQuery-stripping console-error
+   artifact).
+5. **Proved the "no scroll-time measurement" requirement directly, not just by code review:** scrolled
+   through a 10-position realistic sequence with zero resize — `nav.style.top` read byte-identical
+   (`"154px"`) before and after, confirming the script never re-measures on scroll. **Separately proved
+   the mechanism is genuinely live (not dead code)**: a resize from 700px→400px changed `nav.style.top`
+   from `154px`→`151px`, confirming the `ifResizeEngine` registration path actually fires.
+6. Realistic multi-step scroll sequences (down, further down, up, to top, down again — HARD RULE #21) at
+   5 widths spanning the full range (1440/991/767/480/375): correctly un-stuck before the engagement
+   point, correctly flush (gap within ±0.42px) at every stuck position, correctly releases at the top,
+   correctly re-engages on a second scroll down — repeatable and stable at every width tested, not just
+   the 4 breakpoint edges §447 had hardcoded.
+7. Hamburger menu specifically re-verified unaffected: since `if-id-band` was fully reverted,
+   `align-items:stretch` was never touched by the final fix either, so the hamburger's own stretched
+   height/clickable area is governed by exactly the same mechanism as before any of this session's work —
+   confirmed via measurement (its height now correctly varies again by width, e.g. 71.95px at 320px vs.
+   94px at 767–991px, matching its ORIGINAL pre-intervention behavior, not the reverted 94px-everywhere
+   value from the rejected first attempt) and via direct screenshot at 991px (3 bars, full box, nothing
+   distorted or clipped).
+8. Screenshots taken at 375px and 991px post-fix: all 6 nav items show identical, comfortable spacing in
+   both, directly comparable to §447's "before" screenshot which showed the top row visibly cramped.
+
+**Status: DONE, published to staging, verified end-to-end — the shared header Component was left exactly
+as the user found it (confirmed via fresh compiled-CSS re-fetch), and the Apply page's own sticky-nav
+positioning now tracks the real header height dynamically instead of relying on 4 hardcoded numbers,
+proven not to add any scroll-time measurement cost.**
