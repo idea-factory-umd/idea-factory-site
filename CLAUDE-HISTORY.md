@@ -16609,3 +16609,52 @@ afterward and confirmed exact-match precision at every width in both directions.
 standing MIPS staging-only constraint). Both reported bugs — resize doing nothing, and the sticky nav
 overlapping/clipping content above it — are fixed and verified via direct measurement and a realistic
 multi-step sequence against the real live page, not a single fresh-load screenshot.**
+
+---
+
+### §453 — MIPS Apply: fixed cross-page anchor links (e.g. Home's "Next proposal deadline" link) landing at the wrong position (2026-12-08, same day as §452)
+
+**User: "THE LINK FROM THE HOMEPAGE... DOES NOT GO TO THE RIGHT PLACE AT ALL BREAKPOINTS... IT SHOULD
+BE TO EXACTLY THE POSITION THAT PAGE MENU ON THE APPLY PAGE TAKES ONE FOR 'SCHEDULE', EXACTLY."**
+
+**Diagnosis:** this page's 6 jump targets (`#before-you-apply`, `#eligibility-matching`,
+`#how-to-apply`, `#schedule`, `#intellectual-property`, `#faq`) each carry a static
+`scroll-margin-top` set in an earlier task, before the gray sticky page-nav bar existed on this page
+— it only clears the HEADER, never the page-nav bar's own height sitting on top of it. Measured
+directly against the live page: clicking "SCHEDULE" in the page-nav while already on the Apply page
+lands with the Schedule section's top edge exactly flush against the nav's bottom edge (gap ≈ -1px,
+every width, 1440 down to 375) — Webflow's own native same-page click handling computes this
+correctly on its own. But a FRESH page load with the hash already in the URL — exactly what the
+Home page's cross-page link produces — uses the browser's native fragment-scroll, which DOES honor
+the stale `scroll-margin-top`, landing short by 26px (1440) up to 254px (375), worse at narrower
+widths where the page-nav grid grows taller (2-column grid collapsing toward single-column).
+
+**Fix:** a new page-scoped HtmlEmbed (`edf45919-9a21-7c3d-0aca-cceca7102746`), inserted as the FIRST
+element in `<body>` (before `.if-header`) so it runs before the browser's native fragment-scroll can
+act. On execution: if `location.hash` is present, immediately strips it via `history.replaceState`
+(prevents the stale-margin native scroll from ever firing). On `load` (and again after
+`document.fonts.ready`), computes the REAL required clearance — `max(idband-wrap bottom, navmenu
+bottom when actually rendered)` (identical calculation to the page-nav's own v5 sticky-top script,
+§452) **plus** the page-nav section's own current height (read via `getBoundingClientRect().height`,
+which is sticky-state-independent and safe to read before any scroll has happened) — and performs
+exactly ONE instant `scrollTo` to land the target flush below that, then restores the hash in the URL
+for shareability. A `popstate` listener handles back/forward navigation the same way. Generalized to
+any of the 6 section IDs on this page, not hardcoded to `#schedule` alone, since the same staleness
+affected all of them identically.
+
+**Verification, directly against the real live staging page (HARD RULE #32):**
+- Fresh load with `#schedule` in the URL at 1440/991/768/480/375px: gap is now 0 or -1px at every
+  width (was -27 to -255px before), matching the in-page-click behavior exactly.
+- A different target (`#before-you-apply`) confirmed the same fix generalizes correctly (gap 0 at
+  991px).
+- End-to-end: clicked the REAL homepage link element (not a synthetic URL) at 1440 and 480px —
+  lands correctly both times.
+- Confirmed the in-page "SCHEDULE" click path (already correct) is untouched (gap still -1px).
+- Sampled `scrollY` every 50ms starting immediately after `load` fired, at the narrowest/worst-case
+  width (375px, previously 254px short) — already settled at the final correct value on the very
+  first sample, no observable wrong-then-correct jump.
+- Zero console errors at any tested width.
+
+**Status: DONE, published to MIPS staging only. Both the sticky-nav positioning (§452) and this
+cross-page anchor-landing bug are fixed and verified against the real live page with realistic
+sequences, not single fresh-load screenshots.**
