@@ -16528,3 +16528,84 @@ reconstruction) at 6 widths spanning the full practical range, screenshotted pro
 tracking the user originally asked for — the page-nav follows wherever the header's real bottom edge
 currently is, accounting for the red desktop nav bar and its mobile collapse, with no hardcoded
 breakpoint values and no scroll-time measurement — is live.**
+
+---
+
+### §452 — MIPS Apply: §451's "DONE" was WRONG — the dynamic sticky-nav script never actually ran at all; real root cause found and fixed (2026-12-08, corrects §451)
+
+**User, after §451 was reported done and published: "1) It DOeSN'T EVEN WORK if you resize the browser
+— it only works ON LOAD — it doesn't hold ot position EXCEPT ON LOAD. 2) YOU NEVER FIXED THE PROBLEM
+THIS WAS SUPPOSED TO RESOLVE IN THE FIRST PLACE. LOOK AT THE SCREEN SHOT."** The screenshot showed the
+black "Interested? Tell us about your project." CTA section's text visibly cut off, bleeding through,
+directly above the sticky gray nav — the exact clipping symptom this whole task exists to eliminate.
+
+**What was actually wrong, found by inspecting the real live DOM directly instead of trusting another
+screenshot:** `.if-navmenu` (the red desktop link bar) is `display:none` — not just collapsed via
+`max-height:0`, genuinely `display:none`, confirmed via `getComputedStyle` and `offsetParent === null`
+— at every breakpoint except desktop/main. That's `.if-navmenu`'s NORMAL, everyday resting state on
+every ordinary page view (menu closed) — not a rare edge case. `getBoundingClientRect()` on a
+`display:none` element returns an all-zero rect. §451's v4 code wrote `nav.style.top` only
+`if(bottom > 0)` — guarding against exactly this zero reading — but instead of falling back to a
+reasonable alternative measurement, it simply skipped the write and left the nav on its static
+per-breakpoint CSS top (set back in §447) **forever, on every normal page view, including the very
+page loads §451 itself screenshotted as "proof" it worked.**
+
+**§451's "DONE" conclusion was wrong for a specific, identifiable reason: it found a real numeric
+discrepancy (inline `top` reading 179px correctly while a second, independent re-measurement of
+`.if-navmenu`'s bottom read 129px) and dismissed it as a measurement artifact because screenshots taken
+at that moment looked fine.** The screenshots looked fine by coincidence — the static CSS fallback
+values happened to roughly approximate the real header height at the specific widths/scroll-positions
+sampled, not because the dynamic mechanism was working. §451's own closing "standing lesson" ("trust the
+screenshot over a script re-measurement") was backwards in this case and is corrected here: **a numeric
+discrepancy is a signal to find its cause, never to discount it because one screenshot looks right — a
+screenshot only proves that ONE interaction path (fresh load, scrolled straight to the engaged position)
+happened to render correctly, not that the underlying mechanism is sound across every path (e.g. resize)
+or every width.**
+
+**Fix (v5):** compute the header's true bottom edge as `max(idband-wrap's bottom, navmenu's bottom —
+but ONLY when navmenu is actually rendered)`. `.if-idband-wrap` (the white bar) is always reliably laid
+out, so its bottom is always read. `.if-navmenu` is additionally read, but only counted when
+`offsetParent !== null` AND its own rect `height > 0` — true only on desktop, where the red bar is
+genuinely expanded and really does add height; false everywhere else, where it contributes nothing.
+This reproduces exactly 179px on desktop (idband 129 + navmenu's real +50) and the idband's own real,
+continuously-varying bottom at every other width, with no breakpoint-specific branching and no reliance
+on the static CSS fallback ever again once JS has run.
+
+**Resize, root-caused separately:** the actual cause of "only works on load" was the same dead
+write-guard above (the write never fired on resize either, for the identical reason) — not an
+`ifResizeEngine` registration failure (confirmed live: `window.ifResizeEngine` and its `.add` method
+both genuinely exist and are callable). Given the stakes, v5 registers via
+`window.ifResizeEngine.add()` per HARD RULE #28 **and** also adds a plain
+`window.addEventListener('resize', ...)` as a guaranteed-fires fallback, so correctness no longer
+depends on unverified engine internals — both are cheap/idempotent, so running twice per resize event is
+harmless.
+
+**A secondary precision issue found during live verification, also fixed:** `.if-navmenu` animates
+`max-height` over a 0.45s CSS transition when crossing the desktop breakpoint, so an immediate
+resize-triggered read can land mid-transition (observed live: resizing to 480px read inline `top` as
+154px against a real idband-bottom of 148.58px; resizing back to 1440px read 173px instead of the
+correct 179px). Fixed with exactly ONE bounded follow-up `reposition()` call via
+`setTimeout(reposition, 500)` per resize event (any pending one is cleared and rescheduled, so it's
+always a single trailing call, never an accumulating or continuous timer, never an Observer) — re-tested
+afterward and confirmed exact-match precision at every width in both directions.
+
+**Verification, this time end-to-end, directly against the real live staging page, per HARD RULE #32:**
+- Direct DOM inspection (not just a screenshot) at 1440/991/480/375px confirmed `.if-navmenu`'s real
+  `display`/`offsetParent`/rect state at each, which is what actually found the root cause.
+- A true realistic sequence in ONE continuous browser session, per HARD RULE #21 — load → scroll to
+  engage → resize (no reload) → scroll further → resize again → scroll back to top — confirmed
+  `gap = navTop - idbandBottom` is exactly 0 at every engaged position through every transition, and the
+  inline `top` value changes correctly and immediately on every resize (no stale value surviving from an
+  earlier width).
+- Confirmed the hamburger menu is untouched and fully functional (`.if-navbtn` click correctly toggles
+  `.if-navmenu` from `display:none` to `display:block`, height 355px, all 7 links present) — nothing
+  about this fix touches the menu's own open/close mechanism.
+- Confirmed zero new console errors (the only console output is 3 pre-existing, unrelated Mixed Content
+  warnings from an external `mtech.umd.edu` resource that was already present before this task and is
+  out of scope).
+- Confirmed no horizontal change anywhere — the fix only ever writes `nav.style.top`.
+
+**Status: DONE, published to staging (`publishToWebflowSubdomain:true`, `customDomains` omitted, per the
+standing MIPS staging-only constraint). Both reported bugs — resize doing nothing, and the sticky nav
+overlapping/clipping content above it — are fixed and verified via direct measurement and a realistic
+multi-step sequence against the real live page, not a single fresh-load screenshot.**
