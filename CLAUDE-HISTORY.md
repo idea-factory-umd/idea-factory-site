@@ -16658,3 +16658,53 @@ affected all of them identically.
 **Status: DONE, published to MIPS staging only. Both the sticky-nav positioning (§452) and this
 cross-page anchor-landing bug are fixed and verified against the real live page with realistic
 sequences, not single fresh-load screenshots.**
+
+---
+
+### §454 — Idea Factory: audited and fixed all published SEO meta titles/descriptions for Mtech branding (2026-12-08)
+
+**User: "Review all the published meta page titles and meta tags on the 'Idea Factory' site. Make
+sure they ALL say 'Idea Factory: ....' And that none of them still refer to 'Maryland Technology
+Enterprise Institute (Mtech)'."**
+
+Fetched all 29 pages via `list_pages`, programmatically scanned every SEO title + description
+(case-insensitive, not a manual sample) for both criteria. Found and fixed 8 violations via one
+`bulk_update_pages` call:
+- **4 pages whose description still read "...Mtech has built a comprehensive..." or (Students) the
+  full "The Maryland Technology Enterprise Institute (Mtech) is a national leader...Mtech has
+  built...":** Learning and Development Impact, ENES140, Minor in Technology Entrepreneurship,
+  Students — all replaced with the same clean "The Idea Factory is a national leader..." boilerplate
+  already used correctly on ~20 other pages.
+- **1 page with no "Idea Factory:" prefix at all:** Daniel Carafelli Bio (title was bare "Daniel
+  Carafelli Bio", also had no description at all — gave it both the prefix and the standard
+  description for consistency with every other content page).
+- **2 utility pages (404, 401) with no prefix:** "Not Found" → "Idea Factory: Not Found"; "Protected
+  page" → "Idea Factory: Protected Page" — included for literal full compliance ("ALL of them"),
+  though these are low-visibility system pages.
+- **1 cosmetic double-space typo:** The Building's title was "Idea Factory:  The Building" (two
+  spaces) → corrected to one.
+
+**Explicitly excluded, flagged rather than silently skipped:**
+- 3 CMS collection TEMPLATE pages (IF-news, IF-events, IF-obff-cutoff-dates) have empty page-level
+  SEO — confirmed via a live fetch of a real published news article that this isn't a Mtech
+  violation (the live `<title>` just falls back to the generic site default "Idea Factory," no Mtech
+  anywhere) but IS a separate, bigger opportunity: giving each CMS item its own specific title (e.g.
+  "Idea Factory: [article headline]") would need the collection template's SEO field bound to each
+  item's own `name` field, which is out of scope for this request and not done without being asked.
+- The Library page (draft:true, explicitly an unlinked staging/holding page per its own title) was
+  excluded as never actually live/indexed.
+
+**Verification:** re-queried all pages fresh after the fix and re-ran the same programmatic scan —
+zero titles failing the "Idea Factory:" prefix check, zero Mtech matches anywhere (outside the 3
+flagged template pages). Published to all 4 live custom domains (ideafactory.umd.edu/www +
+mtech.umd.edu/www, both still valid domains for this one site) plus the webflow.io subdomain, then
+fetched the real published HTML for 3 of the fixed pages and parsed the actual `<head>` region with a
+proper HTML-aware regex (not a naive line-based grep, which initially gave a false positive by
+matching a "Give" button's real UMD giving-fund URL — `maryland-technology-enterprise-institute-
+mtech-gift-fund` — elsewhere on the page, not anything in `<head>`) — confirmed titles and
+descriptions render exactly as set, zero Mtech references inside `<head>` on any of them. Other
+"mtech" text still present sitewide (the giving-fund link, social handles like `x.com/mtechumd`, a
+link to the legitimately-named Mtech Ventures sister site) is real, functional, external content
+unrelated to page branding — correctly left untouched.
+
+**Status: DONE.**
