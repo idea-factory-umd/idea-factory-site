@@ -1032,6 +1032,26 @@
 > - This is a PERMANENT correction across sessions, same standing as HARD RULES #1–#32 — keep this
 >   banner intact and pass it on.
 
+> ## 🚫 #34 HARD RULE — THE FOUR BREAKPOINTS ARE ALWAYS CALLED "DESKTOP", "TABLET", "PHONE-HORIZONTAL", AND "PHONE-VERTICAL" — NEVER "MAIN"/"MEDIUM"/"SMALL"/"TINY" IN ANY USER-FACING TEXT, EVER (2026‑12‑09 — user, after repeating this correction across many sessions for 6 months: "I HAVE TOLD YOU THIS FOR 6 MONTHS NOW... I NEVER WANT TO SEE THOSE OTHER WORDS USED AGAIN ANYWHERE, WHETHER IN 'WHAT YOU TYPE' OR IN WHAT 'FLASHES BY' ON THE SCREEN.")
+> **THE RULE, absolute, permanent, going forward:** in every message to the user, every status update,
+> every piece of prose written to this file or CLAUDE-HISTORY.md, and every other piece of user-facing
+> text — always name a breakpoint "Desktop", "Tablet", "Phone-Horizontal", or "Phone-Vertical". Never
+> write or say "main", "medium", "small", or "tiny" to mean a breakpoint, in any context the user reads.
+> - **Mapping (fixed, memorize it): Desktop = `main` (≥992px) · Tablet = `medium` (≤991px) ·
+>   Phone-Horizontal = `small` (≤767px) · Phone-Vertical = `tiny` (≤479px).**
+> - **The ONE narrow, unavoidable exception, same shape as HARD RULE #8's banned-word carve-out:** the
+>   Webflow MCP tools' own `breakpoint_id` parameter is a fixed enum that only accepts the literal
+>   strings `main`/`medium`/`small`/`tiny`/`large`/`xl`/`xxl` — this is Webflow's own API vocabulary, not
+>   something rename-able, so a tool call itself will still show `breakpoint_id:"small"` etc. That is a
+>   technical necessity of the parameter, not a designation being chosen — describe it to the user as
+>   "Phone-Horizontal" in every sentence around it, exactly as HARD RULE #8 already requires for its own
+>   banned term's narrow technical exception.
+> - **This is not new — it had already been said many times before this entry existed.** The reason it
+>   kept recurring is that it was never written down as a standing, permanent rule in this file, so it
+>   never survived past the session it was said in. Writing it here is what makes it stick.
+> - This is a PERMANENT correction across sessions, same standing as HARD RULES #1–#33 — keep this
+>   banner intact and pass it on.
+
 > **What this file is:** the durable, running record of every structural decision, convention,
 > ID, and piece of work for the UMD **Idea Factory** Webflow build. It exists so that a brand‑new
 > session can resume with **zero loss of context**. The scratchpad (`/tmp/...`) is ephemeral and is
