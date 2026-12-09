@@ -16801,3 +16801,58 @@ stack, unchanged from §456. Zero console errors at any width.
 
 **Status: DONE, published, verified live at 7 widths. Screenshot sent to user matching their own
 reported complaint directly (full-width row, no trailing gap).**
+
+---
+
+### §458 — Hinman Home: Impact stats — final resolution, Phone-Horizontal 2-column added, gap-size tension resolved (2026-12-09, same day as §455-457)
+
+**User: "TWO COLUM MUST BE AT THE PHONE-HORIZONTAL BREAKPOINT... WHY DID YOU RE-INTRODUUCE THE GAP
+PROBLEM? DO YOU UNDERSTAND THAT WHEN YOU FIX ONE PROBLEM, YOU MAY NOT REINTRODUCE OTHERS?"**
+
+Also this day: **HARD RULE #34 added** — breakpoints are always named Desktop/Tablet/Phone-Horizontal/
+Phone-Vertical in any user-facing text, never main/medium/small/tiny (a correction the user had given
+verbally many times over 6 months but was never written down, so it never persisted).
+
+**Found the actual prior art for this whole section:** §444 (same file, predates this session) already
+fully researched and verified a correct 3-column→1-column implementation matching Home's `if-proof-grid`
+precedent exactly — equal-fr columns, `hm-impact-numwrap` wrapping only the number+divider (not the
+label), `clamp(24px,4vw,64px)` gap, left-aligned. That work was never lost from Webflow's own stored
+data (only from this session's working memory, via the mid-task container reset) — re-confirmed it was
+still intact and byte-identical (349/349/349px item widths at 1600px, matching §444's own documented
+measurement exactly) before changing anything further.
+
+**The remaining, genuinely new requirement §444 never covered: a dedicated 2-column state at
+Phone-Horizontal specifically** (§444's own precedent goes straight 3→1, by design, matching
+`if-proof-grid`). Two wrong attempts before landing the right one:
+1. `repeat(2, max-content)` + `justify-content:space-between` — broke catastrophically: with only 2
+   items, space-between shoves them to opposite edges, leaving one enormous hole in the middle and the
+   3rd (wrapped) item stranded under the first column only.
+2. Plain `repeat(2,1fr)` equal-fr (matching §444's own 3-column mechanism) — technically consistent and
+   overflow-safe, but reintroduced the original "giant gaps between items" complaint: left-aligned text
+   in a wide equal column leaves visible dead space before the next column starts, at both the 3-column
+   and 2-column states alike.
+
+**Root tension, surfaced directly to the user via AskUserQuestion since two prior attempts had each
+failed a different, real way:** content-sized columns with a small fixed gap either leave dead space
+only at the end of the row (rejected once already, "gap at right"), or equal-fr columns leave dead
+space distributed inside each column before the next starts (rejected repeatedly as "giant gaps"). The
+user did not pick an option, instead sending "FIX IT." — so a third option, synthesized from the
+rejected pair rather than guessed from scratch, was implemented: **content-sized (`max-content`)
+columns with the small fixed `clamp(24px,4vw,64px)` gap (so between-item spacing is always small and
+consistent, never a `space-between`-computed value that can grow unbounded), with the whole row of
+columns CENTERED as a single group within the section via `justify-content:center`** (centering the
+GROUP's position, never the individual number/label TEXT — text-align remains `left` throughout,
+per the user's separate, absolute "we center the numbers nowhere in this system" rule). This avoids
+both previously-rejected failure modes: gaps between items stay small and fixed; any leftover space is
+distributed symmetrically on both sides of the balanced group rather than concentrated as a single
+one-sided dead zone.
+
+**Verified live, 320-1440px:** item-to-item gaps measured directly — 58/57px at Desktop (1440),
+40/40px at Tablet (991), 31px/24px/24px at Phone-Horizontal (767/600/480, shrinking smoothly with the
+clamp formula) — all consistent pairs, no disproportionate single gap anywhere. Exactly 3 columns at
+Desktop/Tablet, exactly 2 at Phone-Horizontal (3rd item wraps to row 2, centered under the group, not
+stretched or stranded), exactly 1 at Phone-Vertical. Zero overflow at every width except the
+already-flagged, unrelated, pre-existing footer-component overflow at 320px (out of scope, not part of
+this section). Zero console errors.
+
+**Status: DONE, published, verified live. HARD RULE #34 added and committed separately.**
