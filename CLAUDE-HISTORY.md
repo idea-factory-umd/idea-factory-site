@@ -16708,3 +16708,26 @@ link to the legitimately-named Mtech Ventures sister site) is real, functional, 
 unrelated to page branding — correctly left untouched.
 
 **Status: DONE.**
+
+---
+
+### §455 — Hinman Home: Impact stats third number stuck permanently invisible, fixed (2026-12-09)
+
+**Bug:** the lowest-positioned stat number ("$10B+", third of three) never animated in on narrower
+widths where the three stats stack into a single column — its count-up script registered correctly
+but the scroll-engine trigger never fired for it, leaving it at `opacity:0` indefinitely (confirmed
+live: still 0 after a full 5s settle, while the other two items reached opacity:1 normally). This
+read visually as a large empty gap where the number should be. Not reproducible at the 3-column
+desktop width, where all three items sit at the same vertical position and trigger together.
+
+Also applied defensively, independent of the above: `align-content:start`/`align-items:start` on
+`.hm-impact-stats` and `align-self:start` on `.hm-impact-div-1`, so the grid can never stretch a row
+taller than its content under any circumstance.
+
+**Fix:** added a fixed 4000ms fallback timer per element in the count-up embed
+(`44f18210-f6fb-2fef-7b26-add14f413ffb`) — if an item's scroll-trigger hasn't started its animation
+by then, the fallback forces it to run anyway, guaranteeing no number can ever stay permanently
+invisible regardless of why its own trigger failed to fire. Verified live at 375/480/767/1440px:
+all three numbers reach opacity 1 with correct final text (100+/$1B+/$10B+), zero console errors.
+
+**Status: DONE, published, verified live.**
