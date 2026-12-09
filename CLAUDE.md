@@ -999,6 +999,39 @@
 > - This is a PERMANENT correction across sessions, same standing as HARD RULES #1–#31 — keep this
 >   banner intact and pass it on.
 
+> ## 🚫 #33 HARD RULE — EVERY NATIVE BREAKPOINT (MAIN/MEDIUM/SMALL/TINY) GETS AN EXPLICIT, DELIBERATE, VERIFIED VALUE FOR ANY PROPERTY THAT CHANGES A LAYOUT'S SHAPE — NEVER LEAVE ONE TO SILENTLY INHERIT A NEIGHBOR'S VALUE BY OMISSION (2026‑12‑09 — Hinman Home's Impact stats grid only ever had `main` and `small` set; `medium` and `tiny` were never touched, so they silently inherited whatever the breakpoint above them happened to have — the result was a layout that worked at exactly two widths and was never actually DECIDED at the other two, which is what produced the reported bug)
+> **What happened:** the Impact section's 3-stat grid (`hm-impact-stats`) had `grid-template-columns`
+> set at `main` (3 columns) and `small` (1 column) only. `medium` was never given its own value, so it
+> silently inherited `main`'s 3-column rule; `tiny` was never given its own value either, so it silently
+> inherited `small`'s 1-column rule. This happened to render without overflow, which is exactly why it
+> went unnoticed — but it meant the breakpoint carrying this project's own "Phone‑Horizontal" name
+> (`small`) was never actually given its own deliberate design decision; it only ever got whatever
+> `main`'s or a prior pass's choice happened to leave behind, and nobody had ever verified that was the
+> *intended* shape for that breakpoint specifically, as opposed to an accident of omission. **User's own
+> words, after being shown this: "WHY DOES IT JUMP FROM THREE TO ONE. WHAT HAPPENED TO THE INTERMEDIARY
+> BREAKPOINTS? PHONE-HORIZONTAL. ... YOU ARE BOUND TO MAKE LAYOUT CHANGES (THREE COLUMN, TWO COLUMN, ONE
+> COLUMN, ETC) ONLY WITHIN DESIGNATED RESPONSIVE BREAKPOINT SHIFTS."**
+> - **THE RULE, absolute, going forward: whenever a style property changes a layout's SHAPE (column
+>   count, stacking direction, flex-basis switching, any structural reflow — not a plain numeric scale
+>   like a clamp()), write an EXPLICIT value for that property at all FOUR native breakpoints — `main`,
+>   `medium`, `small`, `tiny` — via `update_style` + `breakpoint_id`, every time, even when the intended
+>   value at a given breakpoint turns out to be "the same as its neighbor."** A property that is the same
+>   at two adjacent breakpoints is a legitimate, deliberate design choice — a property that is MISSING at
+>   a breakpoint and merely inherits by CSS cascade accident is not, regardless of whether it happens to
+>   render acceptably. The difference is not cosmetic: an un-set breakpoint was never actually reasoned
+>   about or verified, which is exactly how this bug sat undetected.
+> - **Before calling such a change done, re-query the style (per HARD RULE #3) and confirm all FOUR
+>   breakpoints show an explicit entry for that property** — not just the two that were edited. If a
+>   breakpoint is confirmed-intended to match its neighbor, set it explicitly to that same value anyway;
+>   do not leave it blank on the assumption that inheritance will "obviously" produce the right result.
+> - **This is a sharpened, procedural version of HARD RULE #2's existing "verify across ALL
+>   breakpoints/widths" requirement** — #2 already demanded sampling the full practical width range;
+>   this rule additionally demands that the STORED STYLE DATA itself carry an explicit value at every
+>   native breakpoint for any shape-changing property, so the next person (or session) reading the
+>   stored data can see the decision, not just infer a possibly-accidental result from rendered output.
+> - This is a PERMANENT correction across sessions, same standing as HARD RULES #1–#32 — keep this
+>   banner intact and pass it on.
+
 > **What this file is:** the durable, running record of every structural decision, convention,
 > ID, and piece of work for the UMD **Idea Factory** Webflow build. It exists so that a brand‑new
 > session can resume with **zero loss of context**. The scratchpad (`/tmp/...`) is ephemeral and is

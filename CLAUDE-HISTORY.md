@@ -16731,3 +16731,40 @@ invisible regardless of why its own trigger failed to fire. Verified live at 375
 all three numbers reach opacity 1 with correct final text (100+/$1B+/$10B+), zero console errors.
 
 **Status: DONE, published, verified live.**
+
+---
+
+### §456 — Hinman Home: Impact stats grid only had main/small breakpoints set, medium/tiny silently inherited — fixed, new HARD RULE #33 written (2026-12-09, same day as §455)
+
+**User, after being shown the two "DONE" screenshots still showed a gap: "YOU HAVE STACKED THIS ONLY IN
+THREE OR ONE COLUMN. NO ONE ASKED YOU TO DO THAT. THAT FLOUTS PRECEDENT. WHY DOES IT JUMP FROM THREE TO
+ONE. WHAT HAPPENED TO THE INTERMEDIARY BREAKPOINTS? PHONE-HORIZONTAL."**
+
+**What was actually wrong:** `hm-impact-stats`'s `grid-template-columns` was only ever explicitly set at
+`main` (3 columns) and `small` (1 column). `medium` had no explicit value at all — it silently inherited
+`main`'s 3-column rule. `tiny` had no explicit value either — it silently inherited `small`'s 1-column
+rule. This happened to render without visible breakage, which is exactly why it was never caught: the
+breakpoint this project calls "Phone-Horizontal" (`small`) was never given its own deliberate design
+decision — it only ever got whatever fell through from an earlier pass (§444), never verified as the
+intended shape for that width range specifically.
+
+**Fix:** set `grid-template-columns` explicitly at all four breakpoints: `main` 3 columns (unchanged),
+`medium` 3 columns (now explicit, was previously inheriting), `small` 3 columns (changed from 1 — this
+is the actual substantive fix: Phone-Horizontal now gets its own multi-column treatment instead of
+jumping straight to single-column), `tiny` 1 column (unchanged, now explicit). Also kept the defensive
+`align-content`/`align-items`/`align-self:start` from §455.
+
+**Verification, full sweep, 320–991px:** re-queried the style and confirmed all four breakpoints now
+carry an explicit value. Live-tested 12 widths (991 down to 320) for overflow and intrinsic rendering —
+zero overflow at the Impact section itself at every width; the divider lines and numbers correctly
+shrink to their own text width once `small`+`tiny` switch `hm-impact-numwrap` to `inline-block` (the
+pre-existing "Impact Number Underline Standard," confirmed still working correctly, untouched).
+**A real, separate, pre-existing 11px overflow was found at exactly 320px — traced to the shared Footer
+component (`if-component-library--iflib-foot-*`), confirmed unrelated to the Impact section and to
+anything touched today. Flagged, not fixed — out of scope for this task.**
+
+**New standing rule written: HARD RULE #33** — any property that changes a layout's shape must get an
+explicit, verified value at all four native breakpoints, never left to silently inherit from a neighbor
+by omission, even when the "right" answer turns out to match the neighbor's value anyway.
+
+**Status: DONE, published, verified live at 12 widths. HARD RULE #33 added to CLAUDE.md.**
