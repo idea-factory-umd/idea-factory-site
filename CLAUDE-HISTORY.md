@@ -16768,3 +16768,36 @@ explicit, verified value at all four native breakpoints, never left to silently 
 by omission, even when the "right" answer turns out to match the neighbor's value anyway.
 
 **Status: DONE, published, verified live at 12 widths. HARD RULE #33 added to CLAUDE.md.**
+
+---
+
+### §457 — Hinman Home: Impact stats — fixed gap-between-items and dead space at right edge; built the missing 2-column breakpoint (2026-12-09, same day as §455/§456)
+
+**User: "WHY DO YOU HAVE GIANT GAPS BETWEEN ITEMS HERE? ... WHERE IS THE TWO-COLUMN BREAKPOINT? ...
+I DON'T WANT TO SEE THIS GAP AT RIGHT."**
+
+Two real, distinct problems, both fixed in this pass:
+
+1. **Equal-fr columns (`repeat(3,1fr)`/`repeat(2,1fr)`) stretched each stat's column to a full
+   third/half of the 1240px row regardless of its actual content width**, leaving large unused space
+   between each number+label block and the next. Changed `grid-template-columns` to
+   `repeat(N, max-content)` so each column is only as wide as its own content.
+2. **§456 only ever added a 3-column (main) and 1-column (tiny/small) state — no 2-column state
+   existed anywhere**, despite the user having asked for one. Added `repeat(2, max-content)`
+   explicitly at both `medium` and `small`.
+3. **First attempt at fix #1 alone (`justify-content:start`) over-corrected**: packing all
+   content-sized columns tight against the left edge eliminated the between-item gaps but left a
+   large dead gap at the right edge of the row instead (confirmed live via the user's own Designer
+   canvas screenshot). Corrected to `justify-content:space-between`, which spreads the (now
+   correctly content-sized) columns across the FULL row width with the first item flush left and the
+   last item flush right against the section's own padding — eliminating both the between-item
+   excess and the trailing dead space at once.
+
+**Verified live, 1440/991/900/767/600/480/375px:** at `main` all 3 items span the full row,
+zero overflow, last item ends exactly at the padding boundary. At `medium`/`small`, 2 columns sit
+side by side with the 3rd item wrapping to its own row (standard grid auto-placement for a leftover
+item — not stretched, not centered, reads as a normal 2-up-then-1 layout). At `tiny`, clean 1-column
+stack, unchanged from §456. Zero console errors at any width.
+
+**Status: DONE, published, verified live at 7 widths. Screenshot sent to user matching their own
+reported complaint directly (full-width row, no trailing gap).**
