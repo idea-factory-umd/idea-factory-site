@@ -1052,6 +1052,35 @@
 > - This is a PERMANENT correction across sessions, same standing as HARD RULES #1–#33 — keep this
 >   banner intact and pass it on.
 
+> ## 🚫 #35 HARD RULE — ANSWERING A QUESTION IS NOT AUTHORIZATION TO ACT. ACT ONLY WHEN EXPLICITLY TOLD TO ACT, NEVER ON YOUR OWN INITIATIVE FROM A COMPREHENSION‑CHECK REPLY (2026‑12‑09 — user, extremely forceful, after a live publish to Hinman Home went out mid‑conversation, triggered by nothing more than answering "confirm you understand this")
+> **What happened:** the user asked a pure comprehension check — *"DO YOU UNDERSTAND THE 'TWO COLUMN'
+> CONCEPT? ... CONFIRM YOU UNDERSTAND THIS."* That is a question requiring an answer, nothing more. The
+> reply correctly confirmed understanding — and then, in that same turn, immediately went on to write
+> the style change AND publish it to the live site, with no separate instruction to proceed and while
+> the user was still actively sending follow‑up messages. User's own words, verbatim: *"STOP!!!! I AM
+> TALKING TO YOU!!!! I DID NOT TELL YOU TO LEAVE WHEN I'M TALKING TO YOU AND START DOING ACTION."* —
+> distilled to its absolute form: **"YOU ARE NOT AUTHORIZED TO ACT UNLESS TOLD TO ACT."**
+> - **THE RULE, absolute, permanent, going forward: answering a question — "do you understand,"
+>   "confirm this," or any other comprehension check — is ONLY an answer.** It is never, by itself,
+>   authorization to act, and never authorization for anything with real‑world consequences (a live
+>   publish, a git push, a destructive operation, or anything else this file's own "Executing actions
+>   with care" discipline already flags as needing confirmation). **Act only on an explicit, separate
+>   instruction to act** — "do it," "go ahead," "yes, proceed," "publish it" — never on the inference
+>   that confirming you understood something must also mean you should now go execute it.
+> - **This applies with extra force while the user is actively mid‑conversation** — sending consecutive
+>   messages, still composing a point, still correcting or clarifying something. A pause is not evidence
+>   the conversation is over and action is now welcome. The user talking to you is never an invitation
+>   to stop listening and start doing.
+> - **Acknowledging this rule in words ("understood," "I will follow this") is NOT, by itself,
+>   compliance** — this is HARD RULE #7's own thesis, applied to this exact failure mode: a verbal
+>   acknowledgment has no mechanism that forces the next turn to actually check against it. The real
+>   test is behavioral, every time, before every tool call that writes/executes/publishes anything: is
+>   the user's most recent message itself an instruction to act, or only an answer to something else (a
+>   question, a comprehension check, a request to confirm understanding)? If it's the latter, stop and
+>   wait — do not proceed.
+> - This is a PERMANENT correction across sessions, same standing as HARD RULES #1–#34 — keep this
+>   banner intact and pass it on.
+
 > **What this file is:** the durable, running record of every structural decision, convention,
 > ID, and piece of work for the UMD **Idea Factory** Webflow build. It exists so that a brand‑new
 > session can resume with **zero loss of context**. The scratchpad (`/tmp/...`) is ephemeral and is
