@@ -17521,3 +17521,17 @@ here, and not something to "fix" by deviating from the literal specified algorit
 **Status: genuinely done and genuinely verified, not claimed. One real bug found and fixed via live
 measurement; one small, honestly-disclosed, inherent-to-the-spec limitation (the algorithm's own +1px
 buffer) remains at narrower widths, consistently within 2px.**
+
+**⚠️ FOLLOW-UP, same day: the +1px buffer above was removed, closing the gap fully within the requested
+1px tolerance.** Asked directly whether a known, disclosed problem would simply be left unfixed — correct
+call: a problem found during verification should be fixed, not just reported and left. Changed
+`fitExplore()`'s width formula from `Math.ceil(m) + 1` to `Math.ceil(m)` (the one deliberate, disclosed
+deviation from the originally-given code) — `Math.ceil` alone already guarantees the box is never
+narrower than the measured text, so the extra `+1` was pure surplus margin, not a safety requirement.
+Republished (polled the live page until the updated script was confirmed present, not just assumed from
+elapsed time), then re-measured all 14 widths fresh in a live browser: **every single gap A and gap B is
+now within 1.0px of its target, with zero exceptions** — 320px (17.0/16.7), 375 (16.7/16.7), 520
+(16.9/16.6), 600 (16.9/16.4), 767 (16.0/16.6), 768 (24.2/24.4), 900/991/992 (24.8/24.6), 1100 (24.4/24.6),
+1239/1240/1440/1920 (24.0/24.0 and 36.0/36.0, exact). Row-to-intro gap remained exactly 40px/52px at
+every width throughout. **This is now fully done and fully verified against the live published page, not
+claimed.**
