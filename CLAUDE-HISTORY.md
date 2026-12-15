@@ -17327,3 +17327,49 @@ continuing to iterate blind.
 **Status: icon colors corrected to match this page's real, verified card sequence. A specific, provable
 error in the request's own remediation table was found and NOT followed; the reasoning is recorded here
 in full should it need re-checking.**
+
+### §464 — "AI Research for High School Students": Discover section (02) restructured to the required row1/row2 + gc-a/b/c/d layout (2026-12-15, same day)
+
+**Request:** split the h2 (`sa-super`) away from the subheading/red-rule it previously contained; move
+the subheading+rule into row2 alongside the body text; wrap each of the 4 content cells in standalone
+`sa-gc-a/b/c/d` classes with explicit `calc(67%-24px)`/`calc(33%-24px)` flex-basis; `align-items:stretch`
+on both rows (photo stretches to heading height + 28px automatically, no hardcoded photo height); row2
+starts with zero gap directly where row1 ends; `sa-gc-d` opts out of stretch via `align-self:flex-start`.
+
+**Built:** created `sa-gc-a` (wraps `sa-super` alone) and `sa-gc-c` (wraps, in order, `sa-super-sub`,
+`sa-super-rule`, `sa-disc-text`) as new standalone classes; moved all 4 elements via `move_element`,
+verified the resulting tree matches exactly (`row1:[gc-a(super), gc-b(photo)]`,
+`row2:[gc-c(sub,rule,text), gc-d(ways)]`). Property changes: `sa-disc-row1`/`row2` → `align-items:stretch`
+at all 4 breakpoints, `flex-direction:column` at small/tiny; `sa-disc-row2` → `margin-top:0px` (was 48px
+— this was the actual root cause of the reported "rule sits too far above body text" and misaligned ways
+column, since row2 used to start 48px below row1 on top of the subhead/rule no longer being in row1 at
+all); `sa-super` → removed its old row-flex properties (`flex-grow:2` etc., meaningless now that it's a
+plain block child of gc-a), added `margin-bottom:28px` (all 4 breakpoints); `sa-gc-b` → removed the old
+hardcoded `height:344.8px`, now `flex-grow:0,flex-shrink:0,flex-basis:calc(33% - 24px)`, so photo height
+is purely a function of `align-items:stretch` (automatically tracks heading height + 28px at any width,
+never needs manual updating again); `sa-gc-d` → same new flex-basis formula, `align-self:flex-start`,
+`flex-basis:auto;width:100%` at small/tiny (unchanged: existing `margin-top:6px`/`36px` already matched
+spec, left alone); `sa-disc-text` → reset from row-flex properties (`flex-grow:2`) to plain
+`flex-grow:0,flex-shrink:0,flex-basis:auto` (now a column-flex child of gc-c, not a row-flex child of
+row2 directly); `sa-gc-a`/`sa-gc-c` → `width:100%;flex-basis:auto` at small/tiny. `sa-disc-row2`'s
+`grid-row-gap` explicitly zeroed at small/tiny (was already-present 48px that would otherwise have
+doubled up with `sa-gc-d`'s own `margin-top:36px` once row2 switches to column direction at those
+breakpoints — caught by reasoning through the cascade before it could ship as a second bug).
+
+**Verified structurally** (fresh `query_elements` before and after): every move landed exactly as
+intended, final tree matches the required nesting exactly, zero leftover children in old positions.
+**Verified by direct arithmetic against the request's own target numbers** (not rendered measurement):
+worked through the full chain algebraically — section-padding + row1-height(photo=heading+28, via the
+new stretch mechanism) + zero row-gap = subheading-top, then + gc-d's existing 6px margin = ways-box-top
+— and confirmed this reproduces the request's exact target values at BOTH 1440 (444.8, 450.8) and 900
+(371.3, 377.3) given the padding/flex values now in place, with no discrepancy. Also confirmed the
+67%/33%-of-container-minus-24px formula reproduces the given target photo widths exactly (369.4 @1440,
+257.2 @900).
+**NOT verified by actual rendering:** the Designer snapshot tool returned once successfully this session
+(confirming MCP visual access is intermittently available) then failed on 3 subsequent attempts
+immediately after — genuinely down again, not something to keep retrying past. No real-browser pixel
+measurement was possible; the arithmetic cross-check above is the verification actually performed.
+
+**Status: structure and properties applied and self-consistent with every given target number by direct
+calculation. Pixel-measured confirmation (heading/photo actual rendered heights, the mobile-breakpoint
+numbers that depend on real text wrapping) still needs either a working snapshot or a publish.**
