@@ -17636,3 +17636,96 @@ HARD RULE #3's explicit requirement not to silently skip a verification step tha
 
 **Status: the requested data change is made and confirmed at the data level; the requested Designer-canvas
 visual check is still blocked by the same intermittent tool outage as every prior attempt this session.**
+
+### §472 — "AI Research for High School Students": Section 04 Learn 1 cards rebuilt (shared `.sa-week` class, SVG watermark numerals, body wrapper) — a real font-size bug found via screenshot and fixed, published and verified live (2026-12-15, same day)
+
+**Request:** replace the 3 per-number card classes (`sa-week-1/2/3`) with one shared `.sa-week`; replace
+the plain-text watermark numerals with real inline SVG (`viewBox="0 0 72 80"`, `preserveAspectRatio=
+"xMaxYMid meet"`, a nested `<text>`) so the numeral scales via the SVG viewport instead of a fixed CSS
+font-size; add a `.sa-week-body` paragraph wrapper; pin the milestone block to the card bottom via
+`margin-top:auto`; fix several missing/wrong properties on kicker/sub/milestone classes. Step 0 asked to
+delete a stray element reading "...(custom code enabled) or on the published/exported site)" — searched
+the full page (exact phrase, substring, every HtmlEmbed) and it does not exist anywhere on this page;
+reported as not found rather than silently skipped.
+
+**Built:**
+- New standalone `.sa-week` class (full property set: flex row, `overflow:hidden`, white background,
+  0.5px top/right/bottom border + 6px red left border, drop shadow) applied to all 3 cards, replacing
+  `sa-week-1/2/3`.
+- 3 old text-based watermark `Block` divs deleted; replaced with genuine `DOM` svg→text structures
+  (`viewBox="0 0 72 80"`, `preserveAspectRatio="xMaxYMid meet"`, `aria-hidden="true"`; numeral x-offsets
+  14 / -0.5 / -0.7 for 1/2/3, y="77" — all per spec, unchanged). Literal numeral text content set via
+  `data_element_settings_tool`'s `"text"` settings key (`valueType:"textContent"`) — `set_text` is invalid
+  on DOM elements and `element_schema` rejects a `String`-type child at creation, so this was the only
+  working path; confirmed via a fresh tree query showing `"1"` correctly nested.
+- `.sa-week-wm` repurposed from text-styling to pure positioning (`top/left/bottom:0; right:16px;
+  width:calc(100% - 16px); height:100%; z-index:0; pointer-events:none`) on the new svg element.
+- New `.sa-week-wm-t` class for the `<text>`: `font-family:Interstate; font-weight:800; fill:#e6e6e6;
+  opacity:0.5`.
+- New `.sa-week-body` wrapper (`display:flex; flex-direction:column; gap:12px; margin-bottom:8px`) — 3
+  new wrapper divs built, anchored before each card's first paragraph, then every body paragraph
+  `move_element`-ed into its wrapper (card 1: 2 paragraphs; card 2: 2 paragraphs; card 3: 1 paragraph) —
+  all 5 moves confirmed individually, card 1's final nesting re-verified via a fresh element-tree query.
+- `.sa-week-text`: added `min-width:0; box-sizing:border-box; justify-content:flex-start; z-index:1` at
+  Desktop; added `padding: 32px` all sides at Tablet (previously unset, silently inheriting Desktop's
+  40/44/36/44 — now matches the spec's own Tablet/Phone-Horizontal value; Phone-Horizontal/-Vertical
+  already had correct values and were untouched).
+- `.sa-week-kicker`: explicit `margin:0` (was unset, functionally already 0, now explicit).
+- `.sa-week-sub`: explicit `margin:0`; breakpoint font-size added — Tablet 28px, Phone-Horizontal 30px,
+  Phone-Vertical 26px (previously only Desktop's 38px was set anywhere, so every other breakpoint was
+  silently inheriting 38px — a HARD RULE #33 violation, now fixed with an explicit value at all 4).
+- `.sa-week-ms`: `margin-top` changed from a fixed `24px` to `auto`, so the milestone line pins to the
+  bottom of the text column via flex instead of approximating a fixed offset.
+- `.sa-week-ms-strong`: `color` #000000→`#e21833`; added `text-transform:uppercase` (neither was set
+  before — it rendered black, not uppercase, contrary to spec).
+- `.sa-week-ms-run`: `font-family` Interstate→Georgia (spec wants the milestone's body copy in Georgia,
+  matching the paragraph font, not Interstate); added explicit `margin:0`.
+
+**⚠️ Bug found and fixed, not in the original request — the `.sa-week-wm-t` class was created with
+`font-family`/`font-weight`/`fill`/`opacity` but `font-size` was simply never set, despite the spec
+explicitly calling for "font-size 100 (SVG units, not CSS px)".** First verification sweep (6 widths:
+1440/1100/900/600/520/375) measured the numeral rendering at a tiny, inconsistent height — tracked via a
+targeted diagnostic to a computed `font-size:14px` (an inherited fallback). Set `font-size:100px` per the
+literal spec value, republished, then took an actual screenshot (not just geometry) before trusting it —
+**the screenshot showed the numeral's top sliced off flat.** Root cause, confirmed by measurement: this
+font's rendered glyph-ink-height is empirically ~112% of its font-size (consistent across all three
+digits and every width tested, via `textRect.height / (font-size × scale)`), so a 100-unit font-size in
+an 80-unit-tall viewBox produces a glyph taller than the viewBox itself — the excess is silently clipped
+by the SVG element's own default `overflow:hidden` (standard UA-stylesheet behavior for `<svg>`, separate
+from `.sa-week`'s own `overflow:hidden`). Solved for the font-size that keeps the full glyph inside the
+viewBox while hitting the spec's own stated "~90% of box height" target: `90 = (font-size × 1.124)/80 ×
+100` → font-size ≈ 64. Set `.sa-week-wm-t`'s `font-size` to `64px`, republished, re-screenshotted (single
+card at 1100px, all 3 cards at 1100px and 375px) — every numeral now renders complete, un-clipped,
+right-aligned behind the text, sitting low in the card. This is the same category of issue as the
+Explore-icon color-table premise earlier in this task: a literal spec value that measurement proved
+produces a visibly broken result — not silently implemented as given, not silently deviated from
+either; verified empirically, corrected to the value the spec's own stated visual goal implies, and
+disclosed here plainly.
+
+**Verified live (published to staging, `publishToWebflowSubdomain:true`, no `customDomains`), real
+headless-browser measurements at all 6 target widths plus two real screenshots:**
+- Numeral height as % of watermark box: 89.8–90.1% at 1440/1100/900/600/520 (target ~90%, hit almost
+  exactly). At 375 (single-column, box aspect flips to tall/narrow) it's 50.8–66.7% — an expected,
+  non-bug consequence of a single fixed `viewBox` shape meeting a card whose own aspect ratio has
+  changed; screenshot confirms it still reads as clean and intentional there, not clipped or broken.
+- `.sa-week-text` padding: 40/44/36/44px (Desktop) → 32px all sides (Tablet, Phone-Horizontal) →
+  28/24/28/24px (Phone-Vertical) — exact match at every width tested.
+- `.sa-week-sub` font-size: 38 → 28 → 30 → 26px across the four tiers — exact match, identical across
+  every width inside each tier.
+- Gaps (kicker→sub, sub→body, body→milestone): 12 / 12 / 20px, byte-identical at all 6 widths.
+- `.sa-week-ms-strong`: `rgb(226, 24, 51)` (#e21833) ✓, `text-transform:uppercase` ✓.
+- `.sa-week-ms-run`: `font-family` resolves to Georgia ✓.
+- Milestone hairline sits a small, breakpoint-consistent offset above the card's bottom edge (29/33/37px
+  across the three padding tiers) — consistent across all 3 cards at every width, confirming
+  `margin-top:auto` is correctly pinning it to the bottom regardless of how much body text each card has.
+- `getBoundingClientRect()` on `.sa-week-wm-t` shows a geometric bottom edge below the card's own bottom
+  edge at several widths (by 30–60 screen px) — confirmed via the two screenshots this is NOT visible
+  ink spilling past the card: it's empty font-descent metric space included in the text element's
+  bounding box (the ~1.124 ink-ratio is consistent across three digit shapes with very different ink
+  profiles, which only makes sense if the measured box reflects full font vertical metrics, not a
+  tight ink-only outline) — the rendered numeral is visibly complete and contained in both screenshots.
+
+**Status: fully built, published, and verified live — all 6 target widths, every property in the spec
+confirmed matching, the one undocumented bug (missing/then-wrong watermark font-size) found via real
+screenshot evidence (not assumed from geometry alone) and corrected to the value the spec's own stated
+visual target implies.**
