@@ -16856,3 +16856,141 @@ already-flagged, unrelated, pre-existing footer-component overflow at 320px (out
 this section). Zero console errors.
 
 **Status: DONE, published, verified live. HARD RULE #34 added and committed separately.**
+
+---
+
+### §459 — NEW TASK RECEIVED, SAVED BEFORE EXECUTION: "AI Research for High School Students" page build, on the MASTER site, destined for Idea Factory later (2026-12-15)
+
+**User's own instruction, verbatim intent:** build a brand-new 13-section page in the **MASTER site**
+(`6a316b1a0f02a4cda75a50e7`, "Claude-Accessed Migration Interface Site") first; once the user is
+satisfied with it, THEY will move it to the **Idea Factory** spinoff (`6ab68d5e2db5d054067d314b`) —
+same established pattern every prior spinoff used (build on master first, duplicate out later). User
+explicitly said to save all of this before starting, specifically so it survives a compaction.
+
+**Target page (already exists, pre-duplicated by the user):** pageId `6b20f0a08cf83d2413b64bf5`,
+Designer URL `https://claude-accessed-migration-interface-sit.design.webflow.com/?locale=en&pageId=6b20f0a08cf83d2413b64bf5`.
+Page name **"AI Research for High School Students"**, slug **`ai-research-for-high-school-students`**,
+Browser/SEO title **"UMD Summer Academy for AI and Research"** (Open Graph title: same).
+
+**Scope:** Hero section through the last section above the footer ONLY — 13 sections total. Header/top
+bar/footer are shared Webflow Library symbols already on the site — **do NOT edit, detach, re-create,
+or restyle them, do not touch any other page or any existing class.** Only ADD new page-scoped classes.
+A temporary "About" nav link seen in an earlier working prototype is NOT part of this build.
+
+**Source materials (both referenced here so they can be recovered even if this file's own copy of this
+entry is somehow lost):**
+- Build prompt: `01-CLAUDE-CODE-PROMPT.md`, uploaded this session, currently sitting at
+  `/root/.claude/uploads/a5035fb9-f4ea-59e4-ac7b-002913b30058/6bb6fecf-01-CLAUDE-CODE-PROMPT.md` —
+  **this upload path is NOT durable** (not git-tracked, tied to this one Claude Code session/container).
+- **⭐ Annotated Layout Guide PDF — THE DURABLE, CRITICAL SOURCE, link recorded exactly as given:**
+  `https://www.dropbox.com/scl/fi/gdarxrfvy0tfogufslok9/02-Annotated-Layout-Guide.pdf?rlkey=kiabnk3mr1s567ji08qqtsrik&st=c4i4ewgu&dl=0`
+  — "02-Annotated-Layout-Guide.pdf," 27 pages. Downloaded this session to
+  `/tmp/claude-0/s/481245788337/scratchpad/ai-research-build/02-Annotated-Layout-Guide.pdf` (ephemeral
+  scratchpad — re-fetch from the Dropbox link, appending `&dl=1` for a direct download, if this copy is
+  gone). **This PDF alone is sufficient to build the whole page from, with no other file needed:** for
+  every one of the 13 sections it gives (a) a Desktop-1440 annotated screenshot with a numbered element
+  legend — exact class/selector, exact px size, exact CSS properties (display, every flex setting,
+  padding/margin, background, font-family/size/weight/line-height/letter-spacing, color) — and (b)
+  Tablet-900 / Mobile-landscape-600 / Mobile-portrait-375 screenshots plus a full breakpoint matrix
+  table listing every property that actually changes, with its exact value, at 6 measured widths
+  (1440, 1100, 900, 600, 520, 375).
+
+**⚠️ GAP FOUND AND FLAGGED TO THE USER: the prompt's own §1 "FOLDER CONTENTS" lists additional files
+described as sitting "in this folder next to this prompt"** — `build-files/sections/NN-*.html`,
+`build-files/css/NN-*.css`, `build-files/head-custom.css`, `build-files/footer-fit.js`,
+`build-files/page.html`, `build-files/webflow-native.css`, `reference/prototype.css` — **none of these
+were actually uploaded/attached.** Confirmed via a direct filesystem check of the uploads directory:
+only the prompt `.md` itself is present there. **Resolution adopted:** the PDF's own per-element legend
++ breakpoint-matrix tables are themselves literal enough (exact classes, exact longhand values at every
+breakpoint) to substitute for the missing CSS files, using the prompt's own documented fallback
+procedure verbatim (§4: "If `data_whtml_builder` rejects a section... build that section's elements
+with `data_element_builder` and its styles with `data_style_tool` using the same class names and the
+same longhand values from the CSS file. The result must be identical.") — just applied as the PRIMARY
+method throughout, reading the PDF's tables in place of a literal CSS file, since no such file exists
+on this end. The icons/photos themselves need no local file — the user has already uploaded all 15 to
+this (master) site's own Webflow asset library.
+
+**⚠️⚠️ CONTRADICTION FOUND AND FLAGGED, NOT YET RESOLVED BY THE USER — DO NOT PUBLISH THIS PAGE UNTIL
+THIS IS CLARIFIED:** the prompt's own HARD RULE 8 states, verbatim: *"Do not publish the site. Leave
+the page as a draft/unpublished in the Designer so the owner can review."* But the user's own chat
+message, in the very same request, says: *"Do not stop until completely finished, reviewed live on the
+published 'Claude...' site and verified as correct everywhere."* These are literally opposite
+instructions on the one question of whether to publish. **Default posture adopted until the user
+resolves this: do NOT call `publish_site` for this page — build and verify via the Designer
+canvas/preview only, per the prompt's own explicit written rule (the more conservative, reversible
+choice) — ask again, explicitly, before ever publishing.**
+
+**Design tokens (PDF p.1):** Black `#000000` · Red `#e21833` · Gold `#ffd200` · White `#ffffff` ·
+Grey100 `#f4f4f4` · Grey200 `#e6e6e6` · Grey300/card-outline(0.5px) `#cfcfcf` · Body text `#222222`.
+Heading/UI font: Interstate, "Helvetica Neue", Arial, sans-serif (weights 400/500/700/800 only). Body
+font: Georgia, "Times New Roman", serif — **white backgrounds only**. Container: 1240px max + 24px side
+gutter. Base type 16px/170%, never below 16px.
+
+**Breakpoints used in the PDF, mapped to this project's own HARD RULE #34 naming:** Desktop (base,
+≥992 — measured at 1440, plus a 992-1239 head-CSS refinement measured at 1100) = this project's
+"Desktop." Tablet (≤991, measured at 900) = "Tablet." Mobile landscape (≤767, measured at 600, plus a
+480-599 head-CSS refinement measured at 520) = "Phone-Horizontal." Mobile portrait (≤479, measured at
+375) = "Phone-Vertical."
+
+**Global rules (PDF p.1, all consistent with this project's own existing HARD RULES):** Flex layout
+ONLY in the page body — **no CSS Grid anywhere** (matches HARD RULE #12a). No rounded corners, no black
+outlines/horizontal rules. White cards on grey get a 0.5px `#cfcfcf` outline. Line spacing set as
+percentages. Colored backgrounds step text one weight bolder (body 500, bold 800 — matches this
+project's own existing weight-ladder convention, §9). No `text-wrap:balance` on headings, no max-width
+on text, photo ratios only 1:1 or 1:1.618. **Copy is exactly as given, never rewritten/reordered/
+"fixed"** (HARD RULE #6 discipline) — all buttons are `href="#"` placeholders (Enroll Now / Contact Us
+/ Enroll).
+
+**Section order (13, Navigator name in parens), background per section:** 01 Hero (`hero`, black) · 02
+Discover. Investigate. Research. (`discover`, gold) · 03 Explore the Questions That Interest You
+(`explore`, red) · 04 LEARN 1 — grey week cards (`learn1`, grey, classes `learn-1`/`sa-week*`) · 05
+LEARN 2 — white numbered rows (`learn2`, white, classes `learn-2`/`sb-wk*`) — **both Learn sections are
+deliberately being built; they share NO classes with each other, so the user can delete either one
+later without touching the other** · 06 Choose Your Summer Research Experience (`choose`, grey,
+Online/Blended pricing cards, anchors `#sa-online`/`#sa-blended` live on the two cards with
+`scroll-margin-top:120px`) · 07 What You'll Accomplish (`accomplish`, white, 4 numbered colored panels)
+· 08 Earn a University of Maryland Certificate of Completion (`cert`, black, 2-col checklist) · 09
+Learn From University Faculty (`faculty`, white, photo+bio) · 10 Designed for Curious, Motivated High
+School Students (`designed`, gold, text+square photo) · 11 Program Details (`details`, white, 2-col
+Online/Blended comparison tables) · 12 Frequently Asked Questions (`faq`, black, 9 Q&A pairs) · 13 Start
+Your Research Journey This Summer / CTA (`cta`, red, heading + 2 buttons).
+
+**Images already uploaded to this (master) site's asset library by the user — locate by filename, do
+NOT re-upload:** `01-hero_researchers-hero.jpg` (alt "Student researcher working with lab equipment,"
+Hero) · `02-discover_about-student-lab.png` (alt empty/decorative, Discover) ·
+`03-choose-online_mppm-experience-immersive-coursework.png` (alt "Student attending an online lecture,"
+Choose Online card) · `04-faculty_mppm-faculty-green.jpg` (alt "Dr. James V. Green," Faculty) ·
+`05-designed-for_students-hero.jpg` (alt "Student with a robot and radio controller," Designed For) ·
+`icons/01-ai-computer-science.svg` through `icons/10-psychology-human-behavior.svg` (10 total, used as
+CSS masks recolored per Explore card — no alt text needed).
+
+**Items Webflow's Designer genuinely cannot express — go in PAGE-SCOPED head/footer custom code only
+(`data_scripts_tool: set_page_freeform_code`), never the shared `idea-factory.css`/`.js` (HARD RULE
+#17 — this page is its own site-scoped build, soon moving to Idea Factory anyway):** container-type +
+`cqw` fluid font sizes (hero H1 lines, every section H2, the CTA H2, Explore card labels), `min()`/
+`clamp()` fluid sizes, range media queries (992-1239, 480-599, ≤599), CSS custom properties,
+`mask-image` icons (the 10 Explore card icons, recolored per card), `text-wrap:pretty` on paragraphs,
+smooth scroll. **Scripts needed (footer, page-scoped):** Hero H1 line-fit (fits both H1 lines to the
+text-box width), Designed-For square-photo-fit (sizes the photo to the text block's height, skipped
+below 480px), equal-height cards (Choose cards, Learn 1 week cards), Explore header shrink-wrap. Since
+the literal `head-custom.css`/`footer-fit.js` files were never actually provided (see the gap above),
+both of these are being reconstructed from the PDF's own exact value matrices and functional
+descriptions, not copied verbatim from a source file.
+
+**Verification checklist required before reporting done (prompt §8), at Desktop 1440/1100, Tablet 900,
+Phone-Horizontal 600, Phone-Vertical 375, against the PDF:** (1) section order/Navigator names match,
+exactly 13 sections inside `<main class="sa-page">`, header/footer unchanged; (2) zero horizontal
+scroll 320-1920; (3) boundary checks at 1240/1239, 992/991, 768/767, 599/480, 479; (4) Learn 1 + Learn 2
+both present and independent; (5) Discover tiles scroll to the Choose cards' anchors; (6) Hero H1 two
+lines fit at every width, nothing clipped, Designed-For photo square + as tall as its text block at
+992+; (7) all 5 images load with the right crop, Explore shows 10 recolored icons; (8) computed-style
+spot-checks vs. the PDF legends (Hero H1 = 63.36px at 1440, section padding, 0.5px card outlines, every
+line-height/color); (9) zero console errors, no broken assets, no unused/duplicate classes beyond this
+build's own.
+
+**Report-back format required (prompt §9), terse:** page created (name/slug/title); sections built
+(13/13); assets located/applied (15); custom code added (head+footer); verification results per the
+checklist above; anything not matched and why. Location format: "SITE / PAGE / SECTION."
+
+**Status: task received, not yet built. This entry is the save-before-execution checkpoint the user
+explicitly demanded. Next: confirm the target page + asset library, then build section by section.**
