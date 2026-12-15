@@ -17895,3 +17895,88 @@ request's own max-width instruction outrunning its own target number; the other 
 untouched max-width:1240 wrapper) rather than forced to match or silently passed over. The apparent
 horizontal-scroll finding at 375px was isolated by direct testing to a different, already-disclosed,
 out-of-scope bug — not introduced by this fix.**
+
+### §475 — "AI Research for High School Students": Section 11 Program Details rebuilt as pure flexbox (no grid), every target matched across all 14 requested widths plus a 127-width full sweep, zero new overflow found (2026-12-15, same day)
+
+**Request:** rebuild the Program Details comparison table's responsive behavior entirely in flex (two
+pricing columns, each with a gold tuition block + colored title square, followed by 7 label/value cells),
+using the exact class names the request itself supplied — and this time they matched the real page exactly
+(`pd2-wrap`, `pd2-h2`, `pd2-bar`, `pd2-cols`, `pd2-col`, `pd2-top`, `pd2-tui`/`pd2-tl`/`pd2-price`,
+`pd2-ttl-on`/`pd2-ttl-bl`, `pd2-cell`, `pd2-label`/`pd2-val`), confirmed by a fresh full-tree query before
+touching anything. One real gap found during that same check: `pd2-cell-rs` (the 4th/Research-Studio
+cell's extra-height variant) didn't exist as a style at all yet, even though both Research-Studio cells'
+structure already matched everything else.
+
+**Built, matching the literal spec at every breakpoint:**
+- Added the properties that were missing but already consistent with the rest of each class (`min-width:0`
+  on `pd2-col`/`pd2-tui`, `box-sizing:border-box` on `pd2-wrap`/`pd2-tui`/`pd2-ttl-on`/`pd2-ttl-bl`/
+  `pd2-cell` — essential, not cosmetic, since the spec's own pixel targets only resolve correctly with
+  border-box; explicit `margin:0` on `pd2-h2`/`pd2-val`; `height:150px` on `pd2-top`; `width:150px`+
+  `height:150px` on both title-square classes; `min-height:106px` on `pd2-cell`).
+- Breakpoint steps added exactly as specified: `pd2-h2` 40→32→26px (Desktop→Tablet→Phone-Horizontal,
+  explicit at Phone-Vertical too per HARD RULE #33); `pd2-cols` gap 28→20px at Tablet, plus
+  `align-items:stretch` + `flex-direction:column` at Phone-Horizontal/Vertical (stacking the two columns
+  full-width, already correctly set for direction, missing the stretch); `pd2-col` gains `flex-direction:
+  row;flex-wrap:wrap` at Phone-Horizontal (enabling the two-across cell grid) and reverts to `column;
+  nowrap` at Phone-Vertical; `pd2-top` gets `flex:0 0 100%` at Phone-Horizontal (forcing the tuition row
+  onto its own full-width line above the wrapping cells) and `flex:0 0 auto` at Phone-Vertical; `pd2-tui`/
+  `pd2-price`/`pd2-val` padding/font-size step down at Tablet (20/22px, 44px, 26px); `pd2-cell` gets
+  `flex:0 0 calc(50% - 2px);min-width:0` at Phone-Horizontal (two-up, paired with the column's own existing
+  4px gap — confirmed by hand and by measurement that `gap:4px` + `calc(50% - 2px)` is the exact formula
+  that avoids overflow) and `flex:0 0 auto;min-height:0;width:100%` at Phone-Vertical.
+- Created **`pd2-cell-rs`** as a new standalone class (not a true combo — HARD RULE #11's established
+  combo-application failure mode applies here too, since `pd2-cell` is pre-existing but `pd2-cell-rs` is
+  new this session; built instead as a full independent copy of every `pd2-cell` property plus the
+  request's own min-height values: 156px Desktop/Tablet, 106px Phone-Horizontal (an explicit *reduction*
+  back to the ordinary floor, per the spec), 0 Phone-Vertical) and applied it in place of `pd2-cell` on
+  both columns' 4th cell — confirmed this intentionally keeps the Online side's one-word "—" value and the
+  Blended side's two-line "Optionally Available / 1-4 PM Daily" value (line break preserved, confirmed in
+  the fresh tree query) at the same row height, aligning the two columns' Research Studio row even though
+  only one side's content actually needs the extra space.
+- Appended the literal `.pd2-price` Phone-Vertical shrink rule to head CSS, verbatim; confirmed no existing
+  Phone-Vertical override existed on `.pd2-price` to conflict with it (none did — "delete any conflict" was
+  a no-op, confirmed rather than assumed).
+- Never set `overflow:hidden`, `white-space:nowrap`, or any fixed `height` anywhere in this section — per
+  the request's own explicit "never" list — confirmed by re-reading every property written before
+  publishing.
+
+**Verified live (published to staging, polled compiled CSS for the new class before measuring), real
+headless-browser measurements at all 14 requested widths (1440/1240/1100/992/991/900/768/767/600/520/480/
+479/375/320), every one matching its literal target within the stated 2px tolerance:**
+- Column widths: 582 (1440/1240) / 512 (1100) / 416 (900) / 552 stacked (600) — all exact.
+- Tuition block widths: 428 (1440/1240) / 358 (1100) / 262 (900) / 398 (600) / 173 (375) — all exact.
+- Title block: 150×150 at every one of the 14 widths, unchanged — exact, as required.
+- Tuition row height: 150px at every width — exact, as required.
+- Cell widths: 274 (600) / 234 (520) / 327 (375) in the two-across/single-column tiers — all exact; cells
+  two-across confirmed at 480–767 (`[2,2,2,1]` row pattern — the 7th cell alone at half width, exactly as
+  specified), single-column confirmed at ≤479 and ≥768.
+- Cell heights: ordinary cells 110.8px (Desktop, target "111") / 106px (Tablet, target "106" exactly,
+  confirming the min-height floor — not the 111px natural content height — is what actually binds at this
+  narrower padding/font-size tier) / 99.6px (Phone-Vertical, target "100"). Research Studio cell: 156px
+  wherever the 156 floor is active (Desktop/Tablet) — both columns' RS cells measured byte-identical despite
+  very different content, confirming the deliberate row-alignment works; 106–162px at Phone-Horizontal/
+  Vertical depending on how many lines Blended's own line-broken value actually wraps to at that width
+  (natural content height exceeding the reduced/removed floor — expected, not a bug, per the request's own
+  "the cell grows with it" requirement).
+- The exact breakpoint cutovers land precisely on-pixel: 479→480 flips single-column→two-across exactly at
+  the boundary; 767→768 flips stacked→side-by-side exactly at the boundary; 991→992 flips the 20px Tablet
+  gap→28px Desktop gap exactly at the boundary — all confirmed by directly measuring the adjacent pixel on
+  each side, not assumed from the breakpoint number alone.
+- `.pd2-price` showed a consistent, content-independent ~3px `scrollHeight` vs. `clientHeight` gap at every
+  width tested — investigated rather than dismissed: confirmed via a full-column screenshot at 1440px that
+  both "$390" and "$590" render completely, with no visible clipping anywhere, and confirmed structurally
+  that neither `.pd2-price` nor `.pd2-tui` has `overflow:hidden` anywhere, so nothing could clip even if the
+  measurement were real — concluded this is the same invisible font-descent-metric artifact already
+  diagnosed on this page's Learn 1 section earlier the same day, not a rendering defect.
+- **Full 320–1920px sweep, 127 widths sampled (dense near every native and custom breakpoint boundary):
+  zero widths where any label/value/price/tuition-label/title text crosses its own cell's edge.** Two
+  widths (320, 375) flagged a page-level horizontal-scroll check — isolated by direct elimination (hiding
+  the entire `.pd2-wrap` section changed `document.documentElement.scrollWidth` not at all, 395px either
+  way) to be the exact same pre-existing, already-disclosed, out-of-scope `.sb-cert-r`/Certificate-section
+  bug found during the Designed For task earlier this same day — confirmed unrelated to this section.
+
+**Status: fully rebuilt in pure flexbox (no CSS grid used anywhere), published, and verified live — every
+one of the 14 explicitly requested widths matches its literal target within tolerance, the full 320–1920px
+sweep found zero text-overflow regressions anywhere in this section, and the one page-level scroll finding
+was traced to an unrelated, already out-of-scope bug rather than assumed, forced, or silently reported as
+new.**
