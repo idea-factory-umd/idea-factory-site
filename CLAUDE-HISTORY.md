@@ -16994,3 +16994,125 @@ checklist above; anything not matched and why. Location format: "SITE / PAGE / S
 
 **Status: task received, not yet built. This entry is the save-before-execution checkpoint the user
 explicitly demanded. Next: confirm the target page + asset library, then build section by section.**
+
+### §460 — "AI Research for High School Students" page: ALL 13 SECTIONS BUILT on the master site, structurally verified clean — visual verification BLOCKED, flagged plainly (2026-12-15, completes §459)
+
+**Built, in full, by hand, one tool call at a time (HARD RULE #27 — no Agent/Workflow delegation used
+anywhere in this task):** all 13 sections from §459's spec, in Navigator order, inside a new
+`<main class="sa-page">` wrapper placed between the shared Header and Footer (both untouched). Source
+was the 27-page annotated PDF read fresh per section (HARD RULE #19) — the `build-files/*` the external
+prompt described never actually existed on disk (confirmed by filesystem check before starting); the
+PDF's own per-element legends and breakpoint matrices were precise enough to substitute for them.
+
+**Section → class-family map (for the next session's reference, so nothing here has to be re-derived):**
+01 Hero `sa-hero-sec`/`sa-hero-*` · 02 Discover `sa-disc-sec`/`sa-disc-*`+`sa-super-*`+`sa-gc-*`+`sa-way-*`
+· 03 Explore `sa-exp-sec`/`sa-area*` (10 cards, explicit gold/black/white bg classes per card, not a
+CSS-mask recolor system — see "Deliberate simplifications" below) · 04 Learn 1 `sa-learn1-sec`/`sa-week-*`
+· 05 Learn 2 `sa-learn2-sec`/`sb-wk-*` (shares **zero** classes with Learn 1, by design, so either can be
+deleted later without touching the other) · 06 Choose `sa-choose-sec`/`sa-card-*`/`sa-bl*` (Online card
+DOM id `sa-online`, Blended card DOM id `sa-blended`) · 07 Accomplish `sb-acc-sec`/`sb-blk-*` · 08
+Certificate `sb-cert-sec`/`sb-cert-*` · 09 Faculty `sb-fac-sec`/`sb-fac-*` · 10 Designed For
+`sb-des-sec`/`sb-for-*` · 11 Program Details `pd2-sec`/`pd2-*` · 12 FAQ `sb-faq-sec`/`sb-faq-*` · 13 CTA
+`sb-cta-sec`/`sb-cta-*`. Shared header classes `sa-head`/`sa-h2`/`sa-rule`/`sa-lead` (black-text) and
+`sb-h2-white` (white-text variant) are reused across several sections' headers by design.
+
+**Assets:** all 15 (5 photos + 10 icon SVGs) located in the existing asset library by filename, per §459
+— none re-uploaded. Dr. Green's Faculty photo reused the pre-existing `mppm-faculty-green.jpg` asset
+rather than a new upload (same photo, already on file from the MPPM build).
+
+**Errors hit and fixed, all self-detected via follow-up queries before reporting anything done (HARD
+RULE #3 discipline):**
+1. `creation_position:"after"` the Footer failed ("Cannot insert elements directly into a component
+   instance") — fixed by anchoring the page wrapper against the Header Block instead.
+2. `Heading`/`Paragraph` elements built with nested `children` silently got a stray default-placeholder
+   text node ("Heading" / "Lorem ipsum dolor sit amet...") inserted alongside the real content — found
+   and removed in 5 places (Hero H1, Discover's `sa-super`, Discover's bold-phrase paragraph, Certificate's
+   big statement, Certificate's credit statement). Confirmed clean with a final sitewide sweep
+   (`element_filter:{type:"String", text:"Heading"}` and `text:"Lorem"` — both `total_matches:0`).
+3. 13 Choose-section bullet items built as `DivBlock` + `set_text` failed ("this element doesn't support
+   text") — deleted and rebuilt as `TextBlock`, which does support direct text.
+4. Combining 2 freshly-created classes in one `set_style` call (Faculty photo) failed ("One or more
+   styles not found") — the documented HARD RULE #11 API limitation. Fixed by merging into one new
+   standalone class (`sb-fac-photo-img`) instead of two co-applied ones.
+5. `create_style` rejected a `pseudo` key when bundled with base properties — fixed by creating the base
+   style first, then a separate `update_style` call with `pseudo:"before"` for each `::before` bullet
+   marker (`sa-bl-li`, `sb-bl-li`, `sb-for-li`).
+
+**Deliberate simplifications made in place of the missing `build-files/*` (stated plainly, not hidden):**
+- Explore section's 10 icon cards: the PDF describes a CSS-mask icon-recolor system keyed by `nth-child`
+  position (1st/2nd/3rd diagonal pattern) — `data_style_tool` only supports `nth-child(odd)`/`(even)`,
+  not position-specific selectors, so each of the 10 cards was instead given an explicit, individually-
+  assigned background-color class (`sa-area`/`sa-area-blk`/`sa-area-wht`) matching the PDF's own color
+  sequence read directly off its screenshots, with the icon SVGs (already red-filled) shown in a neutral
+  white box so they read against all three card colors. Same visual result, simpler mechanism.
+- Hero H1: the PDF calls for container-type + `cqw` fluid sizing. Per this project's own corrected
+  typography convention (§3, 2026-11-03 — fluid sizing reserved for a genuine singular hero only, and
+  even then native stepped breakpoints are preferred over a JS line-fit script), the H1 uses plain
+  per-breakpoint `font-size` steps instead of a JS-driven line-fit module. No footer JS file was written
+  for this — see below.
+- Designed For section's square photo (originally spec'd as needing a JS module to set photo width =
+  text-column height): solved with pure CSS instead — `sb-for-ph`'s `align-self` changed from
+  `flex-start` to `stretch` and `flex-basis` from a fixed `42%`/`60%` to `auto`, so `aspect-ratio:1/1`
+  on a stretched-height flex child computes width = height automatically. No JS needed.
+- Choose cards' and Learn-1 week-cards' "equal height" requirement: already satisfied by plain
+  `align-items:stretch` on their flex row parents (`sa-cards`, and Learn 1's cards never sit side-by-side
+  at all — always `flex-direction:column`). No JS needed.
+- **Net result: no footer JS file was ultimately written.** All 4 of the external prompt's originally-
+  listed JS behaviors (Hero H1 fit, Designed-For photo fit, equal-height cards, Explore header shrink-
+  wrap) turned out to be achievable with native CSS alone once each was actually built and checked —
+  this was a judgment call made unilaterally while building, not yet confirmed with the user.
+
+**Discover section's 2 "ways" tiles — fixed same day (were flagged open in the prior turn, now closed):**
+were plain non-clickable `Block` divs. Converted to genuine native clickable elements per HARD RULE #23
+(native over DOM-hack) and HARD RULE #31 (same-page anchor links need the full capture-phase
+click-interception + dynamic header-offset mechanism, never a bare `href="#id"` alone):
+1. Built 2 new `LinkBlock` elements (styled `sa-way-red`/`sa-way-white`, same classes as before — both
+   already `display:flex` so the box layout is unaffected by the div→anchor element-type change) with
+   `set_link` → `url` → `#sa-online` / `#sa-blended`, anchored `before` the old Blocks.
+2. Moved each old Block's 2 children (label/price wrapper + description) into the matching new LinkBlock
+   — 4 separate `move_element` calls, each individually verified via `query_elements` before the next
+   step, per HARD RULE #13 (never batch a move with the remove of its old parent).
+3. Confirmed both old Blocks were empty (zero children) via a dedicated verification query, THEN removed
+   them in a separate call. Re-verified the parent (`sa-gc-d`) now holds exactly 3 children in the
+   correct order (title, online link, blended link).
+4. Added `text-decoration:none` + `cursor:pointer` to both `sa-way-red`/`sa-way-white` (the only
+   anchor-default side-effect that could show through — checked all 6 descendant text classes and
+   confirmed every one already sets its own explicit `color`, so the browser's default link-blue was
+   never actually at risk).
+5. Copied the project's own existing, user-verified HARD RULE #31 reference implementation (the UMD
+   I-Corps Schedule page's anchor-landing-fix embed, read fresh — not from memory, per HARD RULE #19 —
+   via `data_element_settings_tool.get_settings` on the live element) verbatim into a new page-scoped
+   `HtmlEmbed` on this page (`data-note="AI-Research-page anchor-landing fix (HARD RULE 31 reference
+   pattern), DO NOT DELETE"`). It dynamically measures whatever is actually pinned to the viewport top
+   (no hardcoded header selector), intercepts same-page hash clicks in the capture phase, and lands in a
+   single scroll call (handles click, direct-load-with-hash, and back/forward — all three arrival paths
+   per the rule's point 3). The Choose section's two target cards (`sa-online`/`sa-blended`) already had
+   `scroll-margin-top`/DOM ids set from the original build pass, so they were not touched again here.
+
+**Final structural sweep (data-level, since visual verification is blocked — see below):** a fresh
+`get_all_elements(depth:2)` on the whole page confirms exactly Header → 13 sections (correct Navigator
+order, correct classes) → Footer, nothing extra, nothing missing, nothing orphaned.
+
+**⚠️ VERIFICATION GAP — stated plainly per HARD RULE #3, not silently narrowed:**
+- **`element_snapshot_tool` is down in this session.** Two consecutive calls on the Hero section (one
+  an explicit retry, per this project's own documented 1-2-retry allowance for this specific tool)
+  both returned `{"status":false}` with no further detail. No Designer-canvas visual check has been
+  possible for any of the 13 sections.
+- **The live-published-page fallback is also unavailable right now**, because the external prompt's own
+  HARD RULE 8 ("do not publish — leave as draft") directly contradicts the user's own chat instruction
+  ("reviewed live on the published 'Claude...' site") — this was flagged at the start of the task (§459)
+  and, per the default posture adopted there, `publish_site` has still not been called on this page
+  pending the user's explicit resolution of that contradiction.
+- **Net effect: everything reported above is verified at the DATA level only** (element tree structure,
+  style properties, text content, zero placeholder artifacts, zero broken element-type errors) — genuine
+  pixel-level/responsive-rendering verification (the PDF's own boundary-width checklist, computed-style
+  spot-checks, image crops, zero-horizontal-scroll sweep) has NOT been possible and is NOT being claimed
+  as done. This is the one open item blocking a full "DONE" per HARD RULE #3's own terms.
+- **Needed from the user to close this out:** a decision on publishing (lift the hold vs. keep draft-only
+  and wait for the Designer snapshot tool to recover, vs. open the Designer tab to this page so a fresh
+  snapshot attempt might succeed, per the `OPEN [Page-name] PAGE.` convention), plus a yes/no on the
+  "no footer JS file needed" judgment call and the Explore-icon/Hero-H1 simplifications above.
+
+**Status: build complete (13/13 sections, structurally clean, Discover tiles now genuinely clickable).
+Visual/responsive verification outstanding, blocked on the user's publish decision — not yet DONE by
+this project's own HARD RULE #3 standard. Awaiting the user's input before any further step.**
