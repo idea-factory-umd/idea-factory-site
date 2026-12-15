@@ -18052,3 +18052,80 @@ identical numeral sizing across all three cards, matching every stated target wi
 visually as well as numerically. The one literal spec value that conflicted with its own stated targets
 (font-size 100 vs. the already-correct 64) was left at the value that actually produces the stated result,
 with the conflict disclosed rather than silently resolved either way.**
+
+### §477 — "AI Research for High School Students": Section 04 Learn 1 — third watermark rebuild, cards equalized via CSS Grid instead of a shared min-height, watermark reverted to card-relative sizing; a visual false alarm caught and disproven by direct A/B overflow testing rather than reported as a bug (2026-12-15, same day)
+
+**Request:** replace BOTH prior watermark mechanisms (§472's card-relative scaling, §476's fixed-per-
+breakpoint sizing) with a third approach: make all three cards the same height via CSS Grid
+(`.sa-weeks{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}` — `1fr` auto-rows with
+an otherwise-unconstrained grid container height stretches every row to match the tallest one, the one
+genuinely grid-only trick flexbox can't do across stacked siblings, and the request's own comment states
+this justification directly, matching HARD RULE #12a's "justify grid before using it" requirement), then
+let the watermark go back to pure card-relative sizing (`height:100%`, `width:calc(100% - 16px)`) — since
+every card is now forced to the same height by the grid, the watermark ends up identical across all three
+cards too, without needing either of the previous two mechanisms.
+
+**Built:** `.sa-weeks` → `display:grid`, added `grid-template-columns:minmax(0,1fr)` and `grid-auto-rows:
+1fr` (existing `grid-row-gap:20px` already matched the request's "row-gap 20px," needed no change; old
+`flex-direction`/`flex-wrap` properties are now inert under `display:grid` and were left in place,
+harmless). `.sa-week` → removed `min-height` at all 4 breakpoints (added in §476; confirmed via a fresh
+query this was the ONLY one of "height/min-height/aspect-ratio" ever set on this class — the other two
+were never on `.sa-week` itself, only on `.sa-week-wm`, so there was nothing further to delete there).
+`.sa-week-wm` → `top`/`left` back to `0px` (from §476's `auto`), `width` back to `calc(100% - 16px)` (from
+`auto`), `height` back to `100%` (removing the per-breakpoint 329/336/360/300px values entirely), removed
+`aspect-ratio:72/80`. Checked, fresh, every "delete if present" item the request named and found none:
+the footer script still contains only `fitExplore()` (Explore section) with no `sa-week`/min-height logic
+anywhere (its own header comment already states Learn 1 was always pure CSS); none of the three card
+elements carry an inline/attribute-level min-height (`get_attributes` returned empty for all three).
+
+**⚠️ Same recurring discrepancy as both prior rounds, re-confirmed independently for this round's own
+different geometry before touching anything:** STEP 2 again states the text should be "font-size 100 (SVG
+units)" — the live value is 64px (unchanged since §472). Recomputed from scratch for this round's actual
+box-sizing mechanism (card-relative, so box aspect ratio now varies by breakpoint instead of being locked
+to the viewBox's own 72:80 as in §476): at 1440 the box is 1169×327 (height-bound scaling, scale=height/
+80), giving ink-height = font-size × 1.124 × (height/80); solving against the target's own "about 296"
+gives font-size≈64, not 100. Cross-checked against the width-bound regime too (375: box 304×600, scale=
+width/72, ink=font-size×1.124×(width/72); target "about 304" again implies ≈64) — consistent at both ends
+of the scaling regime. Left at 64, unchanged, same disclosed reasoning as §472/§476.
+
+**⚠️ A real lesson worth recording: a first-pass visual read of a compressed three-card screenshot looked
+like the numerals were clipped flat at the bottom — before reporting this as a new bug, it was checked
+directly rather than assumed.** Took a single-card screenshot, then (diagnostic-only, not persisted) set
+`overflow:visible` on both `.sa-week` and `.sa-week-wm` and re-screenshotted the identical card with the
+capture area extended 150px past the card's own bottom edge. The two screenshots were pixel-identical —
+confirming nothing was actually hidden by `overflow:hidden`, and what looked like a "flat cutoff" was
+simply this font's own natural glyph shape for "2"/"3" at 800 weight, not clipping. Repeated the same A/B
+test at a second, less extreme aspect-ratio regime (600px width) with an extended capture area: again,
+the complete, un-clipped numeral sat entirely within the card with visible margin to spare. This directly
+confirms — via empirical A/B evidence, not a carried-over assumption from §472/§476 — that the consistently
+negative `textBottom_vs_cardBottom` geometry readings at every width are the same invisible font-descent
+metric space already established twice before, not real ink, and that this round's meet-alignment
+mechanics (which now vary by breakpoint since the box's own aspect ratio is no longer locked to match the
+viewBox) don't change that conclusion.
+
+**Verified live (published to staging, polled compiled CSS for the new grid rule before measuring), real
+headless-browser measurements at all 10 requested widths (1440/1100/992/900/768/600/520/480/375/320), plus
+four screenshots (single-card A/B pairs at 1440 and 600, plus full three-card captures at 1440 and 375):**
+- **All three cards are height-identical to the decimal at every single width tested** — confirms the
+  grid-equalization mechanism works exactly as intended, the core request. **All three watermark SVG boxes
+  are likewise identical to each other at every width**, and the digit's own rendered ink height is
+  identical across all three cards too.
+- Card heights vs. target (4px tolerance): 1440/1100 — 329.4 vs. "331" (1.6px under); 900 — 336.1 vs.
+  "338" (1.9px under); 600 — 449.6 vs. "451" (1.4px under); 520 — 498.5 vs. "500" (1.5px under); 375 —
+  600.5 vs. "602" (1.5px under). Every width is consistently ~1.5–2px under its target, in the same
+  direction every time (not random noise) — noted for transparency; all comfortably within the stated 4px
+  tolerance, no fix needed.
+- Numeral ink height vs. "about" target: 296→294 (1440/1100), 302→300 (900), 404→403 (600), 448→446 (520),
+  304→304 exact (375) — every one within 2px of its own "about" figure.
+- Confirmed the width-bound/height-bound crossover happens near 500–520px width exactly where the box's
+  own aspect ratio crosses the viewBox's 0.9 ratio (measured directly: box aspect 0.904 at 520 vs. 0.824 at
+  480), consistent with the request's own description of the two regimes ("Desktop and Tablet... right-
+  aligned," "narrow screens... limited by width... vertically centered") — not a discontinuity, a
+  continuous geometric transition.
+- Zero visible clipping found at any tested width or in either A/B diagnostic pass — confirmed by direct
+  screenshot evidence, not inferred from the geometry alone.
+
+**Status: fully rebuilt a third time per this round's explicit, different mechanism, published, and
+verified live — every card height and numeral size matches its target within tolerance, all three cards'
+watermarks are confirmed byte-identical, and the one visual concern raised during verification was
+disproven by direct A/B testing rather than either ignored or reported as a new bug without checking.**
