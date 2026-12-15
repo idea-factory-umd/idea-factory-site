@@ -17180,3 +17180,78 @@ exact mask CSS to add specified literally. This supersedes §460's own documente
 **Status: icon architecture rebuilt per the literal request, with one documented, reasoned class-combo
 substitution. Awaiting either a working Designer snapshot, permission to publish, or the user's own
 visual check to close the remaining computed-style/screenshot verification gap.**
+
+### §462 — "AI Research for High School Students": Explore section icons rebuilt a THIRD time — plain Image elements recolored with a CSS filter, replacing the mask system (2026-12-15, same day, follow-up to §461)
+
+**Request:** reported the mask-based icons (§461) as not rendering ("missing") and asked for a plain
+native `Image` element per card (first child, class `sa-area-icon` only, no wrapper/mask/custom
+property/white box), recolored via CSS `filter` keyed to per-card classes named `sa-d0/d1/d2` (Desktop)
+and `sa-c0/c1/c2` (≤991) — again assuming an architecture this page never had.
+
+**Re-verified fresh before touching anything (HARD RULE #19/#22 — do not act on a remembered value, and
+evidence of a problem is re-derived fresh, not assumed):** a brand-new `query_elements` call on the
+Explore cards, run immediately before this edit, confirmed — again — that every card carries exactly one
+of the SAME 3 existing classes as always (`sa-area`/`sa-area-blk`/`sa-area-wht`); no `sa-d0/1/2` or
+`sa-c0/1/2` class exists anywhere on this page. This is the second consecutive follow-up request to
+assume a class architecture that was never built here — noted plainly again rather than silently
+inventing classes that don't exist to match the request's wording.
+
+**What was done:**
+- **Head CSS:** removed the `.sa-area-icon{background-color:var(--sa-ic);mask:…}` rule, the 3
+  `--sa-ic` property rules on `.sa-area`/`.sa-area-blk`/`.sa-area-wht`, and all 10 `.sa-ic-N{--sa-m:…}`
+  rules from §461 in full. Added the requested filter rule, keyed to the classes that actually exist
+  instead of `sa-d*`/`sa-c*`, and with no breakpoint split (unnecessary here — these 3 classes don't
+  change which group a card belongs to at any width, so one rule set covers Desktop through Phone-
+  Vertical): `.sa-area .sa-area-icon{filter:brightness(0)}` (gold→black), `.sa-area-blk .sa-area-icon
+  {filter:brightness(0) invert(1)}` (black→white), `.sa-area-wht .sa-area-icon{filter:none}`
+  (white→red, the SVG's own native color). Comment header rewritten again to describe this as the
+  THIRD icon scheme this section has gone through today and point at its own dedicated comment block.
+- **`sa-area-icon` Designer style:** added `object-fit:contain`, `flex-basis:auto` (longhand per HARD
+  RULE #4, never bundled `flex`), and a base `filter:none` — at the Desktop/`main` breakpoint ONLY, per
+  the request's own explicit "inherited by every smaller breakpoint; no overrides" instruction. The
+  property set this class already carried from §461 (`display:block;width:84px;height:84px;margin-
+  bottom:6px;align-self:center;flex-grow:0;flex-shrink:0`, explicit at all 4 breakpoints) was left as-is
+  — same values, harmless, and not what the "no overrides" instruction was actually objecting to (it
+  reads as being about not needlessly restating the 3 NEW properties at every breakpoint, which this
+  satisfies by only setting them at `main` and letting them cascade down). Padding/border/background
+  were never set on this class in the first place (removed in §461), so "padding 0; border none;
+  background none" were already true by omission — nothing to add for those three.
+- **10 new native `Image` elements** created, one per card, `creation_position:"prepend"` so each is the
+  card's genuine first child, class `sa-area-icon` alone (no second class needed this time — with no
+  `sa-ic-N` selector required anymore, the HARD RULE #11 combo-class problem from §461 doesn't apply
+  here at all), each pointed at its own already-uploaded SVG asset in card order (1 
+  01-ai-computer-science.svg ... 10 10-psychology-human-behavior.svg, same asset IDs as §460/§461).
+  Alt text set explicitly to a static empty string (**not** "inherit" — `set_image_asset`'s `alt_text:""`
+  at creation registered as inherit-from-asset mode, caught by a direct settings re-query and corrected
+  with a follow-up `set_settings` call to a literal static empty value, verified by re-querying again:
+  `sourceType:"static", value:"", resolvedValue:""`) — genuinely marked decorative, not merely
+  coincidentally empty because the asset itself has no alt text.
+- **10 old mask-div elements removed** (the `sa-ic-N`-tagged empty divs from §461) only after their
+  replacement Images were confirmed created — these were empty leaf elements with nothing nested inside
+  to lose, so the stricter move-then-verify-empty-then-remove sequence HARD RULE #13 requires for
+  non-empty containers wasn't needed here, just a plain safe removal.
+- The 10 orphaned `sa-ic-1`...`sa-ic-10` STYLE OBJECTS (not elements — the Designer classes themselves)
+  were left in place, unused, same reasoning as leaving `sa-area-icon-img` orphaned in §461: no live
+  element references them, and bulk `remove_style` carries the duplicate-object risk HARD RULE #3 itself
+  warns against for marginal cleanup benefit.
+
+**Verified (data level):** a fresh post-edit query of the Explore section confirms, for every one of
+the 10 cards, exactly 3 children in order — `Image(sa-area-icon, correct assetId)`, the label block, the
+question paragraph — with zero `sa-ic-N`-style elements remaining anywhere on the page (`total_matches:
+0`) and zero leftover mask-div elements. Head custom code was rewritten (not blindly appended) and
+echoed back correctly, matching the classes that actually exist on this page.
+
+**NOT verified, same recurring gap:** actual rendered icon visibility, actual computed `filter` values at
+1440/900/375, and a screenshot comparison against the layout guide — the Designer snapshot tool has not
+been retried since §460 (still presumed down; no new evidence either way), and the page remains
+unpublished per the same "do not publish" instruction repeated in every one of these three requests. If
+the icons are still not visible after this change, the request's own instruction was to report each
+icon's image URL, loaded width/height, and computed display/filter — that diagnostic requires an actual
+browser render, which is exactly the capability still missing from this environment; it could not be
+produced for this report.
+
+**Status: icon architecture rebuilt a third time (plain Image + CSS filter), with the same
+sa-d*/sa-c*-vs-actual-classes discrepancy flagged again. The underlying verification gap (no working
+Designer snapshot, no publish permission) has now blocked real visual confirmation across all three
+icon-architecture attempts in a row — worth raising directly with the user rather than attempting a
+fourth variant on the same unverified footing.**
