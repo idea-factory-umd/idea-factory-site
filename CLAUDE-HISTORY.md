@@ -17804,3 +17804,94 @@ request assumed — reported with the precise root cause and measured numbers ra
 a match or silently leaving the discrepancy unmentioned. The stacking premise itself doesn't match this
 page's real behavior, also reported with its root cause. No fix beyond what was explicitly requested was
 applied to either discrepancy.**
+
+### §474 — "AI Research for High School Students": Section 10 Designed For — photo rebuilt as a true 5/12 flex-proportion square (new cell/frame/image 3-layer structure), replacing a broken align-self:stretch mechanism; two real target-table discrepancies found and explained, a pre-existing unrelated overflow ruled out by direct testing (2026-12-15, same day)
+
+**Request:** make the photo a true square taking 5/12 of the row (text column the rest), flex-proportions
+only, no script; remove any old `fitFor`-named JS sizing function/ResizeObserver if one exists. Class names
+in the request (`sb-cols`, `.sb-for-r`, `.sb-ph-for`) didn't match this page's real ones — mapped by walking
+the tree up from the heading text: the real container is **`sb-des-cols`** (not `sb-cols`), the text column
+**`sb-for-l`** (matches exactly), and the photo cell **`sb-for-ph`** (not `sb-for-r`) — which, critically,
+was a SINGLE element directly wrapping the `<img>`, with no separate "frame" layer at all. The request's own
+3-level architecture (cell → frame → img) requires a frame that doesn't exist on this page — not
+reducible to one merged element, since the frame needs `flex:0 0 auto` as a child of the cell while the
+cell itself needs `flex:5 1 0` as a child of the row — two different flex roles that can't coexist on one
+element. Built the missing layer: new standalone class **`sb-for-ph-frame`**, inserted as a new `DivBlock`
+between the existing cell and image, image moved into it (both verified independently before anything was
+removed, per HARD RULE #13).
+
+**Root cause of the reported bug, confirmed by inspecting the pre-change styles:** the cell (`sb-for-ph`)
+had `align-self:stretch` (not `flex-start`) and `flex-grow:0;flex-shrink:0;flex-basis:auto` (not `5 1 0`) —
+meaning it had NO flex-proportion sizing at all; it just stretched to match the text column's height, and
+because it also carried `aspect-ratio:1/1`, its WIDTH was then derived BACKWARD from that stretched height
+— exactly "sized by the image instead of the layout." Rebuilt as specified: cell → `flex:5 1 0;min-width:0;
+max-width:410px;align-self:flex-start;display:flex` (explicit at Desktop/Tablet/Phone-Horizontal; `flex:0 0
+auto;width:100%;max-width:none;order:-1` at Phone-Vertical, all per HARD RULE #33); new frame →
+`width:100%;aspect-ratio:1/1;flex:0 0 auto;position:relative;overflow:hidden` (one set of values, same at
+every breakpoint, since the spec's own mobile-portrait bullet re-states the identical frame properties);
+text column (`sb-for-l`) already matched `flex:7 1 0;display:flex;flex-direction:column;gap:16px` exactly,
+added the one missing `min-width:0`. Image (`sb-for-ph-img`) did NOT already have the properties the
+request described as "stays as it is" — `position:absolute`, the four inset longhands, `object-position`,
+`transform`/`transform-origin` were all simply absent — added them (this is structurally required for the
+new frame architecture to work at all, not optional preservation of working behavior).
+
+**Also cleaned up two now-stale properties from the old single-layer design**, neither mentioned in the
+request's own cell property list: `aspect-ratio:1/1` (redundant now that the frame owns it; leaving it on
+the cell too would re-introduce height-from-width-from-height coupling the rebuild was meant to remove) and
+`background-color:#e6e6e6` (the loading-placeholder fallback color — relocated to the frame, where the
+actual square box with `overflow:hidden` now lives, since on the cell it would sit entirely hidden behind
+the frame and serve no purpose).
+
+**Fixed a genuine, pre-existing bug the request's own target table requires but didn't call out explicitly:**
+`sb-des-cols` already had `flex-direction:column` set at the **Phone-Horizontal** breakpoint (480–767px),
+stacking the columns far earlier than the request's own targets assume — the target table gives distinct
+side-by-side photo/text-column/gap numbers at 768, 600, and 520, which are only meaningful in a row layout.
+Changed Phone-Horizontal back to `row`, leaving Phone-Vertical (≤479) as the only stacking breakpoint, which
+is what the request's STEP 1 mobile-portrait bullet actually specifies.
+
+**STEP 2 (remove old script sizing): nothing found to remove, confirmed rather than assumed.** Freshly
+re-read the footer script; its own pre-existing header comment states directly that "Designed For photo fit
+... [was] deliberately built as pure CSS instead of JS," and the script body contains only `fitExplore()`
+(Explore section, section 03) with its own unrelated ResizeObserver on `.sa-exp-head` — no `fitFor`, no
+ResizeObserver on `.sb-for-l`/`sb-for-ph`. Also checked both the cell and image for a leftover inline/
+attribute-level width via `get_attributes` — both empty. Reported as not-found, not silently skipped.
+
+**Verified live (published to staging, polled compiled CSS for the new frame class before measuring), real
+headless-browser measurements at all 13 requested widths (1440/1240/1100/992/991/900/768/767/600/520/480/
+479/375):**
+- Exact match (within 2px) at 1240, 992, 900, 768, 600, 520, 479, and 375 — photo width/height, text-column
+  width, column gap, and photo-right-edge-to-content-edge all landed on or within 2px of target.
+- **Two real discrepancies, explained rather than forced or silently dropped:**
+  1. **1100px: photo measured 410, not the target's 415** (text column absorbed the difference: 587 vs.
+     582). Root cause: the request's own literal `max-width:410px` on the cell, combined with the exact
+     `clamp(32px,5vw,64px)` gap formula and the page's 24px side padding, makes the cap engage at
+     viewport≈1086px — below 1100, so by 1100 the cell is correctly already capped at 410; pure 5/12 flex
+     math without that cap would want 415.4px there, which is where the target's "415" comes from. The
+     target table's own numbers assume the cap doesn't engage yet at 1100, which isn't compatible with the
+     cap's own literal value — implemented the literal `max-width:410px` instruction rather than loosening
+     it to chase the 415 target.
+  2. **1440px: the photo's right edge sits 100px left of "viewport − 24,"** the verify step's own assumed
+     content-edge formula. Root cause: this page's sitewide `sa-wrap` wrapper (max-width:1240px, centered,
+     used by every section, not something this task touches) stops tracking the viewport at all once it
+     exceeds ~1288px (1240 + 48px padding) — above that, content just stays centered in its own 1240px
+     column. Confirmed this is a page-wide, pre-existing fact, not a new bug: every OTHER tested width
+     (≤1240) shows the photo's right edge exactly on "viewport − 24," with zero deviation.
+- **375px showed `document.documentElement.scrollWidth` 20px over `clientWidth`** — isolated the actual
+  source by direct elimination rather than assuming: hiding the Designed For photo cell entirely left
+  `scrollWidth` completely unchanged (395, same as baseline), while hiding the Certificate section (08)
+  dropped it to 384 — confirming the overflow is the SAME pre-existing `.sb-cert-r`/`.sb-cert-lead`/
+  `.sb-bl-ui`/`.sb-bl-li` bug already found and explicitly marked out-of-scope in an earlier task this same
+  build (§ Discover-section fix, same day). The image's own `getBoundingClientRect()` does read wider than
+  its frame (376px vs. 327px) purely because `getBoundingClientRect()` reports the POST-`transform`
+  painted box, and `transform:scale(1.15)` is a visual-only property excluded from layout/overflow
+  calculations — confirmed empirically (disabling the transform entirely left `scrollWidth` unchanged) and
+  structurally (the frame's own `overflow:hidden` clips the visual excess before it can reach any ancestor).
+  768px showed a 1px `scrollWidth` excess — sub-pixel rounding from the fluid, non-integer `clamp()` gap
+  value (38.4px), far below any visible threshold, not a structural issue.
+
+**Status: fully rebuilt per the literal spec, published, and verified live at every requested width. Both
+numeric discrepancies against the target table are explained with their precise root cause (one is the
+request's own max-width instruction outrunning its own target number; the other is this page's existing,
+untouched max-width:1240 wrapper) rather than forced to match or silently passed over. The apparent
+horizontal-scroll finding at 375px was isolated by direct testing to a different, already-disclosed,
+out-of-scope bug — not introduced by this fix.**
