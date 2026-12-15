@@ -17451,3 +17451,32 @@ were; verifying them needs the same `fit()` mechanism actually running in a real
 JS-dependent behavior (actual one-line/two-line wrapping at each width, the "YOU" no-orphan requirement)
 specifically needs a real browser running this exact script — the single highest-value thing to check
 once either a working snapshot or a publish is available.
+
+### §467 — "AI Research for High School Students": Explore header script made fault-tolerant (fitExplore() + ResizeObserver) — the assumed "other blocks" never existed, checked fresh before restructuring (2026-12-15, same day)
+
+**Request:** diagnosed the gap-inconsistency symptom as the footer script running several fit blocks in
+one function, where an earlier block's exception would stop the Explore block from running at all; asked
+to split it into a named `fitExplore()`, wrap each block in its own try/catch, and add a `ResizeObserver`
+on `.sa-exp-head` as a trigger alongside the existing load/resize/fonts.ready triggers.
+
+**Checked before restructuring, not assumed:** re-read the footer code fresh — it contained exactly ONE
+block (the Explore fit from §466), not several. Hero line fit, Designed For photo fit, Choose heads, and
+Learn 1 week cards were each deliberately built as pure CSS, never as JS (documented in this page's own
+build history) — there was no second block that could have thrown and blocked this one. Also re-verified
+`.sa-exp-head`/`.sa-exp-title`/`.sa-exp-line`/`.sa-exp-tag`'s stored properties match STEP 3's spec
+exactly already (set last round, §466) — no stray width/padding/flex property exists on any of the three.
+
+**Built anyway, exactly as asked, since the structural improvement stands on its own merit regardless of
+the diagnosis:** `fitExplore()` as its own function (the exact code given); `fit()` now just a try/catch
+wrapper around it (ready to protect a second block the moment one is ever added); a `ResizeObserver` on
+`.sa-page .sa-exp-head`, calling `fitExplore()` through its own rAF-debounced wrapper, alongside the
+unchanged load/resize/fonts.ready triggers.
+
+**STEP 1's diagnostic ask ("load the page's preview and read the browser console") could not be carried
+out** — no browser/console access is available in this session: the Designer's own live preview needs an
+authenticated session this environment doesn't have, and the page remains unpublished. Stated plainly
+rather than guessed at or skipped silently.
+
+**Status: script restructured and fault-tolerant as specified; the "several blocks, one throws" premise
+did not match this page's actual (single-block) script, corrected in place. Real-browser/console
+verification still blocked the same way as every prior round this session.**
