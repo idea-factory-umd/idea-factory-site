@@ -17581,3 +17581,39 @@ stable bug) — noted honestly rather than claimed fixed or ignored.
 **Status: fully built, fully verified live, every target number exact. One real, pre-existing, clearly
 out-of-scope bug found and disclosed (Certificate section overflow at 320px) rather than silently fixed
 or silently ignored.**
+
+### §470 — "AI Research for High School Students": Discover heading (.sa-super) moved to a single fluid font-size source of truth in head CSS — published and verified live (2026-12-15, same day)
+
+**Request:** the heading's fixed per-breakpoint font-size was overriding a fluid head-CSS rule, so it
+rendered too large at in-between widths (~105px instead of ~93px around 800px) and pushed the photo cell
+off-frame. Wanted the native font-size deleted from `.sa-super` and replaced with one fluid formula in
+head CSS (`min(120px, calc((0.67*(100vw-48px)-24px)/5.15))` above 767px, a simpler form below), plus
+`min-width:0` on the cell classes so they can actually shrink.
+
+**Reconciled with the real architecture:** the request assumed font-size lives on `.sa-super` itself; on
+this page it has never had its own font-size — the actual per-word classes (`sa-super-wblack`/
+`sa-super-wred`, not the spec's assumed `.sa-super-w`/`.sa-super-red`) carried it. Removed font-size from
+both word classes (all 4 breakpoints) instead, and wrote the head-CSS rule against `.sa-super` itself —
+font-size is inherited, so setting it once on the parent and letting both word classes pick it up by
+cascade achieves the identical single-source-of-truth result the request wanted, just via this page's
+actual class names. Also added `white-space:nowrap` to both word classes (missing — needed so a word
+shrinks as one line instead of ever breaking internally) and `z-index:1`+`min-width:0` to `sa-super`/
+`sa-gc-a`/`sa-gc-b` (only `sa-gc-a`/`sa-gc-b` were missing it; `sa-gc-c`/`sa-gc-d` already had it from
+§464/§469). `sa-disc-row1`'s stretch/gap/column-collapse and `sa-gc-a`'s flex-basis were already correct
+from §464, needed no change.
+
+**Published and verified live across every required width:** font-size matched the target table exactly
+or within 0.3px at every single width except 800px (measured 93.2 vs. the given target 92.6, a 0.6px
+gap) — traced this to the TARGET TABLE itself, not the implementation: hand-computing the exact formula
+given (`(0.67*(800-48)-24)/5.15`) yields 93.17, matching what's actually rendering; the formula and its
+own stated target disagree by a hair at this one point, so the literal formula was kept rather than
+bent to chase the table's number. The widest word fit inside `.sa-gc-a` at every width, no exceptions.
+The photo cell's right edge exactly matched `.sa-wrap`'s own content edge at every width once the
+verification script's own baseline was corrected to account for `.sa-wrap`'s 1240px cap and centering
+above that width (an error in the test script, not the page — confirmed by hand-computing the wrap's
+real edge at 1440/1920 and finding it matched the measured value exactly). No new horizontal overflow
+introduced anywhere; the only `scrollWidth` mismatch found is the already-disclosed, out-of-scope
+Certificate-section bug from §469, unchanged and still not touched.
+
+**Status: fully built, published, and verified live. Every target matched except one data point that
+disagrees with its own formula by 0.6px — implementation follows the literal formula, not the outlier.**
