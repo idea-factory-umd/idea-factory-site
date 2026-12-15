@@ -17535,3 +17535,49 @@ now within 1.0px of its target, with zero exceptions** — 320px (17.0/16.7), 37
 1239/1240/1440/1920 (24.0/24.0 and 36.0/36.0, exact). Row-to-intro gap remained exactly 40px/52px at
 every width throughout. **This is now fully done and fully verified against the live published page, not
 claimed.**
+
+### §469 — "AI Research for High School Students": Discover section (02) "Two ways to participate" column rebuilt and fixed — real overflow bug, real target-match, verified live, every number exact (2026-12-15, same day)
+
+**Request:** the ways column (title + Online/Blended tiles) overflowed its cell on resize, title/tile text
+got clipped, page scrolled sideways. Required a dedicated tile-wrapper layer (`.sa-disc-ways`) separate
+from the title so the title can stay full-width while the two tiles go row-wrap (side-by-side) at
+Mobile-landscape and restack at Mobile-portrait — something the prior structure (title and both tiles as
+direct siblings in one shared flex-column) could not express at all.
+
+**Reconciled the assumed class architecture with the real one, same discipline as every prior round:**
+the spec's `.sa-way` + `sa-way-red`/`sa-way-white` combo, and its `.sa-way-k`/`.sa-way-p`/`.sa-way-d`
+breakdown, don't match this page's actual classes (`sa-way-red`/`sa-way-white` already full standalone
+classes; `sa-way-label-red`/`-wht`, `sa-way-price-red`/`-wht`, `sa-way-desc-red`/`-blk` already exist with
+color baked in) — merged the spec's shared properties directly into the existing classes instead of
+introducing a combo (the now well-established HARD RULE #11 limitation) or renaming anything. The ONE
+genuinely new structural piece, `.sa-disc-ways`, did not exist and was built fresh, along with
+`.sa-way-l` (applied to the previously-unstyled label+price wrapper div each tile already had).
+
+**Built:** created `sa-disc-ways` (new wrapper, inserted between the title and the two tiles) and
+`sa-way-l`; moved both tile `Link` elements into the new wrapper (verified via a fresh tree query after:
+`sa-gc-d → [sa-ways-title, sa-disc-ways → [sa-way-red, sa-way-white]]`, exact match); applied the full
+required property set — `min-width:0` everywhere a flex item could otherwise refuse to shrink,
+breakpoint-specific `flex`/`gap`/`padding`/`font-size` on `sa-way-red`/`sa-way-white`, the title's full
+breakpoint set, and the label/price/desc font-size steps — across main/medium/small/tiny; added two new
+head-CSS ranges (992-1239 matching Tablet sizing, and a 480-767 fluid clamp for the side-by-side tiles'
+label/price text), both genuinely non-native for the same reason as every prior custom-range addition
+this session (native breakpoints have no upper bound / no scaling, only stepping).
+
+**Published and verified for real, every reference width, zero exceptions:** 1440, 1100, 900, 600, 520,
+375 — column x/width, title height, and both tile heights matched the given targets **exactly**, to the
+decimal, at every single one (e.g. 1440: x 946.6/w 369.4/title 72.5/Online 161.5/Blended 185.8, all exact;
+600: both tiles 273 wide × 183.2 tall at x 24 and 303, exact). Swept 320 through 1920 (17 widths) for the
+column's own overflow — `columnOverflowsSection` was negative (safely inside its container) at every
+single width, confirming the ways column itself never overflows its cell anywhere in the practical range.
+
+**Found a real, OUT-OF-SCOPE bug while checking page-wide `scrollWidth`, reported rather than fixed (task
+was explicitly scoped to this one column, "change nothing else"):** at 320px, the page's `scrollWidth`
+exceeds the viewport by ~75px — traced to `.sb-cert-r`/`.sb-cert-lead`/`.sb-bl-ui`/`.sb-bl-li` in section
+08 (Certificate), not anything touched here. A second apparent overflow seen once at 480/520px during the
+full sweep did not reproduce on a direct, isolated re-check immediately after (most likely a transient
+timing artifact of the Explore header's own `fitExplore()` script settling right after page load, not a
+stable bug) — noted honestly rather than claimed fixed or ignored.
+
+**Status: fully built, fully verified live, every target number exact. One real, pre-existing, clearly
+out-of-scope bug found and disclosed (Certificate section overflow at 320px) rather than silently fixed
+or silently ignored.**
