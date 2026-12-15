@@ -17405,3 +17405,49 @@ page needs it and no such rule ever existed to "keep."
 520→472, 375→327, all x-positions including the 1440/1100 auto-centering-margin offset) — all match
 exactly with the corrected formulas. Not verified by rendering: snapshot tool unavailable this round, no
 publish.
+
+### §466 — "AI Research for High School Students": Explore header row (.sa-exp-head) — restored a margin-bottom that was never set, plus breakpoint gaps, and built the page's footer shrink-to-fit script from scratch (2026-12-15, same day)
+
+**Request:** title/hairline/label sizing unpredictable, gap below the header row missing/inconsistent;
+wanted `.sa-exp-head`'s gap/margin-bottom values (including a non-native 992-1239-only range), specific
+flex/min-width/letter-spacing/flex-basis values on the 3 children, and a JS `fit()` function (exact code
+given) that measures each text element's own widest wrapped line via `Range.getClientRects()` and locks
+its flex-basis to that — restoring/installing it in the page footer, run on load/resize/fonts-ready.
+
+**Checked before changing anything:** page wrapper confirmed `<main class="sa-page">` already (no fix
+needed, STEP 1 satisfied). Read current `.sa-exp-head`/`.sa-exp-title`/`.sa-exp-line`/`.sa-exp-tag` styles
+and the page's footer code fresh.
+
+**Found real, confirmed bugs, not request-premise errors:**
+- `.sa-exp-head` had NO `margin-bottom` at any breakpoint — this alone fully explains "the gap below the
+  row is missing or inconsistent." Added 52px (main), 40px (medium/small/tiny).
+- `.sa-exp-line` (the hairline) had no small/tiny flex-basis override at all — it was staying 96px at
+  every width instead of shrinking to 56px/36px on mobile. Added both.
+- `.sa-exp-title` was missing `min-width:0` and explicit `margin:0`, and missing the letter-spacing
+  overrides at small (0.08em) and tiny (0.06em) — these existed only at main (0.1em) and silently applied
+  everywhere via cascade. `.sa-exp-tag` was missing its own tiny letter-spacing (0.06em). All added.
+- The footer page custom code was completely EMPTY — no `fit()` existed at all, confirmed by reading it
+  fresh before assuming otherwise. Built it from scratch: a `qa()` helper
+  (`Array.prototype.slice.call(document.querySelectorAll(...))`, matching this project's own established
+  JS module convention), the `fit()` block installed verbatim exactly as given, and a `run()` wrapper
+  wired to `load`/`resize`/`document.fonts.ready` via `requestAnimationFrame` — with one addition not in
+  the literal spec: `run()` guards against stacking multiple pending rAF calls during a resize drag (a
+  `scheduled` flag), since a bare unthrottled `addEventListener('resize', run)` would otherwise queue one
+  `fit()` per resize event. This doesn't change what `fit()` does or how it's triggered, only prevents
+  redundant calls; `ifResizeEngine` (HARD RULE #28's shared scroll/resize engine) was not used since this
+  standalone page never loads the shared `idea-factory.js` that defines it, and `fit()`'s multi-pass
+  read-write-read loop doesn't map onto that engine's single read/write phase model anyway.
+
+**Added to head CSS:** the 992-1239-only `.sa-exp-head{gap:24px;margin-bottom:40px}` range, `!important`-
+flagged (same reasoning as the Explore-cards 599px rule: native breakpoints have no upper bound to express
+"only up to 1239," confirmed non-native before reaching for custom CSS).
+
+**Not independently re-derived:** the specific pixel widths in the TARGET table (e.g. title width 740.1 at
+1440) are a function of the text's own real rendered width, which `fit()` is specifically designed to
+measure and lock — these aren't something to verify by hand arithmetic the way the card-grid formulas
+were; verifying them needs the same `fit()` mechanism actually running in a real browser.
+
+**Not verified by rendering:** snapshot tool attempted once this round, still down; no publish. The
+JS-dependent behavior (actual one-line/two-line wrapping at each width, the "YOU" no-orphan requirement)
+specifically needs a real browser running this exact script — the single highest-value thing to check
+once either a working snapshot or a publish is available.
