@@ -17617,3 +17617,22 @@ Certificate-section bug from §469, unchanged and still not touched.
 
 **Status: fully built, published, and verified live. Every target matched except one data point that
 disagrees with its own formula by 0.6px — implementation follows the literal formula, not the outlier.**
+
+### §471 — "AI Research for High School Students": native Designer-canvas font-size fallback restored on .sa-super, live fluid sizing left untouched (2026-12-15, same day)
+
+**Request:** set plain native font-size values on `.sa-super` at all 4 breakpoints (120/104/104/64px) so
+the Designer canvas shows a sane heading size — the existing head-CSS fluid rule (§470, `!important`)
+still wins on the live page regardless, since `!important` beats any native value no matter which is set.
+
+**Done:** set `font-size` on `.sa-super` — main:120px, medium:104px, small:104px, tiny:64px — confirmed via
+each `update_style` response echoing the value back. Confirmed head CSS's two `.sa-super` font-size rules
+are present, unchanged, byte-identical to §470 (re-read fresh, not assumed).
+
+**Could not verify visually:** `element_snapshot_tool` failed twice in a row (`{"status":false}`), so the
+Designer-canvas appearance — does the heading fill its cell without overlapping the photo at these native
+values — could not be directly confirmed. Said so plainly rather than estimating from indirect
+measurements of a different (fluid, not fixed) font size at possibly-different canvas preview widths, per
+HARD RULE #3's explicit requirement not to silently skip a verification step that's genuinely unavailable.
+
+**Status: the requested data change is made and confirmed at the data level; the requested Designer-canvas
+visual check is still blocked by the same intermittent tool outage as every prior attempt this session.**
