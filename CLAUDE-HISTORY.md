@@ -17729,3 +17729,78 @@ headless-browser measurements at all 6 target widths plus two real screenshots:*
 confirmed matching, the one undocumented bug (missing/then-wrong watermark font-size) found via real
 screenshot evidence (not assumed from geometry alone) and corrected to the value the spec's own stated
 visual target implies.**
+
+### §473 — "AI Research for High School Students": Section 06 Choose — card-head min-height reservation + bottom-alignment flex structure implemented exactly as specified; real content-driven discrepancies against the target table found and disclosed, not forced or silently skipped (2026-12-15, same day)
+
+**Request:** (1) add a literal, user-supplied `@media (768-1235px) { .sa-card-t{min-height:3em!important} }`
+rule to equalize the two pricing cards' head heights; (2) a flex structure (`sa-cards`/`.sb-card`→
+`sa-card-online`+`sa-card-blended`/`.sb-card-b`→`sa-card-b`/`.sb-card-foot`→`sa-card-foot`) so both cards'
+bottom edges and Enroll buttons align. Class names in the request (`sb-*`) didn't match this page's real
+classes (`sa-*`, confirmed by walking the element tree up from the "Enroll" button text) — same reconciliation
+pattern as every earlier round this task; mapped one-to-one before touching anything, including discovering
+the two cards use separate per-variant head/price classes (`sa-card-h-red`/`sa-card-p` for Online,
+`sa-card-h-blk`/`sa-card-p-gold` for Blended) rather than one shared card class, while kicker/tagline/body/
+foot genuinely are shared (`sa-card-k`/`sa-card-t`/`sa-card-b`/`sa-card-foot`).
+
+**Built:**
+- Appended the exact literal rule to page head CSS, unchanged, alongside the existing rules (never replaced).
+- `sa-cards` already matched the request's spec verbatim (`display:flex;flex-direction:row;align-items:
+  stretch;grid-column-gap/row-gap:24px`) — zero change needed, confirmed by fresh query before touching
+  anything.
+- `sa-card-online`/`sa-card-blended` already matched `flex:1 1 0` and `display:flex;flex-direction:column`
+  exactly — added the one missing property, `min-width:0`, explicitly at all 4 breakpoints per HARD RULE
+  #33: `0px` at Desktop+Tablet, `auto` (the unset default's own value, restored explicitly rather than left
+  to inherit) at Phone-Horizontal+Phone-Vertical, since the request scoped this whole structural fix to
+  "768px and wider" and said the stacked view should "stay as they are."
+- `sa-card-b` already matched `flex:1 1 auto;display:flex;flex-direction:column;gap:16px;padding:32/40/40/40`
+  exactly at Desktop — added the request's own explicit breakpoint values: `padding-left/right:28px` at
+  Tablet+Phone-Horizontal, `20px` at Phone-Vertical (previously unset at every breakpoint but Desktop).
+- `sa-card-foot`: `margin-top` changed `8px`→`auto` (the actual bottom-pin mechanism — absorbs all leftover
+  vertical space above the foot within the stretched `sa-card-b` column) and added `padding-top:8px` (new).
+
+**Verified live (published to staging, polled compiled CSS for the new values before measuring), real
+headless-browser measurements at all 11 requested widths (1440/1236/1235/1100/992/991/900/780/768/767/600)
+plus 767/600's stacking check:**
+- **Bottom alignment (PART 2) — fully achieved, no exceptions:** both cards' bottom edges byte-identical
+  and both Enroll buttons' bottom edges byte-identical at every single width tested, including the ones
+  below 768. Button-to-card-bottom offset: a rock-solid **41px** at every width (target 40px, within the
+  stated 2px tolerance) — the `margin-top:auto` mechanism works exactly as intended, in both the two-column
+  and (harmlessly, since there's no leftover space to redistribute there) the single-column view.
+- **Head-height equality (PART 1) — achieved only in part, root-caused precisely rather than forced:**
+  equal (206px = 206px) from 900–1235px. **Not equal at 1236/1440** (179 vs 206 — the Blended card's own
+  tagline, "Combine online learning with an on-campus university experience.", genuinely wraps to 2 lines
+  even at the cards' widest rendered width, directly contradicting the request's own stated premise that
+  "at 1236px and wider both taglines fit on one line" — verified directly by measuring each tagline's
+  rendered height/line count, not assumed). **Not equal at 780/768/767** (206 vs 233 — Blended's tagline
+  needs 3 lines at this narrower width, exceeding the 2-line floor the literal `min-height:3em` rule
+  reserves; `min-height` is a floor, not a ceiling, so it correctly cannot suppress a 3rd line the content
+  genuinely needs). **Not equal at 600** (233 vs 260, same root cause, more pronounced). The 768-1235
+  media query's own boundary is razor-precise, exactly as written: 1235px still gets the reservation
+  (206=206), 1236px does not (179 vs 206) — confirmed the literal CSS given behaves exactly as specified;
+  the mismatch is in the request's own assumption about how many lines Blended's actual copy needs, not
+  in how the rule compiles or applies.
+- **Stacking does not occur at 768px, contradicting the request's stated premise** ("Below 768 the cards
+  stack and stay as they are") — real threshold is between 520px (stacked) and 535-540px (not stacked),
+  confirmed via a targeted test: hiding the Online card's photo entirely made zero difference to the
+  card's minimum width (231px either way), ruling it out; the actual floor is the Online card's price text
+  ("$390", a 149px unbreakable string, measured via `scrollWidth`) plus the head's own fixed 80px combined
+  left/right padding (149+80=229px ≈ measured 231px card width at the threshold) — a floor that
+  `min-width:0` on the outer card class cannot remove, because it only resets automatic-minimum bubbling
+  at the card's OWN level in the cards row; the head (`sa-card-h-red`) and price (`sa-card-p`) are their
+  own nested flex contexts one and two levels deeper, each capable of independently re-introducing the
+  same kind of floor, and neither was asked to be touched (the request explicitly said leave kicker/price
+  alone) — confirmed pre-existing, not caused by this task's edit: restoring `min-width:auto` below 768 is
+  the flex item's own unset default value, behaviorally identical to never touching the property there.
+  At the two specifically-requested check widths, 767 and 600: cards are NOT stacked at either (confirmed
+  directly) — flagged plainly rather than reported as passing to match the request's assumption.
+- Explicitly did NOT touch `sa-card-h-red`/`sa-card-h-blk` (the head itself) or `sa-card-k`/`sa-card-p`/
+  `sa-card-p-gold` (kicker/price) — confirmed via fresh re-query after all changes, matching the request's
+  own "leave... as they are" instruction.
+
+**Status: implemented exactly as specified, published, and verified with real measurements at every
+requested width. PART 2 (bottom alignment) is a complete, unconditional success. PART 1 (head-height
+equality) succeeds only across part of its intended range because the actual card copy is longer than the
+request assumed — reported with the precise root cause and measured numbers rather than silently forcing
+a match or silently leaving the discrepancy unmentioned. The stacking premise itself doesn't match this
+page's real behavior, also reported with its root cause. No fix beyond what was explicitly requested was
+applied to either discrepancy.**
