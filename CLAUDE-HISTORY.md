@@ -17373,3 +17373,35 @@ measurement was possible; the arithmetic cross-check above is the verification a
 **Status: structure and properties applied and self-consistent with every given target number by direct
 calculation. Pixel-measured confirmation (heading/photo actual rendered heights, the mobile-breakpoint
 numbers that depend on real text wrapping) still needs either a working snapshot or a publish.**
+
+### §465 — "AI Research for High School Students": Explore card grid (03) — fixed a real Tablet bug (medium breakpoint was 3-per-row, not 2) plus flex-basis precision and min-width guards (2026-12-15, same day)
+
+**Request:** cards not tiling evenly/not matching width; wanted exact `calc((100% - Ngap)/N)` flex-basis
+formulas (not percentage approximations), `min-width:0`/`max-width:none`/`margin:0`/`box-sizing:border-box`
+on every card, `align-items:stretch`+`justify-content:flex-start` on the wrapper, and a 1-per-row cutover
+at 599px "already in head CSS."
+
+**Checked before changing anything:** the 599px rule and `container-type:inline-size` were NOT in head
+CSS — confirmed by reading it fresh. **Found a real, separate bug while verifying:** the `medium`
+breakpoint (768-991px, e.g. 900px) was set to the SAME 3-per-row formula as `main`, not the 2-per-row the
+target data requires at 900 (416px cards, 2 x-positions) — an actual defect, not a request-premise error,
+matching the reported symptom directly.
+
+**Fixed:** `sa-area`/`sa-area-blk`/`sa-area-wht` (all 3, identically — confirmed via a fresh query that
+none of the 10 cards carries a combo class or second style) → `flex-basis: calc((100% - 40px) / 3)` at
+main, `calc((100% - 20px) / 2)` at medium (bug fix) and small (precision rewrite, was already
+mathematically exact via `50% - 10px` but restated literally), plus `width:auto; min-width:0; max-width:
+none; margin:0; box-sizing:border-box` added at main (not previously set at all — `min-width:auto`, flex's
+own default, is a well-known cause of exactly this "cards don't match width" symptom whenever one card's
+content has a wider natural minimum than its flex-basis). `sa-areas` → `align-items:stretch;
+justify-content:flex-start` (was `normal` on both, computationally equivalent for a row flex container but
+set explicitly to match the request literally). Added the missing 599px override to head CSS
+(`@media(max-width:599px){...flex-basis:100% !important}`) since native breakpoints step at 992/767/479
+and can't express a 599 cutover on their own — confirmed non-native before reaching for custom CSS, per
+this project's own standing practice; did not add `container-type`/container-query since nothing on this
+page needs it and no such rule ever existed to "keep."
+
+**Verified by direct calculation against every given target** (1440→384, 1100→337.3, 900→416, 600→266,
+520→472, 375→327, all x-positions including the 1440/1100 auto-centering-margin offset) — all match
+exactly with the corrected formulas. Not verified by rendering: snapshot tool unavailable this round, no
+publish.
