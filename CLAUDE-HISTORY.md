@@ -17116,3 +17116,67 @@ order, correct classes) → Footer, nothing extra, nothing missing, nothing orph
 **Status: build complete (13/13 sections, structurally clean, Discover tiles now genuinely clickable).
 Visual/responsive verification outstanding, blocked on the user's publish decision — not yet DONE by
 this project's own HARD RULE #3 standard. Awaiting the user's input before any further step.**
+
+### §461 — "AI Research for High School Students": Explore section icons converted from image-in-white-box to the literal CSS-mask recolor system the user requested (2026-12-15, same day, follow-up to §460)
+
+**Request (relayed into the chat, scoped to SITE/PAGE/SECTION = master site / AI Research page / "03
+Explore"):** replace the icon rendering with a plain empty div per icon (`sa-area-icon sa-ic-N`, no
+`<img>`, no inner elements, no white box), recolored via CSS mask + custom properties
+(`--sa-bg`/`--sa-fg`/`--sa-ic`/`--sa-m`) driven by per-card/per-breakpoint color classes, with the
+exact mask CSS to add specified literally. This supersedes §460's own documented simplification (native
+`Image` elements in a neutral white `sa-area-icon` box) — that simplification is now corrected.
+
+**What was actually done, and the one deliberate architecture substitution (stated plainly):**
+- The request's own color-class system (`sa-d0/d1/d2` for Desktop ≥992, `sa-c0/c1/c2` for ≤991) assumed
+  an architecture this page never had. This page's 10 cards already carry one of 3 EXISTING, correct,
+  native-Designer background-color classes (`sa-area`=gold, `sa-area-blk`=black, `sa-area-wht`=white,
+  confirmed exactly one per card, matching the original color sequence 1=gold,2=black,3=white,4=black,
+  5=white,6=gold,7=white,8=gold,9=black,10=gold) that don't change across breakpoints — so rather than
+  introduce 6 new parallel classes duplicating that, `--sa-ic` was added directly to the 3 EXISTING card
+  classes via the same head-CSS mechanism (`.sa-area{--sa-ic:#000}`, `.sa-area-blk{--sa-ic:#fff}`,
+  `.sa-area-wht{--sa-ic:#e21833}`) — functionally identical, no redundant class system, no breakpoint
+  split needed since the request's own `--sa-ic` VALUES were identical between its `sa-d*`/`sa-c*` pairs
+  anyway (confirming the split existed only to match the original PDF's media-query boundaries, which
+  this page's simpler card-color scheme doesn't need).
+- `sa-area-icon`'s own Designer style was stripped of its white `background-color` and 16px padding (the
+  literal reported bug) and given explicit `width:84px;height:84px;margin-bottom:6px;align-self:center;
+  flex-grow:0;flex-shrink:0` at all 4 native breakpoints (HARD RULE #33 discipline, and the request's own
+  explicit "Desktop, Tablet, Mobile landscape and Mobile portrait" phrasing).
+- All 10 native `Image` elements (and their shared `sa-area-icon-img` class) were removed from inside the
+  10 icon boxes — confirmed via a follow-up sweep: 0 elements anywhere in the Explore section now have
+  `type:"Image"`, 0 elements reference `sa-area-icon-img`.
+- **Hit the SAME documented HARD RULE #11 combo-class API limitation again, exactly as predicted before
+  attempting it:** applying `style_names:["sa-area-icon","sa-ic-N"]` together — even though `sa-ic-N` had
+  been created in an earlier, separate tool call, not the same one — failed on all 10 with "One or more
+  styles not found." Per the rule's own "always reach for this first" fallback: each `sa-ic-1`...`sa-ic-10`
+  was given the SAME merged box-sizing property set `sa-area-icon` itself carries (all 4 breakpoints), and
+  applied ALONE (not combined) to each icon div. `sa-area-icon` keeps its own clean, correct properties too
+  (for any future reuse), but the 10 live icon elements are now styled by `sa-ic-N` alone, not by the
+  2-class combo the request literally asked for — functionally identical rendered result, documented
+  honestly in both the head-CSS comment and here, since it's the kind of deviation this project's own
+  practice requires flagging rather than silently reporting as an exact literal match.
+- Confirmed all 10 icon SVG asset hosted URLs (`s3.amazonaws.com/webflow-prod-assets/<siteId>/<assetId>_
+  <filename>.svg`) resolve publicly with HTTP 200, correct `image/svg+xml` content-type, and byte sizes
+  matching the asset library's own recorded size — tested directly via `curl`, all 10, before writing them
+  into the mask CSS (the request's own point 5, "if a mask URL fails to load, report it," checked
+  proactively rather than waiting to find out after the fact).
+- Full page-head CSS rewritten (not appended blindly) to also correct its own prior comment block, which
+  had described the now-superseded simplification — stale documentation would have been worse than none.
+
+**Verification — data level only, same gap as §460, stated again plainly:**
+- Confirmed via fresh queries: all 10 icon divs have zero children (no `<img>`, nothing nested) and carry
+  exactly one class each (`sa-ic-1` through `sa-ic-10`, in card order); all 10 cards still carry exactly
+  one of the 3 background-color classes; `sa-area-icon`'s stored style has no `background-color` or
+  padding properties left; the head custom code was written and echoed back correctly.
+- **NOT verified, and cannot be from this environment right now:** actual computed `background-color` of
+  `.sa-area-icon` in a real browser, actual resolved `mask-image`, actual pixel rendering vs. the layout
+  guide at 1440/900/375, and whether cross-origin `mask-image: url(...)` to the S3 asset host renders
+  without issue in real browsers (the URL itself loads fine per the `curl` check above; CSS masking
+  specifically can have its own cross-origin/CORS behavior in some browsers that a plain `curl` 200 does
+  not rule out). **This is the same, already-flagged verification gap as §460** — the Designer-canvas
+  snapshot tool was down as of that entry and the page remains unpublished per the user's own earlier
+  "Do not publish" instruction, repeated again in this exact request. No `publish_site` call was made.
+
+**Status: icon architecture rebuilt per the literal request, with one documented, reasoned class-combo
+substitution. Awaiting either a working Designer snapshot, permission to publish, or the user's own
+visual check to close the remaining computed-style/screenshot verification gap.**
