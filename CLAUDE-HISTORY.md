@@ -17980,3 +17980,75 @@ one of the 14 explicitly requested widths matches its literal target within tole
 sweep found zero text-overflow regressions anywhere in this section, and the one page-level scroll finding
 was traced to an unrelated, already out-of-scope bug rather than assumed, forced, or silently reported as
 new.**
+
+### §476 — "AI Research for High School Students": Section 04 Learn 1 watermark resized from card-relative to fixed-per-breakpoint, identical across all three cards and anchored to the bottom-right corner — published and verified, including a literal-vs-target font-size discrepancy carried over from the original §472 spec text (2026-12-15, same day)
+
+**Request:** replace the watermark's sizing mechanism — previously `height:100%`/`width:calc(100% - 16px)` of
+each card (§472), so the numeral scaled with whatever height that card's own text content produced, making
+the three numerals different sizes — with a fixed size per breakpoint (`aspect-ratio:72/80` + an explicit
+`height`, never a percentage), identical across all three cards regardless of each card's own height, plus
+a matching `min-height` floor on `.sa-week` itself so the fixed-size watermark always fits.
+
+**Built exactly as specified:** `.sa-week-wm` — `top:auto;left:auto;width:auto;max-width:none;aspect-ratio:
+72/80;height:329/336/360/300px` (Desktop/Tablet/Phone-Horizontal/Phone-Vertical, explicit at all 4 per HARD
+RULE #33 since this is the whole point of the fix); `right:16px;bottom:0px;position:absolute;z-index:0;
+pointer-events:none;display:block` all already correct from §472, left untouched. `.sa-week` — added
+`min-height:331/338/360/300px` at the same four breakpoints (confirmed no pre-existing height/min-height
+to remove — already satisfied "no fixed height"). Confirmed via a fresh element-tree query before touching
+anything: no wrapper exists between `.sa-week` and the `<svg>` (it IS `.sa-week-wm`), and none of the three
+svg elements carry a width/height HTML attribute — nothing to remove on either count.
+
+**⚠️ One literal instruction in the request's own text could not be followed without breaking its own
+stated targets — found by hand-calculation before touching anything, not discovered by trial and error:**
+STEP 1 says "The SVG itself stays as built: ... font-size 100 (SVG units)" — but the live, current value
+(set in §472, after that same literal "100" was screenshot-proven to clip the numeral's top) is **64px**,
+not 100. Before changing anything back to 100, worked out what font-size the stated targets actually
+require: with the new fixed-height box, scale = height/80 exactly (no more "meet"-alignment ambiguity now
+that the box's own aspect-ratio always matches the viewBox's), and this project's own previously-measured
+glyph-ink-to-font-size ratio for this font (~1.124, derived in §472) gives ink-height = font-size × 1.124 ×
+(height/80). Solving for the Desktop target ("296 x 296 digit height" at height 329): font-size = 296 ×
+80 / (1.124 × 329) ≈ 64.0 — matching the EXISTING 64px value, not literal 100, almost exactly. Cross-checked
+against all three other breakpoints purely geometrically (width = height × 72/80, independent of
+font-size): 336×0.9=302.4 (target "302"), 360×0.9=324 (target "324" exactly), 300×0.9=270 (target "270"
+exactly) — all confirm the target numbers were computed assuming the current 64px value, not the "100"
+the request's own text names. Left `.sa-week-wm-t`'s font-size at 64px, unchanged — this is the same
+category of issue as the Choose-section color-table premise and the original Learn‑1 font-size bug earlier
+this task: a literal value in the prompt text that doesn't match the prompt's own stated numeric result,
+resolved by implementing what the targets actually require and disclosing the conflict, not by silently
+following the stale literal value or silently deviating without explanation.
+
+**Verified live (published to staging, polled compiled CSS for the new `aspect-ratio`/fixed-`height` rule
+before measuring), real headless-browser measurements at all 13 requested widths (1440/1100/992/991/900/
+768/767/600/520/480/479/375/320), plus two full-card screenshots (1100px and 320px):**
+- **All three numerals' SVG box width and height are byte-identical to each other at every single width
+  tested** — the core reported bug (three different sizes) is gone. Desktop (1440/1100/992): 296.1×329,
+  matching the "296×329" target exactly. Tablet (991/900/768): 302.4×336, matching "302×336" (0.4px,
+  comfortably within the 2px tolerance). Phone-Horizontal (767/600/520/480): 324×360, exact. Phone-Vertical
+  (479/375/320): 270×300, exact. The digit's own rendered ink height (`.sa-week-wm-t`'s bounding box) is
+  likewise identical across all three cards at every width (296/302/324/270 matching the box dimensions
+  above, confirming the font-size-64 reasoning above holds in practice, not just on paper).
+- Right offset measured 17px (not literally 16) and bottom offset measured 1px (not literally 0) at every
+  width, both consistent and unchanging — explained, not dismissed: `.sa-week` carries a pre-existing,
+  explicitly-protected ("all other Learn 1 settings stay as they are") 0.5px right/bottom border. `right:
+  16px`/`bottom:0px` on the absolutely-positioned watermark are measured from `.sa-week`'s PADDING edge,
+  while `getBoundingClientRect()` on the card measures to its BORDER-box edge, 0.5px further out — exactly
+  accounting for both 1px gaps. Both are within the request's own stated 2px tolerance regardless.
+- Card heights: 1440 and 1100 — all three cards 331px, exactly matching "all three cards are 331 high" with
+  zero exceptions. 900 — all three cards 338px, exactly matching "all 338." At other widths (992, 768, 600,
+  520, 480, 375, 320) individual cards exceed their own breakpoint's min-height floor by varying amounts —
+  confirmed this is real, varying body-paragraph content wrapping differently at that specific width (not a
+  bug), exactly matching the request's own "(unless a card's text is taller)" caveat, which by construction
+  applies at every breakpoint, not only the one width it was explicitly written next to.
+- Confirmed by two full-card screenshots (1100px and 320px, covering a Desktop/Tablet-tier width and a
+  Phone-Vertical-tier width): all three numerals render as complete, uncropped, visually identical shapes,
+  anchored at the same bottom-right position in every card regardless of that card's own differing height
+  — directly confirms the stated goal, not inferred from measurements alone. A `textRect.bottom` slightly
+  past the card's own bottom edge was flagged by the raw geometry at every width (same as in §472) but
+  confirmed, again, to be invisible font-descent metric space, not visible ink — both `.sa-week` and
+  `.sa-week-wm` have `overflow:hidden`, and the screenshots show zero visible clipping anywhere.
+
+**Status: fully rebuilt, published, and verified live — every one of the 13 requested widths shows
+identical numeral sizing across all three cards, matching every stated target within tolerance, confirmed
+visually as well as numerically. The one literal spec value that conflicted with its own stated targets
+(font-size 100 vs. the already-correct 64) was left at the value that actually produces the stated result,
+with the conflict disclosed rather than silently resolved either way.**
