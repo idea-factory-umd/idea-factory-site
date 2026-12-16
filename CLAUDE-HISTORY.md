@@ -18236,3 +18236,89 @@ row-mode width** (480/479/520/600/767/992/1100/1240/1440, both tiles): minimum 1
 **Status: done, published, and verified live on both tiles at all 14 widths — every real change was
 exactly the 5 settings + 1 head-CSS edit disclosed before any write, nothing else on the block was
 touched, and all pre-existing-correct values were independently re-confirmed unchanged.**
+
+### §480 — "AI Research for High School Students": Section 01 Hero H1 two-line auto-fit (.sa-hero-h1-l1 / .sa-hero-h1-l2) — built, then a real bug found during verification (an `!important` CSS rule silently blocking the footer script entirely) and fixed, re-verified (2026-12-16)
+
+**Request:** make the H1 ("Summer Academy for" / "AI and Research") always render as exactly two
+unwrapped lines, each sized so its text spans the full content width of `.sa-hero-text` (so both lines
+end flush with the same right edge), via three required layers: Designer styles (so the canvas also
+shows unwrapped lines), a page-head CSS container-query fallback, and a footer-script exact-fit pass
+(Range-measured text width, 4-pass convergence, a 0.999 safety multiply if still over). Explicit
+precondition: report every current value about to change, before changing it.
+
+**Before-state audit (per HARD RULE #19):** the spec's assumed class names (`.sa-hero-line`,
+`.sa-hero-line-1/-2`) don't exist — a fresh `query_elements` found no shared base class at all; each line
+already has its own standalone class, `.sa-hero-h1-l1` (white) and `.sa-hero-h1-l2` (gold), with no
+common parent to combo through. `.sa-page` (the page wrapper) and `.sa-hero-text` matched as literally
+named. Reported the full before-table to the user before any write: both lines lacked `white-space`
+entirely and carried differing, non-`-0.03em` `letter-spacing` at every breakpoint; `.sa-hero-h1` lacked
+`font-weight`/`margin`; `.sa-hero-text` lacked `min-width` at every breakpoint. Two disclosed judgment
+calls: (1) the spec's block A puts `letter-spacing:-0.03em` only on the parent `.sa-hero-h1`, but the
+children already carry their own overriding, varying letter-spacing — setting it only on the parent would
+satisfy the literal instruction while leaving Rule 4's actual visual requirement false, so it was set on
+both the parent (as literally instructed) and explicitly on both children at all 4 breakpoints. (2) "each
+breakpoint's default canvas width" isn't a queryable value — used Webflow's well-documented fixed
+Tablet/Mobile-Landscape/Mobile-Portrait canvas widths (991/767/479, matching this task's own VERIFY pairs)
+and 1920 for Desktop (the one unpaired top-of-list VERIFY number, the only non-arbitrary candidate).
+
+**Built:** all three layers. Designer: `white-space:nowrap` + `letter-spacing:-0.03em` + a static
+canvas-fallback `font-size` (178.1/89.6/69.9/41.3px for line 1, 233.9/117.6/91.8/54.2px for line 2, across
+main/medium/small/tiny) on both line classes; `letter-spacing:-0.03em` + `font-weight:800` +
+`margin:0` (longhand) on `.sa-hero-h1`; `min-width:0px` at all 4 breakpoints on `.sa-hero-text`. Head CSS:
+`.sa-hero-text{container-type:inline-size}` + `.sa-hero-h1-l1{font-size:calc(100cqw/10.06)}` +
+`.sa-hero-h1-l2{font-size:calc(100cqw/7.66)}`. Footer JS: new `fitHero()` function (self-contained, no
+changes to the existing `fitExplore()`), wired into the shared `fit()`/`run()` dispatch so it inherits the
+existing resize/load/fonts.ready triggers, plus a new `setTimeout(run, 400)` for the fourth required
+trigger. Corrected a stale header comment that claimed "Hero line fit ... deliberately built as pure CSS"
+(no longer true once `fitHero()` existed).
+
+**A real bug found during first-pass verification, not shipped silently:** the first live measurement
+sweep (12 widths) showed every single line's rendered text width landing at a suspiciously consistent
+~98.2% of the text box's content width — never within even 4px of flush, let alone the required 1px,
+at every width, both lines, with zero pattern tied to breakpoint. Investigated rather than reported as
+"close enough": the head-CSS fallback rules had `!important` (matching the convention of every other fluid
+rule already on this page) — but `!important` on a stylesheet rule always beats a plain inline style,
+regardless of specificity or document order, so the footer script's `line.style.fontSize` was being
+computed correctly every time and then silently overridden by the browser back to the CSS formula's own
+value. Confirmed by back-computing: the measured font-sizes matched `containerContentWidth/10.06` and
+`/7.66` almost exactly, not anything the 4-pass convergence loop would produce. **Fix: removed
+`!important` from only these two rules** (every other fluid rule on the page keeps it, since none of them
+has a competing inline-style writer) — confirmed via the live page's own HTML byte order that the head-CSS
+block still sits after the compiled Designer stylesheet in the document, so plain source-order alone is
+enough to beat the native Designer value without `!important`, while leaving the inline style (now
+unopposed) free to win once the script runs. Updated the block's comment to explain why this is the one
+exception in the file.
+
+**Verified live** (published to staging twice — once for the initial build, once for the `!important`
+fix — confirmed each time via the live page's raw HTML, not the compiled "shared" stylesheet, since
+page-level freeform head/footer code is inlined directly into the page and never appears in the external
+compiled CSS file; this distinction cost one failed polling attempt against the wrong artifact before
+being caught). Real headless-browser measurements at all 12 requested widths — 1920, 1440, 1100, 992,
+991, 768, 767, 600, 480, 479, 375, 320 — reading each line's Range-measured text width, the text-box
+content width, computed font-size, and rendered line count:
+
+| Width | content width | L1 text width (Δ) | L1 font-size | L2 text width (Δ) | L2 font-size | Lines (L1/L2) |
+|---|---|---|---|---|---|---|
+| 1920 | 986 | 985.98 (0.02) | 99.78px | 986.00 (0.00) | 132.95px | 1/1 |
+| 1440 | 722 | 721.92 (0.08) | 73.07px | 722.00 (0.00) | 97.35px | 1/1 |
+| 1100 | 535 | 534.45 (0.55) | 54.09px | 534.95 (0.05) | 72.15px | 1/1 |
+| 992 | 475 | 474.84 (0.16) | 48.07px | 474.58 (0.42) | 63.99px | 1/1 |
+| 991 | 496 | 496.00 (0.00) | 50.20px | 495.44 (0.56) | 66.81px | 1/1 |
+| 768 | 373 | 372.47 (0.53) | 37.71px | 372.94 (0.06) | 50.29px | 1/1 |
+| 767 | 703 | 702.92 (0.08) | 71.14px | 703.00 (0.00) | 94.79px | 1/1 |
+| 600 | 536 | 536.00 (0.00) | 54.24px | 536.00 (0.00) | 72.28px | 1/1 |
+| 480 | 416 | 415.55 (0.45) | 42.06px | 415.58 (0.42) | 56.04px | 1/1 |
+| 479 | 415 | 414.94 (0.06) | 41.99px | 415.00 (0.00) | 55.96px | 1/1 |
+| 375 | 311 | 311.00 (0.00) | 31.48px | 310.58 (0.42) | 41.89px | 1/1 |
+| 320 | 256 | 255.73 (0.27) | 25.88px | 256.00 (0.00) | 34.54px | 1/1 |
+
+Every width, both lines: within the required 1px tolerance (max deviation 0.56px, at 991/L2); exactly 1
+rendered line every time (confirmed via distinct-top counting on the Range's client rects, not inferred
+from `white-space:nowrap` alone); line 2's font-size is larger than line 1's at every width, as the
+different 10.06/7.66 ratios imply. Zero console errors at any of the 12 widths, confirmed via both
+`pageerror` and console `error`-level listeners. The footer script's presence on the published page and
+the `.sa-page` wrapper class were both confirmed directly from the live HTML.
+
+**Status: done, published, and verified live at all 12 widths — including a real bug caught mid-task by
+the verification step itself (not shipped, not glossed over), root-caused, fixed, and re-verified before
+reporting complete.**
