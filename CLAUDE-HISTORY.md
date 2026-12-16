@@ -18894,3 +18894,24 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 **Regression:** full page-wide diff against the established baseline: **zero differences.**
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+
+---
+
+### §492 (2026-12-16) — Discover heading pop: reverted the slow fade ("creepy-slow"), made the pop quick/crisp, lengthened the pause between words, reduced grow further (refinement of §491, same day)
+
+**Feedback:** §491's softening (0.9s `ease-in-out`, scale 1.035, 400ms stagger) read as "creepy-slow." User asked to revert, then apply longer delays between words and less grow — i.e. the per-word pop itself needed to be quick again, while the GAP between each word's turn should get longer, not shorter, and the grow amount should shrink further still.
+
+**Fix, same embed:**
+- Scale peak reduced from `1.035` to `1.025` ("less grow," continuing past both §489's `1.08` and §491's `1.035`).
+- Animation duration cut from `.9s` to `.35s` — a quick, crisp pop rather than a lingering fade (directly addresses "creepy-slow").
+- Easing changed from `ease-in-out` to `ease-out` (fast start, gentle settle — reads snappier at a short duration than `ease-in-out`'s symmetric ease).
+- Per-word stagger (`gap`) increased from `400` to `550` — each word's pop is now brief, separated by a noticeably longer pause before the next one's turn, rather than a slow continuous motion.
+- Trigger-gating logic (must-scroll + third-word-in-view AND-gate) untouched.
+
+**Verify, against the real live page, same realistic scroll-down scenario as §490/§491:** a first measurement pass came back showing the OLD §491 values (duration ~900ms, scale ratio 1.035) despite the stored settings and a fresh `page.goto` raw-HTML fetch both already confirming the new code (`scale(1.025)`, `.35s ease-out`, `gap=550`) was being served — a transient CDN-edge staleness on the staging subdomain shortly after publish (consistent with the project's own documented lesson that `publish_site` is asynchronous and can serve a stale edge copy for a short window). Diagnosed via a direct raw-HTML fetch showing the correct new source, then re-ran the measurement: confirmed clean — all three words' peak width ratio ~1.024–1.025 (matching the new scale), each word's `sa-super-popping` duration ~350–360ms (matching the new `.35s`), stagger between words' starts ~551–552ms (matching the new `550`). Settles back to the exact 774.625px baseline every time, colors unaffected (Investigate red throughout), zero console errors.
+
+**Regression:** full page-wide diff against the established baseline: **zero differences.**
+
+**Lesson for future verification on this page:** when a measurement immediately after a publish doesn't match the just-written values, don't assume the new code is wrong — re-fetch the raw live HTML directly first to confirm what's actually being served before concluding anything, then re-measure; a single stale CDN-edge read is possible even when the stored settings and a near-simultaneous raw fetch both show the correct new content.
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
