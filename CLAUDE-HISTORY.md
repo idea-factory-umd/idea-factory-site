@@ -18831,3 +18831,27 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 **Regression:** full page-wide diff (Explore title font-size, Learn 1 card heights, Choose card heights, Designed For photo square, Discover heading font-size, both "two ways" tiles' column widths, Program Details cell heights, across 8 widths) against the established baseline: **zero differences.**
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+
+---
+
+### §489 (2026-12-16) — Discover heading: hover-reveal replaced with an automatic, scroll-triggered word "pop" (user correction, same day as §488)
+
+**Why §488 was wrong:** the hover/touchstart-triggered reveal ported from the shared hero module doesn't work on this heading because, per the user, "you already see most of it on load" — this section sits well below the fold and most visitors scroll past it without ever hovering precisely over the heading, so the black→red reveal would frequently never fire, leaving "Investigate." permanently black for most visitors. User's correction: drop that mechanism; instead each word should briefly, subtly "pop" (grow then shrink back to its set size), and "Investigate starts and stays red" — i.e. no color transition/reveal logic at all, just plain static red from first paint, exactly as it originally was before §488 touched it.
+
+**Reverted (§488's styling):** removed the `sa-super-lit` combo class entirely; `.sa-super-wred`'s `color` set back to `#e21833` (static, unconditional — its original pre-§488 value); the `transition-property`/`-duration`/`-timing-function`/`-delay` longhand added to `.sa-super-wblack`/`.sa-super-wred` for the old opacity/color-reveal mechanism removed from both (no longer needed — the pop uses a CSS `animation`, not a property `transition`).
+
+**New mechanism — same page-scoped `HtmlEmbed` (`.sa-disc-sec`'s child, id unchanged from §488), code fully replaced:**
+- CSS: `@keyframes sa-super-pop{0%{transform:scale(1)}45%{transform:scale(1.08)}100%{transform:scale(1)}}` with `transform-origin:center` on both word classes, applied via a `sa-super-popping` class (`animation:sa-super-pop .5s cubic-bezier(.34,1.56,.64,1)`) — a quick, subtly bouncy grow-and-settle, not a dramatic one. `prefers-reduced-motion:reduce` sets `animation:none` on the same selector as a CSS-level failsafe.
+- JS: guarded once-per-load (`h2.__saSuperPop`), skips entirely under `prefers-reduced-motion:reduce` (no IntersectionObserver even created), otherwise creates an `IntersectionObserver` (`threshold:0.3`) on `.sa-super` that — the first time the heading is ~30% visible — runs a staggered sequence (`idx*150ms`) adding `sa-super-popping` to each word in turn, removing it again on `animationend` for cleanliness, then disconnects the observer (one-shot, never replays on a later scroll back into view). This is a one-shot trigger, not a continuous per-frame measurement, so it does not need `ifScrollEngine` registration or a separate proximity gate per HARD RULE #28's own stated scope (that rule targets effects that re-measure on every scroll tick; an `IntersectionObserver` callback that fires once and disconnects is the exact building block HARD RULE #28 itself prescribes elsewhere, not the problem it targets). Embed's `data-note` attribute updated to describe the new mechanism instead of the abandoned one.
+
+**Verify, against the real live published page, with a genuinely off-screen-to-in-view scroll (not a same-position check — the first verification attempt wrongly used a tall viewport where the heading was already on-screen at load, making the pop appear not to fire; corrected by re-testing with a short 500px-tall viewport so the heading was confirmed off-screen first):**
+- Before any scroll: section confirmed off-screen (`rect.top` beyond `innerHeight`); "Investigate." already `rgb(226,24,51)` (`#e21833`) and the other two already black — confirms "starts and stays red," zero dependency on any trigger.
+- Real bounding-box measurement (not computed-style alone, per the standing discipline that `transform` must be proven via actual rendered geometry): each word's width measurably grew to ~1.087× its baseline (matching the intended `scale(1.08)`) then returned to the exact original width (774.625px, byte-identical before/after) — confirms the pop genuinely renders and leaves no residual size change. Stagger confirmed clean: words' `sa-super-popping` class appeared at 83ms/234ms/379ms (≈150ms apart, matching the intended stagger, variance from polling granularity).
+- Scrolling away and back afterward: no replay (`popping:false` on all three, widths at baseline) — one-shot confirmed under a real multi-action sequence, not just a fresh load.
+- Reduced-motion context: `sa-super-popping` never appears, colors still correct (red/black/black) — confirmed via a real Playwright `reducedMotion:'reduce'` context.
+- Designer-canvas snapshot of `.sa-super`: matches the user's own reference screenshot exactly — black/red/black, native, editable.
+- Console errors: 0, across every test.
+
+**Regression:** full page-wide diff (Explore title font-size, Learn 1 card heights, Choose card heights, Designed For photo square, Discover heading font-size, both "two ways" tiles' column widths, Program Details cell heights, across 8 widths) against the established baseline: **zero differences.**
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
