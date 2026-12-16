@@ -18992,8 +18992,6 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 
-### §496 (2026-12-16) — AI Research for High School Students: Choose/Certificate/Faculty responsive stacking corrected to the right breakpoint each
-
 ### §497 (2026-12-16) — AI Research for High School Students: zoom-on-scroll added to the new VR-headset photo band (§494)
 
 **The request:** add a "zoom on scroll" to the photo band section — the user specified it should match an effect that exists on an Idea Factory Homepage section (noting other effects exist there too — only the zoom-on-scroll one was wanted here).
@@ -19030,7 +19028,7 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 
-Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+### §496 (2026-12-16) — AI Research for High School Students: Choose/Certificate/Faculty responsive stacking corrected to the right breakpoint each
 
 **The report:** "Responsive stacking is off" on three sections — Choose Your Summer Research Experience and Earn a University of Maryland Certificate of Completion must stack to one column at Phone-Horizontal (≤767); Learn From University Faculty must stack too, but at Phone-Vertical (≤479) instead. This directly supersedes §495's own conclusion that Faculty "never stacks" and treated that as an acceptable existing quirk — the user has now explicitly said that is a bug, not a quirk, and asked for it to be fixed like the other two.
 
@@ -19053,5 +19051,15 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 - Designer-canvas snapshot attempted on the Choose row element — failed again (`{"status":false}`), same as every attempt this session; disclosed rather than skipped, real-browser measurement is the evidence of record.
 
 **Regression:** Hero photo ratio (exactly 1.0, still square), Designed For's photo ratio (exactly 1.4995 ≈ 1600/1067, still correct), Learn 2 (`display:none`, still hidden), the new photo band's ratio (exactly 1.5 ≈ 2576/1718, still correct) — all re-measured at 375px, all unchanged from their already-verified state in §493/§494.
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+
+### §499 (2026-12-16) — AI Research for High School Students: photo band zoom — hold on scroll-up, reset only once fully scrolled back past the band (correction to §498, same day)
+
+**The correction:** §498 made the zoom fully bidirectional — scrolling back up decreased it continuously, retracing the same values it had on the way down. User's own words: "DON'T show the 'reverse zoom' on the way scrolling BACK UP. just leave it at the size it ended at while enacted. THEN if one were to go back beyond that point up on the page and go back down again, the regular scroll effect would begin again as the first time."
+
+**Fix:** reintroduced a peak-ratchet on top of §498's continuous full-transit mapping (rather than reverting to §497's narrow early-plateau version) — the best of both: `peak` tracks the highest `p` reached so far and drives the displayed scale; `p` itself (still computed exactly as in §498, continuously across the whole transit) is only ever used to *advance* `peak` forward, never to pull it back down. Scrolling down for the first time: `p` is always increasing, so `peak` tracks it exactly — identical continuous behavior to §498, no regression. Scrolling back up: `p` decreases below `peak`, so `peak` (and therefore the displayed scale) simply stays where it was — "leave it at the size it ended at." Reset condition — matching the original Home `stage-parallax` module's own re-arm logic, now applied to the new full-transit mapping instead of the old narrow one: `peak` resets to 0 once the band's top reaches or exceeds the viewport height (`top>=vh`), i.e. the band has been scrolled all the way back below the viewport again, genuinely out of view — "beyond that point." The proximity-gated `IntersectionObserver`'s generous `rootMargin:'100% 0px'` window means this reset condition is still reachable while `near` is true (confirmed: the reset check runs inside `write()`, which only executes when a non-null `read()` was returned), so the reset isn't silently skipped once the element leaves the strict viewport.
+
+**Verify**, against the real live published page, a sequence exercising exactly the behavior described: scrolled forward to 30% of the band's transit (scale 1.048) then 60% (scale 1.096, both matching §498's continuous linear mapping exactly — confirms no regression); scrolled back UP to 30% and then further to 10% — scale **stayed at 1.096 both times** (held, did not reverse); scrolled all the way back to the page top, with the band fully below the viewport again — scale **reset to 1.000**; scrolled back down to 30% again — scale showed the **fresh** continuous value (1.048, not the stale held 1.096), and continuing to 60% again showed 1.096 — confirming the effect genuinely "begins again as the first time" once re-armed. Console errors: 0. Overflow re-checked clean at 1440/767/375 (full-page scroll-through forced first).
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
