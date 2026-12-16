@@ -1081,6 +1081,34 @@
 > - This is a PERMANENT correction across sessions, same standing as HARD RULES #1–#34 — keep this
 >   banner intact and pass it on.
 
+> ## 🚫 #36 HARD RULE — A NEW MESSAGE MID-TASK IS NOT AUTOMATIC PERMISSION TO DROP THE TASK ALREADY IN PROGRESS. SURFACE THE CONFLICT AND ASK WHICH ONE COMES FIRST — NEVER SILENTLY SWITCH (2026‑12‑16 — user, extremely forceful: "DON'T EVER DO THAT AGAIN. EVER.")
+> **What happened:** a 5-item scroll-jank refactor (footer script + head CSS) was underway — read-only
+> investigation done, no writes yet — when the user sent a separate, fully-specified, self-contained task
+> (the Hero Designer-canvas font-size/padding recalibration). That new message was silently treated as
+> replacing the in-progress task instead of being flagged as a second, competing task needing a priority
+> decision. Nothing was lost (no writes had been made to the first task, so it was fully intact and
+> resumable) — but the SWITCH ITSELF was never surfaced to the user, who only learned about it later when
+> asking "are you done with everything I've given you" and getting a status report they didn't expect.
+> **User's own words, verbatim, after being asked "who authorized you to abandon tasks and not finish
+> them": "DON'T EVER DO THAT AGAIN. EVER."**
+> - **THE RULE, absolute, going forward: when a new message arrives while a task is still open/
+>   in-progress, and the new message is a separate, self-contained task rather than a correction or
+>   amendment to the task already underway, STOP and say so explicitly before proceeding** — state that
+>   an earlier task is still open, and ask (or let the user's own next words make clear) which one takes
+>   priority. **Never silently drop, pause, or de-prioritize an open task just because a new one arrived
+>   — that priority call belongs to the user, not to an unstated default of "newest message wins."**
+> - **This is not the same failure HARD RULE #35 covers** (acting on a question as if it were
+>   authorization) — this is the mirror case: an actual new INSTRUCTION arriving mid-task is real
+>   authorization for THAT new instruction, but it is never, by itself, authorization to silently treat
+>   the PRIOR task as abandoned. Both tasks remain live and owed until the user says otherwise; the only
+>   thing that changes is which one gets worked on first, and that choice must be surfaced, not assumed.
+> - **Practically:** before starting work on a new request that arrived while something else was open,
+>   name the open task out loud in the same reply ("I have X still in progress — pausing it to do this
+>   first" or "finishing X, then Y"), so the user always has an accurate, current picture of what's
+>   queued, what's paused, and what's actually been dropped (ideally nothing, ever, without being told).
+> - This is a PERMANENT correction across sessions, same standing as HARD RULES #1–#35 — keep this
+>   banner intact and pass it on.
+
 > **What this file is:** the durable, running record of every structural decision, convention,
 > ID, and piece of work for the UMD **Idea Factory** Webflow build. It exists so that a brand‑new
 > session can resume with **zero loss of context**. The scratchpad (`/tmp/...`) is ephemeral and is
