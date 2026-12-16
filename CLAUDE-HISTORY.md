@@ -18377,3 +18377,101 @@ Both lines within ~1px of the content box at every width, exactly 1 line each, z
 published page re-verified undamaged by the padding change. Designer-canvas visual render itself could
 not be confirmed this session — snapshot tool down, stated plainly rather than claimed. Re-run
 `element_snapshot_tool` on this page once it reconnects to close out the one remaining check.**
+
+### §482 — "AI Research for High School Students": scroll-jank fix — footer script rewritten, fitHero deleted in favor of a calibrated CSS-only hero fit, Explore's resize trigger made width-only + debounced (2026-12-16, same day)
+
+**Request:** fix choppy scrolling, root-caused to the footer script running its full `fit()` on every
+window `resize` event (which mobile browsers fire while scrolling as the address bar shows/hides),
+clearing/re-setting/measuring layout on every tick, plus a `ResizeObserver` on `.sb-for-l`. Five items,
+each requiring the CSS replacement confirmed equivalent to the JS BEFORE deleting that JS: (1) Designed
+For photo as a pure-CSS 1:1 square, delete `fitFor()`/its `ResizeObserver`; (2) Learn 1 equal-height
+cards via CSS Grid, delete week-card min-height JS; (3) Choose equal card/head heights + bottom-pinned
+foot via CSS, delete `.sb-card-h` min-height JS; (4) Hero fit via a calibrated CSS formula, delete
+`fitHero()`; (5) Explore header kept as the only JS, rewritten to trigger on load/fonts.ready/width-only
+resize (debounced 150ms) — no ResizeObserver, no scroll listener, no 400ms timer.
+
+**Investigation found items 1–3's described JS doesn't exist on this page at all** — no `fitFor`,
+no `ResizeObserver` on `.sb-for-l`/`.sb-for-ph`, no week-card or Choose-head min-height JS anywhere
+(confirmed via a full raw-HTML text search of the live page: zero `fitFor` occurrences; via
+`get_page_scripts`: 404, no registered scripts; via `query_elements` type:"HtmlEmbed": only 2 embeds
+exist, one unlabeled, one explicitly marked as the unrelated HARD RULE #31 anchor-landing fix). The
+task's own assumed class names were also off (`.sb-for-l`/`.sb-for-r`/`.sb-ph-for` vs. the real
+`.sb-for-l`/`.sb-for-ph`/`.sb-for-ph-frame`/`.sb-for-ph-img`; `.sb-cards`/`.sb-card-h` vs. the real
+`.sa-cards`/`.sa-card-h-red`/`.sa-card-h-blk`). Querying every real class's full stored properties found
+**items 1, 2, and 3 were already fully CSS-only and already matched every literal target in the
+request** (Designed For: `.sb-for-l` flex 7:1:0, `.sb-for-ph` flex 5:1:0/max-width 410px/align-self
+flex-start, `.sb-for-ph-frame` width 100%/aspect-ratio 1/1, `.sb-for-ph-img` object-fit:cover with no
+inline width; Learn 1: `.sa-weeks` display:grid/grid-auto-rows:1fr/20px gap, `.sa-week` with zero
+height/min-height/aspect-ratio properties; Choose: `.sa-cards` flex/align-items:stretch, both card
+classes flex-direction:column, `.sa-card-foot` margin-top:auto, `.sa-card-t`'s min-height:3em already
+living in head CSS, not Designer styles) — almost certainly because an earlier round of this page's own
+build history (§474/§477/§473) had already converted these three features to pure CSS before this
+request was written. **Zero Designer-style changes were made for items 1–3** — disclosed to the user in
+full before touching anything, per the request's own "list current values before changing" requirement.
+
+**Items 4 and 5 did need real changes, done in the request's own required order — confirm CSS matches
+the JS, THEN delete the JS:**
+- **Item 4 (Hero):** calibrated the two font-size divisors empirically rather than trusting the nominal
+  "10.06"/"7.66" figures — set a fixed, controlled `font-size` directly on each line (bypassing any
+  formula) and measured its actual rendered text width via Range at 4 widely-spaced widths (320/600/
+  1100/1920px); the resulting ratio (text width ÷ font size) was identical to 6+ significant figures at
+  every width tested (9.883046875 / 7.41703125, rounded to 9.88305 / 7.41703 for the CSS), confirming a
+  single constant works everywhere because letter-spacing is in `em` units and therefore scales linearly
+  with font-size too. **Step A:** published the head CSS with the calibrated divisors and `!important`
+  added (safe now only because nothing else still writes an inline font-size to fight it) while
+  `fitHero()` was still present in the footer script — confirmed the result matched the old JS-driven fit
+  within the same ~0.5px tolerance at 1440/991/767/478 before touching the script at all, proving the CSS
+  alone (with `fitHero()` now inert) reproduces what the JS used to do. **Step B:** only then deleted
+  `fitHero()` from the footer script.
+- **Item 5 (Explore):** kept `fitExplore()`'s own read-then-write logic completely unchanged (it already
+  measures all elements via Range before writing any `.style.flex`, in that order, every pass). Replaced
+  its trigger: removed the raw `resize` listener, the `ResizeObserver` on `.sa-exp-head`, the `fit()`
+  dispatcher, the rAF-batched `run()`/`scheduled` wrapper, and the `setTimeout(run, 400)` entirely.
+  Added a plain `window.innerWidth`-comparison resize handler that no-ops on a height-only change (the
+  exact mobile-scroll-jank trigger) and otherwise debounces 150ms before re-running `fitExplore()`; kept
+  `load` and `document.fonts.ready` triggers as direct calls.
+
+**A verification false alarm caught before being reported as a bug:** a first-pass grep for "fitHero"/
+"ResizeObserver" on the live published HTML after the footer-script rewrite found both strings still
+present — investigated before assuming the delete had failed, and both turned out to be purely inside
+this round's own new explanatory comments (`"...removed fitHero() as part of a scroll-jank cleanup"`,
+`"...no ResizeObserver, no scroll listener..."`), not any surviving executable code. Confirmed via a
+precise check for `function fitHero`, `new ResizeObserver(`, and `setTimeout(run, 400)` specifically —
+all three genuinely absent; `debounceTimer`/`lastWidth` (the new mechanism) and the calibrated CSS
+divisors genuinely present.
+
+**Verified live, published to staging (two ordered publishes, per the request's own sequencing
+requirement):**
+- **(a) Console:** zero errors at any of the 9 widths tested (1920/1440/1100/992/768/600/479/375/320),
+  confirmed via both `pageerror` and console `error`-level listeners.
+- **(b) Run-count test at 375px:** installed a `MutationObserver` on the two Explore target elements'
+  `style` attribute (the only thing `fitExplore()`'s write phase ever touches) as an unambiguous proxy
+  for "did the fit function's write phase execute." A genuine width change (375→390px) triggered 4
+  mutation records after the 150ms debounce (positive control, confirming the observer and the resize
+  path both work). A simulated sequence of 10 height-only viewport changes (800→600→800px, 40px steps,
+  width held at 375 throughout) plus 3 scroll-wheel events produced **0** mutation records — exactly the
+  required result, and the positive control rules out a silently-broken observer explaining a false
+  negative.
+- **(c) Full 9-width sweep, all 5 sections, real browser:**
+  - **Hero:** both lines land within ~0.6px of the text-box content width at every width, both always
+    exactly 1 rendered line (e.g. 1920: content 986 vs. L1 985.53/L2 985.53; 320: content 256 vs. L1
+    255.88/L2 255.89).
+  - **Explore:** title/label box width tracks their own text width within <1px at every width (e.g. 992:
+    title box 500 vs. text 499.19; tag box 136 vs. text 135.39) — the hairline hugs both as required.
+  - **Learn 1:** all 3 week cards byte-identical height AND byte-identical watermark height at every
+    single width (e.g. 600: all three cards 449.61px, all three watermarks 72.03px) — zero regression
+    from the CSS-grid mechanism already in place.
+  - **Choose:** both cards equal height and equal bottom Y-coordinate at every width ≥600px where they
+    sit side-by-side (e.g. 1440: both cards 1242.47px, both bottoms at 7922.41); at 320/375/479 the two
+    cards naturally differ (each wraps onto its own row at that width, so `align-items:stretch` — the
+    one CSS mechanism the request specified — has nothing to equalize, which is the correct, expected
+    behavior of that exact mechanism, not a regression).
+  - **Designed For:** the photo frame measures exactly width == height at every single width tested,
+    including the `max-width:410px` cap holding flat at 1100/1440/1920 (410×410 all three).
+
+**Status: done. Items 1–3 required zero changes (already pure CSS, confirmed before touching anything);
+items 4–5 were rebuilt in the requested order (CSS confirmed equivalent, then JS deleted); the footer
+script now contains exactly one job (Explore's fit, width-only debounced trigger); console clean; the
+run-count claim empirically proven (0 during height-only resize + scroll, with a positive control
+proving the test itself is sound); all 5 sections re-verified clean across 9 widths with zero
+regressions.**
