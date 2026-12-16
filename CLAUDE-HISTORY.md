@@ -18875,3 +18875,22 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 **Regression:** full page-wide diff (Explore title font-size, Learn 1 card heights, Choose card heights, Designed For photo square, Discover heading font-size, both "two ways" tiles' column widths, Program Details cell heights, across 8 widths) against the established baseline: **zero differences.** Designer-canvas resting-state appearance unaffected (no Designer-native styles were touched this round, JS-embed-only change).
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+
+---
+
+### §491 (2026-12-16) — Discover heading pop: softened per user feedback ("too gaudy and dramatic") — less grow, slower fades, wider delays (refinement of §490, same day)
+
+**Feedback:** the pop read as too gaudy/dramatic. User asked for less grow, and slower delays and fades.
+
+**Fix, same embed, three changes:**
+- Scale peak reduced from `1.08` to `1.035` ("less grow").
+- Animation duration increased from `.5s` to `.9s` ("slow down the fades").
+- Easing switched from the bouncy overshoot curve `cubic-bezier(.34,1.56,.64,1)` to plain `ease-in-out` — the overshoot/bounce itself was likely a real part of why it read as dramatic, independent of scale amount; a smooth, symmetric ease removes that.
+- Per-word stagger (`gap` in `playSequence()`) increased from `250` to `400` ("slow down the delays").
+- Trigger-gating logic (must-scroll + third-word-in-view AND-gate) untouched.
+
+**Verify**, via the same realistic short-viewport scroll-down scenario as §490, real bounding-box measurement: all three words' peak width ratio measured at exactly `1.0350` (down from `1.0878`); each word's `sa-super-popping` class duration measured at ~886–927ms (up from ~500ms, matching the new `.9s`); stagger between words' start times measured at ~414ms and ~401ms (up from ~250ms, matching the new `400`). All three settle back to the exact original baseline width (774.625px, byte-identical) with correct colors (Investigate red, others black). Zero console errors.
+
+**Regression:** full page-wide diff against the established baseline: **zero differences.**
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
