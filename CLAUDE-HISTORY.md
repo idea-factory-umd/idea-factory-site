@@ -18536,3 +18536,90 @@ explained as benign.
 across 320–2560px with zero regressions. The Designer-canvas visual render itself remains unconfirmed —
 stated plainly — but the mechanism change removes the only identified source of the reported overflow,
 and the compiled-CSS evidence strongly supports that the canvas will now render this correctly too.**
+
+**⭐ FOLLOW-UP, same day: the Designer-canvas snapshot tool came back up on a later retry and directly
+confirmed the fix.** "AI and Research" now renders fully within the hero text box in the Designer
+canvas, comfortably flush with room to spare — a clear, directly-observed improvement over the earlier
+cut-off snapshot. Line 1 ("Summer Academy for") still shows as blank/white space, consistent with the
+already-identified, separately-explained white-text-on-white-canvas-background artifact of this tool
+(not a real issue — confirmed independently via the published page's real rendering, which clearly shows
+white text rendering correctly). This closes out the one item §483 left open.
+
+### §484 — "AI Research for High School Students": Section 02 Discover, "Two ways to participate" block — Designer-canvas label/description squeeze fixed with native flex, head code untouched (2026-12-16, same day)
+
+**Problem:** in the Designer canvas (which never runs the page's head custom code), the label-and-price
+column read as too wide (about a third of the tile) while the description was squeezed into a narrow
+column with large wrapped text.
+
+**Root cause, found before changing anything:** the label column's own flex properties (`flex-grow:0`,
+`flex-shrink:0`, `flex-basis:auto` on `.sa-way-l`) were already exactly correct at every breakpoint —
+confirmed via a fresh `query_styles` — so the label was never actually asking for a third of the tile.
+The real cause was `flex-wrap:nowrap` on the tile (`.sa-way-red`/`.sa-way-white`) combined with the label
+column's `flex-shrink:0`: whenever the row's natural content width exceeded the tile, the browser had
+nowhere to put the overflow except onto the ONE item that's allowed to shrink — the description (which
+has `flex-shrink:1`) — compressing it far below its fair share while the label kept its full,
+un-squeezed natural width. Visually this reads as "label too wide" even though the label's own stored
+properties never changed.
+
+**Before-state audit:** real class names matched the task's generic naming (`.sa-way`→`.sa-way-red`/
+`.sa-way-white`; `.sa-way-k`→`.sa-way-label-red`/`.sa-way-label-wht`; `.sa-way-p`→`.sa-way-price-red`/
+`.sa-way-price-wht`; `.sa-way-d`→`.sa-way-desc-red`/`.sa-way-desc-blk`; `.sa-way-l` matched exactly).
+A fresh query of every class at every breakpoint found the overwhelming majority of the spec's literal
+target values were **already** correct (`.sa-ways-title` and `.sa-disc-ways` at all 4 breakpoints,
+`.sa-way-l` at all 4, every property of the tile at Tablet, and most font-sizes) — reported the full
+before-table to the user before any write, per the request's own requirement.
+
+**Built — exactly 10 real Designer-style changes, native flex only, head code untouched:**
+- `.sa-way-red`/`.sa-way-white`, Desktop: `flex-wrap` nowrap→**wrap**; `grid-row-gap` 24px→**12px**.
+- `.sa-way-red`/`.sa-way-white`, Phone-Horizontal: `flex-wrap` (inherited nowrap)→**wrap**.
+- `.sa-way-red`/`.sa-way-white`, Phone-Vertical: `flex-wrap` (inherited nowrap)→**wrap**; `grid-row-gap`
+  20px→**12px**.
+- `.sa-way-label-red`/`.sa-way-label-wht`, Phone-Horizontal: `font-size` 16.1px→**15.5px**.
+- `.sa-way-price-red`/`.sa-way-price-wht`, Phone-Horizontal: `font-size` 28.5px→**27.4px**.
+- `.sa-way-desc-red`/`.sa-way-desc-blk`, Desktop: `flex-basis` 0px→**150px**.
+- `.sa-way-desc-red`/`.sa-way-desc-blk`, Phone-Horizontal: `flex-basis` 0px→**120px**.
+- `.sa-way-desc-red`/`.sa-way-desc-blk`, Phone-Vertical: `flex-basis` (inherited 0px)→**120px**.
+
+The Phone-Horizontal font-size changes are canvas-only by construction: the existing head-CSS fluid
+clamp for this exact range already carries `!important`, which always wins over the plain Designer-
+compiled rule regardless of which number is stored underneath — confirmed by checking the clamp's own
+formula resolves to the pre-existing 16.1/28.5 values at width 767 on the published page, independent of
+this change. Nothing in the head code was touched.
+
+**Verified live** (published to staging; a first poll hit a stale CDN-cached compiled CSS still showing
+the pre-change values — caught before trusting it, by checking the compiled-CSS filename hash actually
+changed, then re-polling until the genuine new rule appeared) at all 9 requested widths — 1440, 1100,
+992, 991, 767, 600, 478, 375, 320 — plus 900 (the spec's own explicit Tablet target point):
+
+| Width | tile (target) | label (target) | desc (target) | label % of tile | beside? |
+|---|---|---|---|---|---|
+| 1440 | 369.36 (369) | 96.56/97.8 (97) | 208.8/207.56 (208) | 26.1–26.5% | yes |
+| 1100 | 323.16 | 76.44/77.25 | 198.72/197.91 | 23.7–23.9% | yes |
+| 992 | 287.52 | 76.44/77.25 | 163.08/162.27 | 26.6–26.9% | yes |
+| 991 | 287.19 | — (stacked) | 255.19 | — | **no (Tablet, column)** |
+| 900 | 257.16 (257) | — (stacked) | 225.16 (225) | — | no (Tablet, column) |
+| 767 | 356.5 | 76.44/77.25 | 236.06/235.25 | 21.4–21.7% | yes |
+| 600 | 273 | 73.55/74.08 | 155.45/154.92 | 26.9–27.1% | yes |
+| 478 | 430 | 76.16/76.95 | 285.84/285.05 | 17.7–17.9% | yes |
+| 375 | 327 (327) | 76.16/76.95 (76) | 182.84/182.05 (183) | 23.3–23.5% | yes |
+| 320 | 272 (272) | 76.16/76.95 (76) | 127.84/127.05 (128) | 28–28.3% | yes |
+
+Every explicit numeric target matched within 1px. The breakpoint switch lands exactly at 991/992 as
+expected (stacked at 991, beside again at 992). The "label ≤30% of tile, description ≥120px beside it"
+constraint holds at every "beside" width (min label% 17.7, max 28.3; min description width 127.84, both
+comfortably inside bounds). Zero console errors at every width tested.
+
+**A verification-script bug caught before being reported as a real layout bug:** a first "beside vs.
+stacked" detection check (comparing the label and description boxes' top edges) reported `beside:false`
+at every width, including 1440/375/320, where the width numbers themselves proved they genuinely were
+beside each other (the description's measured width only matches `tileContentWidth - label - gap` when
+side-by-side; a stacked description would measure the full content width instead). Investigated rather
+than reported as a bug: `align-items:center` on the tile vertically centers the (shorter) label column
+against the (taller, multi-line) description, so their top edges never align even when correctly beside
+each other — the check's own assumption was wrong, not the layout. Fixed by checking vertical-range
+overlap + horizontal sequence instead of top-alignment; the corrected check confirms `beside:true` at
+every width except 991 (Tablet, column mode), exactly as expected.
+
+**Status: done, published, and verified live on both tiles at every requested width — every real change
+was exactly the 10 settings disclosed before any write, head code was never touched, and the root cause
+(nowrap + asymmetric flex-shrink) is now fixed via flex-wrap alone rather than by fighting the symptom.**
