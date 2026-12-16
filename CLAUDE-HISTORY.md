@@ -18322,3 +18322,58 @@ the `.sa-page` wrapper class were both confirmed directly from the live HTML.
 **Status: done, published, and verified live at all 12 widths — including a real bug caught mid-task by
 the verification step itself (not shipped, not glossed over), root-caused, fixed, and re-verified before
 reporting complete.**
+
+### §481 — "AI Research for High School Students": Section 01 Hero — Designer-canvas font-size/padding recalibrated so the non-JS canvas view matches the published page (2026-12-16, same day)
+
+**Problem:** the Webflow Designer never runs page head custom code or the footer script, so its canvas
+only ever showed the static per-breakpoint `font-size` values stored directly on `.sa-hero-h1-l1`/
+`.sa-hero-h1-l2` (the Designer-canvas fallback layer built in §480, calibrated against an assumed
+"default canvas width" of 1920/991/767/479). The user measured the Designer's REAL per-breakpoint hero
+text-column widths directly (accounting for the two-column flex split with the photo, which the earlier
+assumption didn't) and supplied corrected canvas widths (1440/991/767/478) and genuinely new padding
+values, not just new font-sizes.
+
+**Before-state, reported before any change:** `.sa-hero-h1-l1` 178.1/89.6/69.9/41.3px and
+`.sa-hero-h1-l2` 233.9/117.6/91.8/54.2px (main/medium/small/tiny); `.sa-hero-text` padding 64/45/32/32px
+all sides.
+
+**Built — Designer styles only, head CSS and footer script explicitly untouched per the request's own
+scope boundary:**
+- `.sa-hero-text` padding: medium 45→**50px**, small 32→**38px** (main 64px and tiny 32px unchanged,
+  already correct).
+- `.sa-hero-h1-l1` font-size: main 178.1→**66px**, medium 89.6→**44.2px**, small 69.9→**68.7px**, tiny
+  41.3→**41.2px**.
+- `.sa-hero-h1-l2` font-size: main 233.9→**86.7px**, medium 117.6→**58.1px**, small 91.8→**90.2px**, tiny
+  54.2→**54px**.
+
+Every value matches the user's own supplied target exactly (content-width ÷ 10.06 / ÷ 7.66, computed
+from their measured text-column widths). `display:block`, `white-space:nowrap`, `line-height:100%`,
+`font-weight:800`, `letter-spacing:-0.03em` on both lines were already correct from §480 and confirmed
+unchanged. Head CSS and footer script (including the still-live `fitHero()` from §480) were not touched.
+
+**Designer-canvas visual check: outstanding, tool down.** `element_snapshot_tool` returned
+`{"status":false}` on two separate attempts (including one retry, per the tool's own documented
+transient-flakiness allowance) — stated here explicitly per HARD RULE #3 rather than silently skipped or
+assumed passing. The stored values themselves are independently confirmed correct (exact match to the
+user's literal targets, verified via a fresh `query_styles` re-read after each write).
+
+**Published-page verification (real browser, since the Designer's own non-JS state can't be checked
+right now):** published to staging, polled the live compiled CSS until the new `padding: 50px`/`38px`
+rules were confirmed present, then measured at 1440/991/767/478. The published page is governed by
+`fitHero()`'s own real-time measurement (unaffected by the Designer-canvas-only values just changed,
+exactly as expected), so this confirms the padding change didn't break the live fit, not that the new
+canvas-fallback numbers themselves render correctly:
+
+| Width | content width | L1 text width | L1 font-size | L2 text width | L2 font-size | Lines |
+|---|---|---|---|---|---|---|
+| 1440 | 722 | 721.92 | 73.07px | 722.00 | 97.36px | 1/1 |
+| 991 | 490 | 489.98 | 49.59px | 489.98 | 66.07px | 1/1 |
+| 767 | 691 | 690.88 | 69.92px | 690.94 | 93.17px | 1/1 |
+| 478 | 414 | 414.00 | 41.91px | 413.50 | 55.77px | 1/1 |
+
+Both lines within ~1px of the content box at every width, exactly 1 line each, zero console errors.
+
+**Status: Designer-style values set exactly as specified and independently confirmed via re-query;
+published page re-verified undamaged by the padding change. Designer-canvas visual render itself could
+not be confirmed this session — snapshot tool down, stated plainly rather than claimed. Re-run
+`element_snapshot_tool` on this page once it reconnects to close out the one remaining check.**
