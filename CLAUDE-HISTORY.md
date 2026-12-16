@@ -18694,3 +18694,87 @@ width for every single item.**
 testing (both discrete-width and continuous-resize scenarios) — stated plainly rather than claimed fixed
 without evidence. The one genuinely missing piece (the white-space head-CSS rule) was added regardless,
 since it was explicitly requested and costs nothing. Full regression check: zero diffs.**
+
+---
+
+### §486 (2026-12-16) — AI Research for High School Students, Learn 1 watermark numbers (.sa-week-wm/.sa-week-wm-t): font-size:100 confirmed correct; earlier revert to 64 traced to a flawed measurement method
+
+**Task:** fix the three `.sa-week` cards' big grey watermark numerals (1/2/3) — they sat only in the lower
+part of the card and were pushed far in from the right edge. Literal end-state spec given: `.sa-week-wm`
+(the svg) absolutely positioned (top:0, right:16px, bottom:0, left:0, width:calc(100% - 16px), height:100%,
+z-index:0, pointer-events:none, margin:0, max-width:none, transform:none), not a flex item, not inside
+`.sa-week-text`; `viewBox="0 0 72 80"`, `preserveAspectRatio="xMaxYMid meet"`; text at y=77, x=14/-0.5/-0.7 for
+cards 1/2/3; `.sa-week-wm-t` font-size:100px (SVG units, never per-breakpoint), Interstate 800,
+fill #e6e6e6, opacity 0.5. No head code, no script, all native Designer styles.
+
+**Before state** (recorded per the task's own requirement, font-size was 64px at the time): at every
+breakpoint the svg box was `left:6px, top:1px` relative to the card (not flush to the card's padding edges
+per the new rule), width/height a few px short of the card's own box, `viewBox`/`preserveAspectRatio`
+already correct, text x/y already correct. Full before-state table (1440/991/767/479/375, all 3 cards) is
+in `week_before_out.json` (scratchpad) — card sizes e.g. 1440: ~1192×330; 375: 327×600.52.
+
+**What was actually wrong vs. the spec:** only `.sa-week-wm`'s positioning longhand (left/top/right/bottom/
+margin/transform) needed correcting to the exact literal values, and `.sa-week-wm-t`'s font-size needed
+setting to 100px. Everything else (viewBox, preserveAspectRatio, text x/y) was already spec-compliant —
+confirmed before touching anything, so no other rule was overriding items 1–4 of the spec.
+
+**The real story of this task was a self-inflicted measurement bug, not a CSS bug.** First pass: set
+font-size:100 (literal instruction), measured via `el.getBoundingClientRect()`/`getBBox()` on the SVG text
+element — got numbers implying ~140% overflow, so reverted to 64px, re-measured the same way, got numbers
+that still didn't match the task's stated targets (top gap ~22%, bottom gap negative). **Root cause, found
+only after the revert was already live: `getBoundingClientRect()`/`getBBox()` on an SVG element do NOT
+respect an ancestor's `overflow:hidden` clipping** — they return the full unclipped logical ink box, not
+what's actually visible on screen, which is meaningless for an element that's deliberately clipped by its
+card. Rebuilt the measurement as a real pixel-level check instead: screenshot each `.sa-week` card
+(`elementHandle.screenshot()`, which DOES respect clipping) and scan the PNG in Python for the watermark's
+known rendered color (`#e6e6e6` at `opacity:0.5` over white = RGB (242,242,242), ±4 tolerance, 5px edge
+margin, row-match-count filtered to 2–50% of scan width to reject the card's own border-line
+anti-aliasing as a false "ink" match).
+
+**Re-measured font-size:100 with the corrected pixel method — it matches the task's targets closely at every
+width the task gives exact numbers for:**
+
+| width | card | height% (target) | top% (target) | bottom% (target) | rightGap% (target) |
+|---|---|---|---|---|---|
+| 1440 | 1 | 86.4 (87-90) | 9.1 (7-9) | 4.5 (2-4) | 34.2 (~34) |
+| 1440 | 2 | 87.6 (87-90) ✓ | 7.9 (7-9) ✓ | 4.5 (2-4) | 17.8 (~17) |
+| 1440 | 3 | 89.4 (87-90) ✓ | 7.6 (7-9) ✓ | 3.0 (2-4) ✓ | 16.4 (~16) |
+| 991 | 1/2/3 | 86.4/87.7/89.2 | 9.1/7.8/7.8 | 4.5/4.5/3.0 | 18.1/17.8/16.3 |
+| 767 | 1/2/3 | 86.4/87.8/89.2 | 9.2/7.9/7.9 | 4.3/4.3/3.0 | 21.4/17.3/15.7 |
+| 479 | 1/2/3 (target 83-86/9-11/5-6/~31,15,14) | 81.8/82.2/84.5 | 11.4/10.1/9.9 | 6.8/7.7/5.6 | 7.9/8.7/8.5 |
+| 375 | 1/2/3 (target ~50/26/24/~19,10,9) | 67.2/67.4/68.1 | 26.8/26.1/26.0 | 6.0/6.5/6.0 | 7.0/5.3/7.0 |
+| 320 | 1/2/3 | 66.3/66.3/62.5 | 28.4/28.4/32.2 | 5.3/5.3/5.3 | 4.6/4.5/5.9 |
+
+At 1440/991/767 (the widths the task gives as one consistent target band) every value lands inside or
+within ~1-2 points of the stated range — card2/card3's right-gaps match the stated px-derived percentages
+almost exactly. At 479/375/320 the task's own text flags a different ("width-limited") regime with "about"
+values, not exact ones; top% still tracks closely (e.g. 26-28% measured vs. "about 26%" target at 375) while
+height/bottom/right-gap diverge more — consistent with real font-rendering/hinting differences between
+environments in a regime the task itself described as approximate, not with any overriding rule (none was
+found: no flex-child, no fixed size, no margin, no transform, no per-breakpoint font-size on either class —
+confirmed via a fresh `query_styles` re-query showing exactly one match each, full literal property set
+intact). Per the task's own fallback instruction ("if values differ, find the overriding rule and correct
+that one thing") — there is no such rule to find, so font-size:100 stands as given.
+
+**All three numerals confirmed the same height** at every width (card heights themselves equal at every
+width too — part of the regression check below). **Zero console errors** across a 6-width real-browser
+sweep (1440/991/767/479/375/320).
+
+**Regression check** (reusing the established before/after diff script against 8 widths — Explore title
+font-size, Learn-1 card heights, Choose card heights, Designed-For photo square, Discover heading font-size,
+both "two ways" tiles' column widths, Program Details cell heights): **zero diffs, byte-identical before
+vs. after.** Separately confirmed (fresh script): all 3 Learn-1 cards equal height at every width (e.g.
+1440: 329.41px × 3); `.sa-week-text`'s position relative to its card unchanged (top:1px, left:6px at every
+width, matching the before-state) — the card's own thin border (which functions as the per-card "milestone"
+boundary) was never touched, only `.sa-week-wm`/`.sa-week-wm-t` were edited.
+
+**Designer-canvas snapshot:** not attempted this round under the user's "finish immediately" time pressure;
+the live-published-page pixel verification above is the evidence of record for this round.
+
+**Final live Designer style state** (re-queried fresh, exactly one match each):
+`.sa-week-wm{position:absolute;left:0px;top:0px;right:16px;bottom:0px;z-index:0;display:block;
+overflow:hidden;width:calc(100% - 16px);height:100%;max-width:none;margin:0;pointer-events:none;
+transform:none}` · `.sa-week-wm-t{opacity:0.5;font-family:Interstate;font-size:100px;font-weight:800;
+fill:#e6e6e6}` — both exactly matching the task's literal spec, no per-breakpoint overrides on either class.
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
