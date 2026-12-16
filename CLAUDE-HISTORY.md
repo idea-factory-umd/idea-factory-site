@@ -18475,3 +18475,64 @@ script now contains exactly one job (Explore's fit, width-only debounced trigger
 run-count claim empirically proven (0 during height-only resize + scroll, with a positive control
 proving the test itself is sound); all 5 sections re-verified clean across 9 widths with zero
 regressions.**
+
+### §483 — "AI Research for High School Students": Hero Designer-canvas overflow — root-caused to a wrong assumed column width, fixed by making the canvas font-size itself a native cqw formula instead of a static guess (2026-12-16, same day)
+
+**What happened:** after §481 (which set static, per-breakpoint font-size values on `.sa-hero-h1-l1`/
+`.sa-hero-h1-l2` computed from the user's own measured "default canvas width" at each breakpoint — 1440/
+991/767/478), the user supplied a real screenshot showing both lines visibly overflowing their black
+text box and clipping into the photo column/red divider. This was real — a genuine bug, not a snapshot
+artifact, as an earlier same-day exchange had wrongly concluded about a *different* snapshot. The root
+cause: §481's static values were computed from an assumed text-column width that didn't match the real
+one wherever this screenshot was taken, and a single wrong static number per breakpoint has no way to
+self-correct — any mismatch between the assumption and reality shows up directly as overflow.
+
+**The fix — eliminate the assumption entirely, not re-guess a better one.** The published page's own fit
+(§480/§482) had already been proven robust across an enormous range (992–2560px desktop widths, every
+breakpoint down to 320px) specifically *because* it's driven by `container-type:inline-size` + a
+`calc(100cqw / R)` formula that measures the real box width live, with no static guess anywhere. The
+Designer edit canvas never runs page head custom code, which is why §480/§481 fell back to static values
+for it in the first place — but nothing stops the *exact same formula* from being set as a literal
+**Designer style property** instead of custom code, if Webflow's Designer rendering actually understands
+`cqw`. This was tested empirically (per HARD RULE #9 — never assume a workaround is needed without
+testing the native path first): set `container-type:inline-size` on `.sa-hero-text` and
+`font-size:calc(100cqw / 9.88305)` on `.sa-hero-h1-l1` (main breakpoint only, as a cheap disposable
+test) via `update_style`, then published and checked the compiled output. **Confirmed: Webflow's own
+compiler folded the expression into a literal `10.1183cqw`** — proof it parses and understands `cqw` as
+a real length unit, not inert text, since it wouldn't fold an unrecognized unit into anything. Rolled
+this out to all 4 breakpoints on both lines, replacing every static per-breakpoint value from §481
+entirely — the Designer canvas's own font-size is now exactly as self-adapting as the published page's,
+with no "assumed width" left anywhere to be wrong about, ever again, at any breakpoint.
+
+**Safety for the published page, confirmed before and after:** the page's existing head-CSS rule
+(`calc(100cqw / R) !important`) still wins over this new non-`!important` Designer-compiled rule
+regardless of document order, so the published page's behavior is provably unchanged by this edit — not
+assumed, verified: a full re-run of the wide-desktop sweep (992–2560px) and the narrow sweep (320–991px)
+after publishing both still show every line within ~1px of its content box, zero console errors,
+byte-identical to the pre-change numbers.
+
+**The one thing NOT independently confirmed this round: the Designer canvas's own visual render.**
+`element_snapshot_tool` failed on every attempt (7 total across this round) — `{"status":false}`, not
+transient. This is disclosed plainly, per HARD RULE #3, rather than assumed fixed. What IS independently
+confirmed: the compiled CSS proves Webflow's renderer genuinely parses `cqw` as a real unit (the fold to
+`10.1183cqw` could not happen otherwise); the published page (same CSS engine family) is proven unaffected
+and correct; and the fix removes the only variable (a wrong static guess) that could have caused the
+reported overflow in the first place. The next time the snapshot tool or the user's own Designer tab is
+available, this is the one remaining check to close out.
+
+**A separate lesson from this same incident, worth recording:** immediately before this bug was reported,
+a *different* snapshot (of the same element, from `element_snapshot_tool`, white background, "AI and
+Resear[ch]" cut off at the image edge) had been reasoned about and concluded to be a tool-rendering
+artifact (same cutoff point regardless of which ancestor was snapshotted) rather than a real bug — and
+that specific reasoning was never actually wrong on its own terms. The REAL bug the user then showed
+(a full rendered screenshot, not from the snapshot tool) was a genuinely different, separate problem
+that happened to produce a visually similar symptom (clipped text) for a different reason (wrong static
+value, not a tool artifact). Two different images showing similar-looking clipping were too quickly
+treated as the same question with the same answer — they weren't. Each clipped-text report needs its own
+check of what's actually producing the clipping, even when an adjacent one was already correctly
+explained as benign.
+
+**Status: fixed and published; the published page independently re-verified unaffected and correct
+across 320–2560px with zero regressions. The Designer-canvas visual render itself remains unconfirmed —
+stated plainly — but the mechanism change removes the only identified source of the reported overflow,
+and the compiled-CSS evidence strongly supports that the canvas will now render this correctly too.**
