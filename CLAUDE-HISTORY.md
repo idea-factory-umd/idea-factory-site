@@ -18855,3 +18855,23 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 **Regression:** full page-wide diff (Explore title font-size, Learn 1 card heights, Choose card heights, Designed For photo square, Discover heading font-size, both "two ways" tiles' column widths, Program Details cell heights, across 8 widths) against the established baseline: **zero differences.**
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+
+---
+
+### §490 (2026-12-16) — Discover heading pop: trigger refined to require a real scroll plus the third word entering view, stagger increased (user refinement of §489, same day)
+
+**Refinement requested:** the pop must not begin until (a) the viewer has actually begun scrolling, AND (b) the third word ("Research.") has just entered the viewport — not a looser 30%-of-the-whole-heading threshold on the container as §489 used. Also: increase the delay between each word's pop slightly.
+
+**Fix, entirely within the same page-scoped `HtmlEmbed`'s JS (CSS keyframe/animation unchanged from §489):**
+- The `IntersectionObserver` now watches the THIRD word element specifically (`words[words.length-1]`), with `threshold:0` (fires the instant any part of it intersects — "just within the viewer frame," not a substantial-visibility threshold).
+- A one-shot `window.addEventListener('scroll', fn, {passive:true, once:true})` sets a `scrolled` flag on the very first scroll event anywhere on the page, then removes itself — this is a single flag-set, not a per-frame measurement, so it doesn't need `ifScrollEngine` registration (same exemption HARD RULE #28 itself states for a one-shot trigger).
+- Both the scroll handler and the IntersectionObserver callback call a shared `tryTrigger()` that only runs the pop sequence once `scrolled && visible` are both true (whichever condition becomes true second is what actually fires it) — this correctly handles the edge case where the third word is already visible at page load: the pop still waits for an actual scroll event before firing, rather than firing immediately off the IntersectionObserver's synchronous initial check.
+- Per-word stagger (`gap` in `playSequence()`) increased from `150` to `250`.
+
+**Verify, against the real live published page, with two separate scenarios:**
+1. **Edge case — third word already visible at load** (1440×1100 viewport, confirmed word3's bottom edge at 1039px, well within the 1100px viewport): with **zero** scroll events dispatched, all three words' `sa-super-popping` flags stayed `false` through 1500ms — confirms the pop genuinely does not fire from visibility alone. A single tiny `mouse.wheel(0,2)` scroll was then dispatched; within 1300ms all three words had popped and fully settled (flags back to `false`, correct colors) — confirms the scroll+visibility AND-gate fires correctly once a real scroll occurs.
+2. **Normal case — short viewport, section off-screen, scrolled down in realistic small wheel increments** (1440×500 viewport) until the third word's top edge sat at y=493 of the 500px-tall viewport ("just within the frame"): the pop fired with the new stagger confirmed by real measurement — word0's `sa-super-popping` class appeared at 3ms, word1 at 265ms, word2 at 509ms (≈250ms apart each, matching the new gap, variance from 20ms polling granularity and wheel-scroll timing). All three words' actual rendered width grew to the same 1.0878× ratio as before (the pop's own scale amount is unchanged) and settled back to the exact original 774.625px width. Colors unaffected (Investigate red throughout, others black). Zero console errors in both scenarios.
+
+**Regression:** full page-wide diff (Explore title font-size, Learn 1 card heights, Choose card heights, Designed For photo square, Discover heading font-size, both "two ways" tiles' column widths, Program Details cell heights, across 8 widths) against the established baseline: **zero differences.** Designer-canvas resting-state appearance unaffected (no Designer-native styles were touched this round, JS-embed-only change).
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
