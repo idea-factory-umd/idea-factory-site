@@ -18623,3 +18623,74 @@ every width except 991 (Tablet, column mode), exactly as expected.
 **Status: done, published, and verified live on both tiles at every requested width — every real change
 was exactly the 10 settings disclosed before any write, head code was never touched, and the root cause
 (nowrap + asymmetric flex-shrink) is now fixed via flex-wrap alone rather than by fighting the symptom.**
+
+### §485 — "AI Research for High School Students": Section 01 Hero — reported line-breaking bug could not be reproduced; the one genuinely missing piece (a head-CSS white-space rule) added anyway; full regression check zero-diff (2026-12-16, same day)
+
+**Request:** fix a reported published-page bug where, as the browser narrows, "Summer Academy for"
+breaks after "Academy" and "AI and Research" breaks after "and," instead of staying one line and
+scaling to the available width. Required a before-state audit (font-size/white-space/container-type on
+the real elements at 1040px, which rule wins, whether 3 specific head-CSS rules exist) before any change,
+then an END STATE of: (1) Designer display/white-space/line-height on both lines at every breakpoint,
+keeping the existing Designer font-size as-is; (2) exactly 4 head-CSS statements including a
+`.sa-hero-line` white-space rule and two `calc(100cqw/R)` font-size rules, divisors calibrated fresh to
+1px at 1440 and 600; (3) no script/listener/observer/timer and no inline font-size on the lines. Plus a
+full regression check across Explore/Learn 1/Choose/Designed For/Discover heading/Discover ways
+tiles/Program Details, before and after.
+
+**Before-state audit, real measurements at 1040px on the published page:** `.sa-hero-text` computed
+`container-type: inline-size`. `.sa-hero-h1-l1` (real name; no shared `.sa-hero-line` class exists):
+computed font-size 50.7529px, `white-space: nowrap`, 1 rendered line, text width 501.56px against a
+502px content width (within 1px). `.sa-hero-h1-l2`: 67.6273px, `nowrap`, 1 line, 501.45px vs. 502px.
+**Which rule wins:** the head-CSS font-size rules carry `!important`; the Designer-compiled rules (as of
+§483) do not — `!important` always wins regardless of source order, confirmed definitively from the
+rule text itself, not inferred from output (output is now identical either way, since §483 made the
+Designer-level formula the same as the head-CSS one). **Head-CSS 3-rule check:** `.sa-hero-text`
+container-type ✓ present; the two font-size rules ✓ present, but already recalibrated to 9.88305/7.41703
+in §482 (not the task's assumed starting "10.06"/"7.66"); **the `.sa-hero-line` white-space rule was
+genuinely absent** — `white-space:nowrap` had only ever been set via the Designer style (confirmed
+present there, all 4 breakpoints, from §480), never in custom code.
+
+**The reported bug could not be reproduced**, on the real published page, via direct measurement — not
+glossed over, stated plainly and checked thoroughly before concluding anything: a discrete-reload sweep
+at all 11 required widths (2000/1440/1100/992/991/768/767/600/479/375/320) showed exactly 1 line each,
+both lines within ~0.6px of the content box, at every single width; a SEPARATE continuous live-resize
+test (one page load, `setViewportSize` stepped down through 9 widths without reloading, matching the
+user's own described "as the window narrows" scenario) showed the identical result — smooth, correct
+tracking the whole way down, zero console errors in either test. The mechanism built in §480/§482/§483
+(a pure CSS `calc(100cqw/R) !important` formula, no JS) is working exactly as intended right now.
+
+**Resolved the Designer-font-size discrepancy rather than silently acting on it either way:** the task's
+END STATE #1 says to "keep the fixed Designer font-sizes already set per breakpoint; they are the canvas
+values" — but the actual current Designer-stored font-size on both lines, at every breakpoint, is itself
+now `calc(100cqw/R)` (set in §483, replacing the old static per-breakpoint px guesses specifically
+*because* those guesses caused a real, user-confirmed overflow bug). Reverting to static values would
+reintroduce that exact bug. Read the instruction's parenthetical as "do not touch font-size" rather than
+as a factual claim about what's stored, and left it untouched — satisfies the literal instruction either
+way, since nothing required changing it.
+
+**Built — the one real, disclosed gap:** added `.sa-hero-h1-l1, .sa-hero-h1-l2 { white-space: nowrap
+!important; }` to head CSS (translating the task's assumed shared `.sa-hero-line` selector to the two
+real classes), directly below the existing `container-type` line. Nothing else in head CSS changed.
+Confirmed via fresh measurement that the existing divisors (9.88305/7.41703) already satisfy "within 1px
+at 1440 and 600" (1440: 721.45/721.42 vs. 722; 600: 523.95/523.83 vs. 524) — no recalibration needed,
+confirmed fresh rather than assumed from the earlier round's numbers.
+
+**Verified live** (published to staging, polled until the new rule's literal text appeared in the live
+page HTML) at all 11 widths: 1 rendered line on both lines every time, text width within ~0.6px of
+content width every time, `inlineStyle: null` on both lines confirmed (no script is writing to them —
+none exists), zero console errors. One unrelated horizontal-scroll flag at 320/375px was investigated
+rather than ignored: traced to the pre-existing Certificate-section overflow (`.sb-cert-*`/`.sb-bl-*`
+classes) already flagged out-of-scope in earlier rounds — confirmed the hero itself causes zero overflow
+at any width. Designer-canvas snapshot (one breakpoint only — the tool doesn't expose breakpoint
+switching) confirms "AI and Research" renders fully, flush, unbroken.
+
+**Regression check, full before/after measurement at 8 widths (1440/992/900/767/600/479/375/320)
+across every named item** (Explore card-title font-size, Learn 1 week-card heights, Choose card
+heights, Designed For photo square, Discover heading font-size, both Discover ways-tiles' label/
+description widths, Program Details cell heights): **zero differences, byte-identical, at every single
+width for every single item.**
+
+**Status: the reported breaking bug does not reproduce on the live published page under real-browser
+testing (both discrete-width and continuous-resize scenarios) — stated plainly rather than claimed fixed
+without evidence. The one genuinely missing piece (the white-space head-CSS rule) was added regardless,
+since it was explicitly requested and costs nothing. Full regression check: zero diffs.**
