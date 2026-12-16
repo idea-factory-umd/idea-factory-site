@@ -18129,3 +18129,30 @@ four screenshots (single-card A/B pairs at 1440 and 600, plus full three-card ca
 verified live — every card height and numeral size matches its target within tolerance, all three cards'
 watermarks are confirmed byte-identical, and the one visual concern raised during verification was
 disproven by direct A/B testing rather than either ignored or reported as a new bug without checking.**
+
+### §478 — "AI Research for High School Students": Section 03 Explore category tag labels (.sa-ak / .sa-ak-w) given an explicit breakpoint font-size schedule (2026-12-16)
+
+**Request:** a read-only question first ("what size is this text at all breakpoints," explicitly marked
+"RESPOND: DO NOT ACT") about the bold black-on-gold "ARTIFICIAL INTELLIGENCE & COMPUTER SCIENCE" category
+tag — answered by a read-only `query_elements`/`query_styles` lookup, no writes, identifying the class as
+`.sa-ak` (23.7px, uniform at every breakpoint, no overrides existed). The user then supplied a target
+table and asked to make the text that size: Desktop 23.7px (unchanged), Tablet 23.7px (unchanged), Phone-
+Horizontal 19.8px, Phone-Vertical 20.3px (a non-monotonic step — smaller than Tablet, then slightly larger
+again at the smallest breakpoint — implemented literally since nothing about it is physically inconsistent
+the way the SVG font-size prompts earlier this task were).
+
+**Built:** set `font-size` explicitly at all 4 breakpoints (main/medium/small/tiny) on BOTH `.sa-ak` (black
+text) and `.sa-ak-w` (white text) — the two color variants of the same category-tag label used across the
+Explore section's ten icon cards — since a font-size schedule is a sizing decision that should apply
+uniformly across the whole "array" of tags regardless of which card's background color a given tag sits
+on, not just the one instance the screenshot happened to show. Desktop/Tablet both set to the already-
+correct 23.7px explicitly (previously correct only by cascade, with no explicit medium value at all) per
+HARD RULE #33; Phone-Horizontal 19.8px and Phone-Vertical 20.3px newly added.
+
+**Verified live (published to staging; confirmed via a precise regex extraction of every `.sa-ak`/`.sa-
+ak-w` compiled rule, not a bare substring match, after an initial substring check falsely matched an
+unrelated pre-existing class that coincidentally also used "19.8px"), real browser computed-style checks
+at one representative width per breakpoint:** 1440 (Desktop) → 23.7px; 900 (Tablet) → 23.7px; 600 (Phone-
+Horizontal) → 19.8px; 375 (Phone-Vertical) → 20.3px — exact match on both color variants at every width.
+
+**Status: done, published, and verified live on both text-color variants at all 4 breakpoints.**
