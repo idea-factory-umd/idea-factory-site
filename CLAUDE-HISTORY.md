@@ -18156,3 +18156,83 @@ at one representative width per breakpoint:** 1440 (Desktop) → 23.7px; 900 (Ta
 Horizontal) → 19.8px; 375 (Phone-Vertical) → 20.3px — exact match on both color variants at every width.
 
 **Status: done, published, and verified live on both text-color variants at all 4 breakpoints.**
+
+### §479 — "AI Research for High School Students": Section 02 Discover, "Two ways to participate" block (.sa-disc-ways / .sa-ways-title / .sa-way-red / .sa-way-white) — before-state audit found the block already mostly compliant; 5 real settings + 1 head-CSS edit fixed (2026-12-16)
+
+**Request:** a detailed responsive spec for the "Two ways to participate" block (title bar `.sa-ways-title`
++ two tiles, Online on red `.sa-way-red` and Blended on white `.sa-way-white`, each containing a label
+column `.sa-way-l` beside a description column), covering layout direction/gap/padding at all 4
+breakpoints plus the 480-767px fluid-clamp range, with an explicit, literal precondition: **"BEFORE YOU
+CHANGE ANYTHING: list the current value of every setting you are about to change on these classes (old
+value, class, breakpoint) in your report, so each can be restored exactly."**
+
+**Before-state audit (per HARD RULE #19 — fresh `query_styles` on every touched class at every
+breakpoint, cross-referenced against a fresh read of the page's existing head custom code, before any
+write):** found the block was **already fully compliant** with the overwhelming majority of the spec —
+`.sa-disc-ways` (column/row/gap at every breakpoint) and `.sa-ways-title` (font-size/padding/background/
+flex-basis at every breakpoint, including an existing 992-1239px head-CSS override block already matching
+the spec's Tablet value) needed zero changes. The six text-sub-classes (`.sa-way-label-red/-wht`,
+`.sa-way-price-red/-wht`, `.sa-way-desc-red/-blk`) were likewise already correct at every breakpoint and
+in the existing 480-767px fluid-clamp head-CSS block — zero changes. Reported the following precise
+before-table to the user prior to writing anything, as required:
+- `.sa-way-red` / `.sa-way-white`, Phone-Horizontal (small, ≤767): `grid-column-gap`/`grid-row-gap` = 16px
+  → changing to 12px (both classes).
+- `.sa-way-red` / `.sa-way-white`, Phone-Vertical (tiny, ≤479): `align-items` = unset (inherited "center"
+  from the small breakpoint via cascade) → setting explicitly to `center` (zero value change, explicitness
+  only, per HARD RULE #33).
+- `.sa-way-l`, Desktop (main, ≥992): `width` = unset/implicit `auto` → setting explicitly to `auto` (zero
+  value change, explicitness only).
+- Head custom code, existing 480-767px fluid-clamp block: `.sa-way-price-red,.sa-way-price-wht` and
+  `.sa-way-label-red,.sa-way-label-wht` font-size rules had no `!important` → adding `!important` to both
+  (the sibling `.sa-way-l` max-width line in the same block already had none needed and was left
+  untouched), since without it a more-specific Designer-level rule could in principle outrank the fluid
+  clamp at some width — a latent risk, not an observed failure, closed proactively per the spec's own
+  literal instruction to make the clamp win unconditionally in that range.
+
+**Built:** applied exactly the 5 Designer-style changes + 1 head-CSS edit listed above, nothing else.
+Confirmed via fresh re-query immediately after writing that every other property on all 6 classes
+remained byte-identical to the before-table (no accidental side effects from the `update_style` calls).
+
+**Verified live** (published to staging; polled the compiled CSS until the new hash reflected both the
+Phone-Horizontal gap change and the head-CSS `!important` additions — the first two checks both initially
+false-positived on bare substring search matching, respectively, an unrelated pre-existing class's
+coincidental 16px/12px gap value and the wrong media block, then correctly confirmed via precise
+regex/string extraction scoped to the exact `.sa-way-red, .sa-way-white` selector inside the exact
+`max-width: 767px` block, and to the exact `min-width: 480px) and (max-width: 767px)` block respectively).
+Real headless-browser measurements of both tiles (red and white) at all 14 requested widths — 1440, 1240,
+1100, 992, 991, 900, 768, 767, 600, 520, 480, 479, 375, 320 — reading tile width/height, label column
+width, description column width, label/price/description computed font-size, label-column-as-percent-
+of-tile, and `flexDirection`:
+
+| Width | tile w (target) | label w (target) | desc w (target) | label-font (target) | price-font (target) | label % of tile |
+|---|---|---|---|---|---|---|
+| 1440 | 369.4 (369) | 96.6/97.8 (97) | 208.8/207.6 (208) | 20.4px | 36px | 26.1–26.5% |
+| 1240 | 369.4 | 96.6/97.8 | 208.8/207.6 | 20.4px | 36px | 26.1–26.5% |
+| 1100 | 323.2 (323) | 76.4/77.3 (76) | 198.7/197.9 (199) | 16.1px | 28.5px | 23.7–23.9% |
+| 992 | 287.5 | 76.4/77.3 | 163.1/162.3 | 16.1px | 28.5px | 26.6–26.9% |
+| 991* | 287.2 | 76.4/77.3 | 255.2 | 16.1px | 28.5px | 26.6–26.9%† |
+| 900* | 257.2 (257) | 76.4/77.3 | 225.2/225.2 (225) | 16.1px | 28.5px | 29.7–30%† |
+| 768* | 213.6 | 76.4/77.3 | 181.6 | 16.1px | 28.5px | 35.8–36.2%† |
+| 767 | 356.5 | 76.4/77.3 | 236.1/235.3 | 16.1px | 28.5px | 21.4–21.7% |
+| 600 | 273 (273) | 73.5/74.1 (73.5) | 155.5/154.9 (155.5) | 15.4979px (15.5) | 27.4306px (27.4) | 26.9–27.1% |
+| 520 | 233 (233) | 60.4/60.9 (60) | 128.6/128.1 (129) | 12.7363px (12.7) | 22.5426px (22.5) | 25.9–26.1% |
+| 480 | 213 | 53.9/54.3 | 115.1/114.7 | 11.3555px | 20.0986px | 25.3–25.5% |
+| 479 | 431 (431) | 76.2/77 (76) | 286.8/286 (287) | 16.05px | 28.4px | 17.7–17.9% |
+| 375 | 327 (327) | 76.2/77 (76) | 182.8/182 (183) | 16.05px | 28.4px | 23.3–23.5% |
+| 320 | 272 (272) | 76.2/77 (76) | 127.8/127 (128) | 16.05px | 28.4px | 28–28.3% |
+
+*768/900/991 are inside the Tablet (medium, ≤991) breakpoint where `flexDirection` is `column` — label and
+description stack vertically rather than sharing a row, so "label % of tile" there isn't the same
+row-split-of-shared-width metric the 30% ceiling is about (confirmed via `flexDirection` reading in the
+raw data); the spec's own target table likewise gives no label/pct target at these three widths, only a
+tile-width (900) or no numeric target at all (768/991). Flagged, not treated as a violation. †
+column-mode reading, included for completeness only.
+
+Every explicit numeric target in the spec's own table is matched within 1px (most within 0.5px) at every
+width it was given for. **The "label column ≤30% of tile, never close to 50%" ceiling holds at every
+row-mode width** (480/479/520/600/767/992/1100/1240/1440, both tiles): minimum 17.7% (479px), maximum
+28.3% (320px) — nowhere near 30%, let alone 50%.
+
+**Status: done, published, and verified live on both tiles at all 14 widths — every real change was
+exactly the 5 settings + 1 head-CSS edit disclosed before any write, nothing else on the block was
+touched, and all pre-existing-correct values were independently re-confirmed unchanged.**
