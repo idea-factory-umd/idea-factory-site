@@ -19143,3 +19143,15 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 **Verify**, against the real live published page: `getBoundingClientRect()` confirmed exactly `2` on all 8 bars, both tiles.
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+
+### §507 (2026-12-17) — AI Research for High School Students: Accomplish section was missing its sa-head wrapper, causing a 0px heading-rule-to-paragraph gap
+
+**The bug:** "What You'll Accomplish"'s red divider line sat flush against the paragraph below it, with no breathing room — measurably 0px, versus 18px in every other section using the same heading/rule/paragraph pattern (Learn 1, Choose).
+
+**Root cause, found by direct measurement rather than assumption:** `.sa-h2`/`.sa-rule`/`.sa-lead` all read identical computed margins (`0px`) in every section, so the 18px gap elsewhere isn't margin-based at all — it comes from an intermediate wrapper, `.sa-head` (`display:flex;flex-direction:column;gap:18px`), that Learn 1 and Choose both have around their heading/rule/paragraph trio. Accomplish's own version of this group was missing that wrapper entirely — confirmed via the live published HTML and a fresh element-tree query: its `.sa-h2`/`.sa-rule`/`.sa-lead` sat as three plain block-flow children directly inside `.sa-wrap` (itself plain `display:block`, no gap mechanism), so they stacked with zero gap between them, exactly as "0px" measured.
+
+**Fix:** built a new `.sa-head`-classed wrapper as the first child of Accomplish's `.sa-wrap`, then moved the existing heading, rule, and paragraph into it in order (three separate `move_element` calls, each verified individually, per HARD RULE #13 — never batch a move with anything else). `.sb-label`/`.sb-blocks`/`.sb-acc-foot` (the rest of the section's content) were left untouched as siblings after the new wrapper, exactly where they already were.
+
+**Verify**, against the real live published page: rule-to-paragraph gap now reads exactly `18` in Learn 1, Choose, and Accomplish — all three byte-identical. Console errors: 0. Overflow: `scrollWidth === clientWidth`. The section's remaining content (research-portfolio bullet blocks, footer line) is unaffected, confirmed by a full fresh re-query of the section's structure before publishing.
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
