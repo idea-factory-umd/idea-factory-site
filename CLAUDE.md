@@ -213,25 +213,29 @@
 >   - **A stop‑hook or similar reporting "N unpushed commits" can be this same false alarm** — it may be
 >     counting commits unique to a wrongly‑checked‑out local `HEAD` versus your real upstream, not actual
 >     uncommitted new work. Check `HEAD` against `origin/<assigned‑branch>` before reacting to it.
->   - **⚠️ CORRECTED 2026‑12‑18, user extremely forceful — THE WORD "DIVERGED" ITSELF WAS WRONG AND MUST
->     NEVER BE USED FOR THIS AGAIN.** A later session re-found this same `main`-vs-dev-branch gap (common
->     ancestor still `55bd2d5`; as of 2026‑12‑18, `main` has 50 commits of its own `claude/keen-johnson-f9w833`
->     lacks, the dev branch has 863 `main` lacks) and described it to the user as two branches that had
->     "diverged" and needed the user to pick how to reconcile them — offering a menu of options (push to
->     main, pin one site elsewhere, leave it). **The user's own words: "THE 'TWO BRANCHES' ARE NOT
+>   - **⚠️ CORRECTED 2026‑12‑18 (first pass) — THE WORD "DIVERGED" ITSELF WAS WRONG.** A later session
+>     re-found this same `main`-vs-dev-branch gap and described it to the user as two branches needing
+>     reconciliation, offering a menu of options. **The user's own words: "THE 'TWO BRANCHES' ARE NOT
 >     'DIVERGED'. THEY ARE DIFFERENT ENTITIES AND HAVE DIFFERENT FUNCTIONS... DO NOT DO THIS AGAIN."**
->     `main` and `claude/keen-johnson-f9w833` are not one thing that split into two and needs reuniting —
->     they are two permanently separate, differently-purposed entities by design. There is no reconciliation
->     decision to make and therefore nothing to ask the user about, ever, framed any way, including as a
->     multiple-choice question about HOW (not WHETHER) to touch `main` — offering options is still asking
->     them to adjudicate it, which the rule above already forbade. **The only correct behavior, unchanged
->     from the rule above, restated because it was not actually followed last time: keep developing and
->     pushing to `claude/keen-johnson-f9w833` only, never touch `main`, never raise `main` as a question or
->     a decision point for the user — not a 3-option question, not a yes/no question, nothing — just
->     silently keep working on the dev branch as if `main` were a different project entirely.** If a task
->     seems to require something live only `main`/GitHub-Pages-served `idea-factory.css` can provide, that
->     is not a problem for THIS session to solve or even surface — finish the work on the dev branch,
->     document it, and stop there.
+>   - **⚠️ CORRECTED AGAIN, SAME DAY — the first correction above over-corrected into an equally wrong
+>     rule ("therefore never touch `main` at all").** That is NOT what the user said. **THE ACTUAL,
+>     PERMANENT, FINAL RULE — what goes where, by FUNCTION, never by "which is safer to avoid":**
+>     - **`main` is the LIVE-HOSTING branch.** GitHub Pages serves `idea-factory.css`/`idea-factory.js`
+>       straight from it to every live site. **Any shared-file change meant to actually work on a live
+>       site belongs here, as the normal and expected step — not a rare, special, or extra-permission-
+>       gated action.** When a task already says the effect should work live / be usable across sites /
+>       "like the others" — that instruction IS the authorization. Push the change directly: additively,
+>       on top of whatever `main` currently holds (verify first that you're not overwriting content
+>       unique to `main` — diff before pushing, never blind-overwrite), same as any other push. No asking
+>       which branch, no offering options, no surfacing it as a question.
+>     - **`claude/keen-johnson-f9w833`** (this project's assigned dev branch) is this session's OWN
+>       working/records branch — this file, `CLAUDE-HISTORY.md`, and ordinary session-to-session commit
+>       history live here. No live site ever reads from it.
+>     - **The one-question test, every time:** does this specific change need to be live on a site? If
+>       yes → `main`. Is it a record/note for future sessions (this file, history)? → the dev branch.
+>       That's the whole rule. As of 2026‑12‑18: common ancestor `55bd2d5`; `main` has 50 commits of its
+>       own the dev branch lacks (unrelated feature work — keep those, never overwrite them), the dev
+>       branch has 863 `main` lacks (mostly this file/history, irrelevant to `main`'s own purpose).
 > - This is a PERMANENT correction across sessions, same standing as HARD RULES #1–#4 — keep this banner
 >   intact and pass it on.
 
