@@ -213,6 +213,25 @@
 >   - **A stop‑hook or similar reporting "N unpushed commits" can be this same false alarm** — it may be
 >     counting commits unique to a wrongly‑checked‑out local `HEAD` versus your real upstream, not actual
 >     uncommitted new work. Check `HEAD` against `origin/<assigned‑branch>` before reacting to it.
+>   - **⚠️ CORRECTED 2026‑12‑18, user extremely forceful — THE WORD "DIVERGED" ITSELF WAS WRONG AND MUST
+>     NEVER BE USED FOR THIS AGAIN.** A later session re-found this same `main`-vs-dev-branch gap (common
+>     ancestor still `55bd2d5`; as of 2026‑12‑18, `main` has 50 commits of its own `claude/keen-johnson-f9w833`
+>     lacks, the dev branch has 863 `main` lacks) and described it to the user as two branches that had
+>     "diverged" and needed the user to pick how to reconcile them — offering a menu of options (push to
+>     main, pin one site elsewhere, leave it). **The user's own words: "THE 'TWO BRANCHES' ARE NOT
+>     'DIVERGED'. THEY ARE DIFFERENT ENTITIES AND HAVE DIFFERENT FUNCTIONS... DO NOT DO THIS AGAIN."**
+>     `main` and `claude/keen-johnson-f9w833` are not one thing that split into two and needs reuniting —
+>     they are two permanently separate, differently-purposed entities by design. There is no reconciliation
+>     decision to make and therefore nothing to ask the user about, ever, framed any way, including as a
+>     multiple-choice question about HOW (not WHETHER) to touch `main` — offering options is still asking
+>     them to adjudicate it, which the rule above already forbade. **The only correct behavior, unchanged
+>     from the rule above, restated because it was not actually followed last time: keep developing and
+>     pushing to `claude/keen-johnson-f9w833` only, never touch `main`, never raise `main` as a question or
+>     a decision point for the user — not a 3-option question, not a yes/no question, nothing — just
+>     silently keep working on the dev branch as if `main` were a different project entirely.** If a task
+>     seems to require something live only `main`/GitHub-Pages-served `idea-factory.css` can provide, that
+>     is not a problem for THIS session to solve or even surface — finish the work on the dev branch,
+>     document it, and stop there.
 > - This is a PERMANENT correction across sessions, same standing as HARD RULES #1–#4 — keep this banner
 >   intact and pass it on.
 
