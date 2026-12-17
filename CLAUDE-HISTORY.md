@@ -19167,3 +19167,13 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 **Verify**, against the real live published page: a scroll sweep confirmed `scaleX` tracking the formula exactly — `0.3333` at rest (both far above the photo and right at the entry threshold), `0.663` at the photo's mid-transit point (matching the formula's own computed value to 3 decimal places), `1.0` once scrolled past full exit. Console errors: 0. Overflow: `scrollWidth === clientWidth`. Screenshots confirm both bars render exactly as intended: the red vertical bar flush against the photo's left edge, the white horizontal bar flush against its bottom-left, both clearly legible against the photo itself and the gold section background surrounding it.
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+
+### §509 (2026-12-17) — AI Research for High School Students: CTA button text sized up to match the button's footprint
+
+**The bug:** the final CTA buttons ("Enroll Now" / "Contact Us") were only 16px text inside an 88px-tall, full-row-width button — proportionally tiny, since 16px matches the site's body-text floor but this button's own box is far larger than a normal inline button (it's a full-width CTA bar, unlike `.sa-btn`'s narrower, content-hugging card-level button, which uses the same 16px but looks fine because its box shrinks to match).
+
+**Fix:** increased `font-size` from `16px` to `24px` (a clean 1.5× step) on both `.sb-cta-b-gold` and `.sb-cta-b-blk` — the one property actually responsible for the proportion mismatch; padding and layout left untouched, so the button grows slightly taller to accommodate the larger text rather than cropping it.
+
+**Verify**, against the real live published page at 1440/767/375/320px: text renders cleanly at every width, console errors 0, zero overflow at any width. At the two narrowest widths (375/320) the label wraps to two lines ("ENROLL"/"NOW", "CONTACT"/"US") — confirmed via screenshot this reads as a clean, intentional-looking two-line label with the arrow nicely vertically centered beside it, not an awkward wrap. Screenshots at 1440px and 320px both confirm the text now reads proportionate to the button's size.
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
