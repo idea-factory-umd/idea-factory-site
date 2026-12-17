@@ -19189,3 +19189,13 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 **Verify**, against the real live published page: both buttons now measure exactly `56px` tall — byte-identical to `.sa-btn`'s own height — confirming the padding no longer stacks. Width shrinks to fit each button's own (shorter) text (181px/175px vs `.sa-btn`'s 267px for its longer label), correct shrink-to-fit behavior. Screenshot confirms the buttons now read as normal, properly-proportioned site buttons, matching the established `.sa-btn` style exactly. Console errors: 0. Overflow: `scrollWidth === clientWidth`.
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+
+### §511 (2026-12-17) — AI Research for High School Students: CTA buttons made equal width, text left-justified, arrow right-justified (correction to §510)
+
+**The request:** the two buttons' shrink-to-fit widths from §510 differed slightly (181px vs 175px, since "Enroll Now" and "Contact Us" are different lengths) — required equal width on both, with the label text left-justified and the "»" arrow right-justified within that shared width.
+
+**Fix:** added an explicit `width:220px` to both `.sb-cta-b-gold` and `.sb-cta-b-blk` (replacing their shrink-to-fit sizing from §510, `align-self:flex-start` left in place and now moot since the explicit width takes precedence over the parent's stretch by default). No other change was needed — `justify-content:space-between` was already present on both from the original build; it simply had no visible room to act while the buttons were shrink-to-fit exactly to their content. With a wider, shared box, it now pushes the label flush to the left padding edge and the arrow flush to the right padding edge, exactly as asked.
+
+**Verify**, against the real live published page at 1440/767/375/320px: both buttons measure exactly `220` px wide at every width tested — byte-identical to each other, confirming true equal width (not just the SAME number coincidentally, but genuinely consistent regardless of breakpoint, since no breakpoint override exists to re-introduce a difference). The label's left edge sits exactly `24px` from the button's own left edge (matching `padding-left:24px` precisely — flush-left) and the arrow's right edge sits exactly `24px` from the button's own right edge (matching `padding-right:24px` precisely — flush-right), identically at all four widths. Console errors: 0. Overflow: `scrollWidth === clientWidth` at every width. Screenshot confirms the visible result: two identically-sized buttons, label left/arrow right, reading as a clean matched pair.
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
