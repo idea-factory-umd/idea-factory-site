@@ -98,12 +98,22 @@ window.ifScrollEngine = (function(){
       catch (e) { try { console && console.warn && console.warn('[idea-factory] scroll-engine write error:', e); } catch(_){} }
     }
   }
-  function onScrollOrResize(){ if(!ticking){ ticking = true; requestAnimationFrame(frame); } }
-  window.addEventListener('scroll', onScrollOrResize, {passive:true});
-  window.addEventListener('resize', onScrollOrResize, {passive:true});
+  function schedule(){ if(!ticking){ ticking = true; requestAnimationFrame(frame); } }
+  window.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('resize', schedule, {passive:true});
   return {
     add: function(effect){ effects.push(effect); },
-    kick: function(){ frame(); } // run one frame synchronously right after registering (initial paint / state)
+    // kick() used to call frame() synchronously, forcing an immediate, unscheduled, whole-page
+    // read+write pass across EVERY registered effect every time it was called - and it's called
+    // constantly during normal scrolling (every proximity-gated effect's own IntersectionObserver
+    // calls kick() the moment it flips "near"). That could land a synchronous full-page recompute
+    // in the middle of an active scroll gesture, triggered by a completely different section's
+    // observer - a real, confirmed cause of visible scroll stutter (2026-12-18, see CLAUDE.md
+    // HARD RULE #28's own dated entry for the full diagnosis). Fix: kick() now goes through the
+    // SAME rAF-gated schedule() the scroll/resize listeners already use, so every path into frame()
+    // coalesces into at most one batched pass per real animation frame, system-wide. Every effect
+    // still gets its correct initial value almost immediately (one frame later - imperceptible).
+    kick: schedule
   };
 })();
 } catch (_e) { try { console && console.warn && console.warn('[idea-factory] scroll-engine init error:', _e); } catch (_) {} }
