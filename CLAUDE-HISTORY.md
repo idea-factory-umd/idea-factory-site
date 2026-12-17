@@ -19123,3 +19123,13 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 **Verify**, against the real live published page: `getBoundingClientRect()` on all 8 bars, at `deviceScaleFactor:1`, confirmed a genuine `0.5` measured dimension on every one — the browser is rendering true sub-pixel thickness here, not silently rounding up to 1px. A zoomed screenshot of the corner confirms the line is real and visible, but reads quite faint/subtle at this thickness — flagging this honestly since "try" suggested this might be exploratory; happy to adjust (e.g. 1px) if 0.5px reads as too faint in practice.
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+
+### §505 (2026-12-17) — AI Research for High School Students: perimeter-trace hover thickness set to 1px (correction to §504)
+
+**The request:** try 1px instead of 0.5px.
+
+**Fix:** all 8 bar classes' thickness property changed from `0.5px` to `1px`.
+
+**Verify**, against the real live published page: `getBoundingClientRect()` confirmed exactly `1` on all 8 bars. A high-DPI (deviceScaleFactor 3), tightly-cropped screenshot right at the tile's edge shows a solid, crisp, clearly-visible white hairline — the faintness seen in §504's lower-resolution crop was a screenshot-rendering artifact, not a true reflection of how the line actually looks; at proper resolution 1px reads as clean and legible, not faint.
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
