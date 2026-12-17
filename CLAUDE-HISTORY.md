@@ -19133,3 +19133,13 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 **Verify**, against the real live published page: `getBoundingClientRect()` confirmed exactly `1` on all 8 bars. A high-DPI (deviceScaleFactor 3), tightly-cropped screenshot right at the tile's edge shows a solid, crisp, clearly-visible white hairline — the faintness seen in §504's lower-resolution crop was a screenshot-rendering artifact, not a true reflection of how the line actually looks; at proper resolution 1px reads as clean and legible, not faint.
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+
+### §506 (2026-12-17) — AI Research for High School Students: perimeter-trace hover thickness set to 2px (correction to §505)
+
+**The request:** try 2px instead of 1px.
+
+**Fix:** all 8 bar classes' thickness property changed from `1px` to `2px`.
+
+**Verify**, against the real live published page: `getBoundingClientRect()` confirmed exactly `2` on all 8 bars, both tiles.
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
