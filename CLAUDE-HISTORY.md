@@ -19288,3 +19288,13 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 **Verify**, against the real live published page, same Playwright hover sequence as §516: both button's full 4-bar sets settle to `rgb(255,255,255)` with the same `scaleX/Y(1)` transform and timing as before — only the color changed. Console errors: 0.
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+
+### §518 (2026-12-17) — AI Research for High School Students: CTA button trace colors reverted back to black-on-gold/gold-on-black (undo of §517)
+
+**The request:** "Nevermind revert that (the colors they had been before white)."
+
+**Change:** reversed §517 exactly — `background-color` on `sb-cta-bar-top/-right/-bottom/-left-blk` back to `#000000` and on `-top/-right/-bottom/-left-gold` back to `#ffd200`, restoring the §516 state. Nothing else touched.
+
+**Verify**, same Playwright hover sequence: both buttons' bars settle back to `rgb(0,0,0)` (gold button) and `rgb(255,210,0)` (black button), same transform/timing as before.
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
