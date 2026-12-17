@@ -19240,3 +19240,29 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 **Verify**, against the real live published page, using genuine Playwright hover (not synthetic): `.sa-btn`'s own box measured byte-identical before/after (267×56px both times) while its inner wrapper grew from 218.81×24 to 231.94×25.44 — exactly a 1.06× scale on both axes, confirmed via the computed `matrix(1.06,0,0,1.06,0,0)` transform. Hovering ONE `.sa-btn` instance left its sibling's inner wrapper completely unchanged (235.02px both before and after), confirming the effect is correctly scoped per-instance. Both CTA buttons' boxes also stayed byte-identical (376×56px), with both their label AND arrow inner pieces independently scaling by exactly 1.06× in sync (110.2→116.82, 10.38→11 for gold; 104.81→111.1, 10.38→11 for black) — reading as one unified grow despite being two separate elements. Console errors: 0. Overflow: `scrollWidth === clientWidth`.
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+
+### §515 (2026-12-17) — AI Research for High School Students: content-grow hover on the three remaining buttons replaced with the site's real "Get Updates" darken+scale hover (correction to §514)
+
+**The request:** "The hover behavior on those buttons is terrible. Make the hover behaviors exactly like this one, per their current colors" — with a screenshot of the Footer's "GET UPDATES" button. "Those buttons" = the same three from §514 (`.sa-btn` ×2, `.sb-cta-b-gold`, `.sb-cta-b-blk`) — the content-grow treatment just shipped was rejected outright.
+
+**Found the real mechanism, fresh, from the live source (HARD RULE #19 — never from memory/CLAUDE.md's own paraphrase of it):** the Footer component's actual "Get updates" element is a `Link` styled `if-sub-btn` + `spacing-footer`. Querying `if-sub-btn` live turned up 3 same-named style objects (the duplicate-object situation HARD RULE #3/§11 already document as harmless Designer clutter) — the one actually applied to the real element, confirmed by its complete property set, is `64849047-4439-888d-fab7-a838d645aa1c`:
+```
+base:  background-color:#e21833; transition-property:background-color, transform;
+       transition-duration:140ms, 240ms;
+       transition-timing-function:cubic-bezier(0.4,0,0.2,1), cubic-bezier(0.22,1,0.36,1);
+       transition-delay:0s, 0s; will-change:transform;
+hover: background-color:#c2142b; transform:scale(1.035);
+```
+A plain native Designer `:hover` pseudo on the button's own class — no parent-hover-child, no custom code at all, simpler than what §514 built.
+
+**Per-button colors ("per their current colors"):** queried each of the three buttons' own live `background-color` fresh — `.sa-btn` is `#e21833` (identical to Get Updates' own base, so its hover is literally the same `#c2142b`, no derivation needed); `.sb-cta-b-gold` is `#ffd200`; `.sb-cta-b-blk` is `#000000`. Derived the darkening relationship precisely rather than guessing: converting `#e21833`→`#c2142b` to HSL shows hue/saturation essentially unchanged (352°, ~81%) and lightness scaled by ×0.856 — a flat ~14.4% HSL-lightness reduction, not a naive per-channel RGB scale. Applied that same transform to gold: HSL(49.4°,100%,50%)×0.856 lightness → `#dab400`. Black is already at zero lightness, so the identical transform is a no-op — rather than inventing an arbitrary new shade, reused an existing, already user-approved precedent for "visible hover on a black button" already on this site: the MIPS-Home hero infoline hover (HARD RULE #16's MIPS entry), which settled on `#333333` after the user explicitly preferred it over a weaker `#262626`. No other black-background **button** with its own hover existed anywhere else on the site to copy instead (checked via a `background-color:#000` style-property query — only non-interactive section/panel backgrounds turned up).
+
+**Changes:** removed the §514 content-grow trigger block entirely from this page's head custom CSS (the `.sa-btn:hover .sa-grow-inner`/`.sb-cta-b-gold:hover .sa-grow-inner`/`.sb-cta-b-blk:hover .sa-grow-inner` rule + its reduced-motion override) — zero custom code needed for the replacement, so nothing took its place. Left the now-inert `sa-grow-inner` wrapper elements/class in the DOM untouched (no trigger rule reaches them anymore, zero visual effect, avoids an unnecessary second structural change on top of an already-working layout). Added native hover via `update_style` directly on all three outer button classes:
+- `.sa-btn`: hover `background-color:#c2142b; transform:scale(1.035)`
+- `.sb-cta-b-gold`: hover `background-color:#dab400; transform:scale(1.035)`
+- `.sb-cta-b-blk`: hover `background-color:#333333; transform:scale(1.035)`
+- all three also got the matching base-level transition longhands (`transition-property/-duration/-timing-function/-delay`) + `will-change:transform`, copied exactly from `if-sub-btn`.
+
+**Verify**, against the real live published page, genuine Playwright hover: all three buttons' bounding boxes grew by exactly 1.0350× on both width and height (e.g. `sa-btn` 266.8×56 → 276.2×58.0), confirmed via computed `matrix(1.035,0,0,1.035,0,0)` — the WHOLE button box now scales (unlike §514's inner-content-only grow). Background colors confirmed exact: `sa-btn` rgb(226,24,51)→rgb(194,20,43) (`#e21833`→`#c2142b`, byte-identical to Get Updates itself); gold rgb(255,210,0)→rgb(218,180,0) (`#ffd200`→`#dab400`); black rgb(0,0,0)→rgb(51,51,51) (`#000000`→`#333333`). `.sa-grow-inner`'s own computed transform at rest reads `none` — confirmed the old independent inner-scale is gone, not just overridden. Each button's own resting color was re-confirmed correct immediately before its own hover test, with the mouse moved away and a settle wait between buttons, ruling out cross-contamination between measurements. Console errors: 0.
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
