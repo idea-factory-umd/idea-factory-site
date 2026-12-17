@@ -19113,3 +19113,13 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 **Verify**, against the real live published page, using genuine hover interaction: computed `background-color` on all 4 bars read `rgb(255,255,255)` on the red tile and `rgb(226,24,51)` on the white tile — exactly as requested. Screenshots at full hover confirm the visible result matches: a clean white trace around the red ONLINE tile, a clean red trace around the white BLENDED tile. The clockwise stagger sequence and retract-on-mouse-out behavior (already verified in §500) are untouched by this change — only `background-color` and which class each bar uses differ. Console errors: 0. Overflow: `scrollWidth === clientWidth`.
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+
+### §504 (2026-12-17) — AI Research for High School Students: perimeter-trace hover thickness tried at 0.5px (correction to §500/§503)
+
+**The request:** try the trace lines (both colors, from §503) at 0.5px thickness instead of the original 3px.
+
+**Fix:** all 8 bar classes (`sa-way-bar-top/-right/-bottom/-left` and their `-red` counterparts) had their thickness property changed — `height` on the top/bottom bars, `width` on the right/left bars — from `3px` to `0.5px`.
+
+**Verify**, against the real live published page: `getBoundingClientRect()` on all 8 bars, at `deviceScaleFactor:1`, confirmed a genuine `0.5` measured dimension on every one — the browser is rendering true sub-pixel thickness here, not silently rounding up to 1px. A zoomed screenshot of the corner confirms the line is real and visible, but reads quite faint/subtle at this thickness — flagging this honestly since "try" suggested this might be exploratory; happy to adjust (e.g. 1px) if 0.5px reads as too faint in practice.
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
