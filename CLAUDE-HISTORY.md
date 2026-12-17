@@ -19103,3 +19103,13 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 **Verify**, against the real live published page: raw HTML confirms zero occurrences of "Text Link" anywhere, and each `<a>` now contains exactly `<div>Enroll Now</div><div>»</div>` (or Contact Us). Screenshot confirms both buttons now show only the intended text. Console errors: 0. Overflow: `scrollWidth === clientWidth`.
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+
+### §503 (2026-12-17) — AI Research for High School Students: perimeter-trace hover recolored per tile (correction to §500)
+
+**The request:** instead of gold on both tiles (§500), make the trace white on the red tile and red on the white tile — i.e., the opposite of each tile's own background, for contrast.
+
+**Fix:** since the two tiles' bars now need different colors but identical position/size/transition mechanics, forked a second set of 4 classes rather than trying to combo a color override onto the existing shared ones (per HARD RULE #11's own API-limitation precedent — combining a freshly-created class with an existing one in the same call has repeatedly failed elsewhere on this project). The original `sa-way-bar-top/-right/-bottom/-left` classes had their `background-color` changed from gold to white and stayed applied to the red tile's 4 existing bar elements (no re-pointing needed). A new parallel set — `sa-way-bar-top-red/-right-red/-bottom-red/-left-red` — was created as a full copy of the same position/size/transform/transition properties with `background-color:#e21833`, and the white tile's 4 existing bar elements were re-pointed (`set_style`) to this new set. The page's head custom-code hover-trigger rules were split accordingly: `.sa-way-red:hover .sa-way-bar-*` (unchanged selectors, now implicitly white) and `.sa-way-white:hover .sa-way-bar-*-red` (new selectors, same stagger timing), plus the `prefers-reduced-motion` override extended to cover both sets.
+
+**Verify**, against the real live published page, using genuine hover interaction: computed `background-color` on all 4 bars read `rgb(255,255,255)` on the red tile and `rgb(226,24,51)` on the white tile — exactly as requested. Screenshots at full hover confirm the visible result matches: a clean white trace around the red ONLINE tile, a clean red trace around the white BLENDED tile. The clockwise stagger sequence and retract-on-mouse-out behavior (already verified in §500) are untouched by this change — only `background-color` and which class each bar uses differ. Console errors: 0. Overflow: `scrollWidth === clientWidth`.
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
