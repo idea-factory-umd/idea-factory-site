@@ -846,6 +846,45 @@
 > - **Audit trigger:** finding even ONE new scroll/resize effect that binds its own raw listener instead
 >   of registering with the engine is a signal to sweep the WHOLE page/site for the same mistake (HARD
 >   RULE #3's own full‑sweep discipline), not just fix the one instance found.
+> - **⭐ "CHOPPY" / "CHOPPINESS" / "SCROLL CHOPPINESS" REPORTED BY THE USER — READ THIS BEFORE DOING
+>   ANYTHING ELSE (2026‑12‑18, found on the AI Research page's photo‑band zoom, fixed sitewide in
+>   `idea-factory.js`):** a REAL, found‑by‑reading‑the‑actual‑code bug, not a theory: `ifScrollEngine`'s
+>   own `kick()` used to call `frame()` **synchronously** — meaning it ran a full READ‑then‑WRITE pass
+>   across **every single effect registered anywhere on the page**, immediately, outside the browser's
+>   normal animation‑frame scheduling, every single time it was called. `kick()` is called constantly
+>   during normal scrolling — every proximity‑gated effect's own `IntersectionObserver` calls
+>   `window.ifScrollEngine.kick()` the moment it flips to "near," and on a page with several such
+>   effects (hero bars, stat‑number count‑ups, C‑Rails, photo zooms, etc.) their observers fire at
+>   different, unpredictable moments as the user scrolls past each one — so a user could be scrolling
+>   calmly past section A and have section B's observer fire, forcing an unscheduled, synchronous,
+>   whole‑page recompute to land in the middle of that scroll gesture. That is a textbook cause of
+>   visible stutter, and different browsers tolerate main‑thread blocking during active scroll
+>   differently (confirmed user‑reported asymmetry: markedly worse in Chrome than Safari on the exact
+>   same effect — browser‑specific tolerance for this, not a JS‑vs‑native‑timeline question).
+>   - **The fix (already applied, in `idea-factory.js`):** `kick()` no longer calls `frame()` directly —
+>     it calls the SAME rAF‑gated `schedule()` function the `scroll`/`resize` listeners already use, so
+>     every path into `frame()` (scroll, resize, or any module's `kick()`) is coalesced into at most ONE
+>     batched pass per real animation frame, system‑wide. Every effect still gets its correct initial
+>     value almost immediately (one frame later, imperceptible) — nothing about the public
+>     `add`/`kick` API or any module's own call sites changed, so this is a pure internal‑behavior fix,
+>     safe under HARD RULE #18 (same category as the `ifResizeEngine` consolidation that rule already
+>     cites as its own validated precedent).
+>   - **THE DIAGNOSTIC LESSON, the actual point of this entry — read `ifScrollEngine`'s own source FIRST,
+>     before doing anything else, every single time "choppy"/"choppiness"/"scroll choppiness" comes up
+>     again:** the session that found this bug spent real time first theorizing abstractly (JS‑driven
+>     scroll effects vs. native CSS `animation-timeline`), then building a whole native‑CSS rewrite as a
+>     side‑by‑side test, then building a headless‑browser performance‑trace harness that came back
+>     completely clean (0 long tasks, perfect 60fps) and was USELESS for finding this, because the real
+>     cost here is a synchronous main‑thread block that a frame‑timing sample doesn't surface the same
+>     way a real, visible browser does. **All of that was unnecessary.** The actual bug was plainly
+>     visible on a direct read of the ~25‑line `ifScrollEngine` function, in a file already open in that
+>     same session. **Going forward: the FIRST action on any "choppy"/jank report, before profiling,
+>     before proposing a rewrite, before touching the reported effect's own code at all, is to read
+>     `ifScrollEngine`'s (and `ifResizeEngine`'s) own ~25‑line implementation directly** and check
+>     specifically whether anything calls `frame()`/the write phase synchronously/unscheduled outside
+>     the rAF gate — that single read is cheaper than any of the above and would have found this
+>     immediately. Only reach for profiling/rewrites once that read has confirmed the engine itself is
+>     clean.
 > - This is a PERMANENT correction across sessions, same standing as HARD RULES #1–#27 — keep this
 >   banner intact and pass it on.
 
