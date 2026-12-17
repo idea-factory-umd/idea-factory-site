@@ -19278,3 +19278,13 @@ Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
 **Verify**, against the real live published page, genuine Playwright hover in one continuous sequence (not fresh reloads, per HARD RULE #21): both buttons' own bounding boxes measured byte-identical before/after hover (376×56 both times) and their own `background-color` stayed unchanged (gold `rgb(255,210,0)`, black `rgb(0,0,0)`) — confirming §515's darken+scale is completely gone, not just overridden. Each button's 4 bars start at `scaleX/Y(0)` and settle to `scaleX/Y(1)` with the correct color (black `rgb(0,0,0)` on the gold button, gold `rgb(255,210,0)` on the black button). A stagger check 90ms after hover-start showed the top bar already 64% through its own animation while the left bar (0.48s delay) hadn't started — confirming the clockwise stagger timing transferred correctly. Hovering the black button after the gold one confirmed the gold button's bars had independently reverted to `scale(0)` — no cross-contamination between the two. Console errors: 0.
 
 Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
+
+### §517 (2026-12-17) — AI Research for High School Students: both CTA button trace outlines changed to white (correction to §516)
+
+**The request:** "Make both of those outlines on those buttons white."
+
+**Change:** `background-color` on all 8 bar classes from §516 (`sb-cta-bar-top/-right/-bottom/-left-blk` and `-gold`) set to `#ffffff`. Nothing else touched — position/size/transform/transition/stagger timing, the element structure, and the class names themselves are all unchanged; the `-blk`/`-gold` suffixes now identify which button each set belongs to rather than the trace's own color, same as how `sa-way-bar-top`/`-top-red` are named for their tile, not strictly their hex value. Renaming was not requested and was skipped to avoid unnecessary churn on working classes (HARD RULE #3's own caution about touching live style objects without need).
+
+**Verify**, against the real live published page, same Playwright hover sequence as §516: both button's full 4-bar sets settle to `rgb(255,255,255)` with the same `scaleX/Y(1)` transform and timing as before — only the color changed. Console errors: 0.
+
+Published to staging (`publishToWebflowSubdomain:true`, no `customDomains`).
