@@ -963,3 +963,35 @@ body,[class^="if-"],[class*=" if-"]{font-family:var(--if-sans)!important;}
    program-page-icorps-mentors-rescard / icorps-mentors-cta-inner); only this cross-element
    rule needs to live here. User-set ratio (102%) - card itself set to scale(1.02) natively. */
 .program-page-icorps-mentors-rescard:hover .icorps-mentors-cta-inner{transform:scale(1.02);will-change:transform;}
+
+/* Perimeter-trace hover ("edge trace") - generic, reusable sitewide, added 2026-12-18.
+   A thin line traces an element's own border clockwise (top -> right -> bottom -> left)
+   on hover, each edge staggered so it reads as one continuous stroke. Parent-hover-child,
+   so it can't be a native Webflow pseudo; this is the ONLY code this effect needs -
+   every bar's own position/size/thickness/color/transform/transition is a plain native
+   Designer style, fully native/editable per HARD RULE #1, built fresh on whichever site
+   uses it. Generalized from a page-scoped version built for the Idea Factory spinoff's
+   "AI Research for High School Students" page (Discover-tile tiles + final-CTA buttons) -
+   promoted here, by explicit request, specifically so any future page on any site can
+   reuse it without rebuilding the trigger each time ("mobile", matching how every other
+   shared hover on this site already works).
+   Uses plain HTML attributes, NOT a shared "if-" class, so it never collides with
+   HARD RULE #11's combo-class ban or the real Webflow API bug that rule documents
+   (co-applying 2 classes where one is freshly created in the same session routinely
+   fails) - a page's own bar classes stay completely untouched; only an attribute is
+   added alongside them.
+   To use on any element: give the HOVER-TRIGGERING box (needs position:relative)
+   the attribute data-if-trace="box"; give it 4 children (each position:absolute, on
+   its own edge, pre-scaled to 0 on its growth axis via scaleX(0)/scaleY(0), with
+   transform-origin on that edge's own leading corner - top:0% 50%, right:50% 0%,
+   bottom:100% 50%, left:50% 100% - plus whatever thickness/color/transition-duration
+   that page's own Designer style gives them) the attributes data-if-trace="top" /
+   "right" / "bottom" / "left" respectively. That's the whole setup - no JS, no new
+   class, nothing else to register. */
+[data-if-trace="box"]:hover [data-if-trace="top"]{transform:scaleX(1);transition-delay:0s;}
+[data-if-trace="box"]:hover [data-if-trace="right"]{transform:scaleY(1);transition-delay:0.16s;}
+[data-if-trace="box"]:hover [data-if-trace="bottom"]{transform:scaleX(1);transition-delay:0.32s;}
+[data-if-trace="box"]:hover [data-if-trace="left"]{transform:scaleY(1);transition-delay:0.48s;}
+@media (prefers-reduced-motion:reduce){
+  [data-if-trace="top"],[data-if-trace="right"],[data-if-trace="bottom"],[data-if-trace="left"]{transition-duration:0.001s!important;}
+}
