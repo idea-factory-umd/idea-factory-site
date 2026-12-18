@@ -19405,3 +19405,5 @@ Found the real class structure first (not assumed): boxes 1-2 (red/black, light 
 **Correction, same day:** user asked for the text to be "pinned center" instead of left — changed `transform-origin: left center` to `transform-origin: center` (both the rule and the explanatory comment) for all 6 text classes. Re-verified live on all 4 boxes: box scale still `1`/`1` before/after, text still `1`→`1.08`, same `0.52s`/`cubic-bezier(0.16, 1, 0.3, 1)`, only the origin point changed — now reading as each element's own horizontal+vertical center (e.g. `258px 20px` on the number badge, matching half its own box width) rather than its left edge.
 
 **Second correction, same day:** user said the growth read as too much for the layout — reduced `scale(1.08)` to `scale(1.05)`. Re-verified live on all 4 boxes: box scale still `1`/`1`, text now `1`→`1.05`, duration/easing/origin all unchanged.
+
+**Third correction, same day:** reduced further to `scale(1.03)`. Re-verified live on all 4 boxes: box still `1`/`1`, text now `1`→`1.03`, duration/easing/origin unchanged.
