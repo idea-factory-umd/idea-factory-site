@@ -19520,3 +19520,7 @@ User-supplied 1333×2000 portrait cropped to a square to match the other team he
 **§543 addendum (same day):** per user ("zoom slightly more so his head is about the size of the others, not the smallest"), re-cropped to (45,0)-(1145,1100) → 800×800: head (hair-top→chin) ≈52% of frame, matching Kunitz/Chang (others range ~45-56%), face still centered. Uploaded as `icorps-team-headshot-steele-2026b.jpg` (asset `6b29ab1a390f951af664e055`, md5-verified) and set on `9c686f12-…`; the first crop's asset (`6b29aaced535693ae2b3b038`) is now unused. Staging only.
 
 **§543 addendum 2 (same day):** per user (size between the two previous crops; head raised slightly for consistency), re-cropped to (23,67)-(1168,1212) → 800×800 (square side 1145, midway between 1190 and 1100; hair-top now ~9% from top like Cohen/Chang; face centered). Uploaded as `icorps-team-headshot-steele-2026c.jpg` (asset `6b29abb95048622566837760`, md5-verified) and set on `9c686f12-…`. Earlier crops (`…b038` 2026, `…e055` 2026b) unused in the library. Staging only.
+
+### §544 (2026-12-21) — UMD I-Corps National: FAQ link retargeted
+
+"Frequently Asked Questions (FAQs) for I-Corps Teams »" (Link `1f16e305-2caa-b9ec-28b4-50855637704e`) changed from https://www.nsf.gov/funding/information/faq-i-corpstm-team-solicitation to https://docs.google.com/document/d/1kRV9v6eZhIgBMoOQCVWs4UBT6txRqs89lruWgonGo3s/edit?tab=t.2qbn4tqdt1ts#heading=h.9zxgl71pbgar (target=_blank, rel=noopener kept). Staging only; verified in live staging HTML.
