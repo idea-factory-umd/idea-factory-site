@@ -19524,3 +19524,15 @@ User-supplied 1333×2000 portrait cropped to a square to match the other team he
 ### §544 (2026-12-21) — UMD I-Corps National: FAQ link retargeted
 
 "Frequently Asked Questions (FAQs) for I-Corps Teams »" (Link `1f16e305-2caa-b9ec-28b4-50855637704e`) changed from https://www.nsf.gov/funding/information/faq-i-corpstm-team-solicitation to https://docs.google.com/document/d/1kRV9v6eZhIgBMoOQCVWs4UBT6txRqs89lruWgonGo3s/edit?tab=t.2qbn4tqdt1ts#heading=h.9zxgl71pbgar (target=_blank, rel=noopener kept). Staging only; verified in live staging HTML.
+
+### §545 (2026-12-21) — UMD I-Corps "Commercialize" page: TASK RECEIVED, NOT STARTED (saved for compaction safety)
+
+User handed over a build prompt for a new UMD I-Corps page "Commercialize" + a new top-level nav item. **The full prompt is saved VERBATIM in this repo at `specs/icorps-commercialize-page-prompt.txt` — read it in full before doing any work on this page; it is the source of truth for all copy (character-exact: #, ★, ~, ≤, ≥, <, >, ’, all link texts and URLs incl. `?utm_source=chatgpt.com` / `_hsmi` query strings unchanged).**
+
+Context/adaptations the user gave alongside it (the prompt's own TARGET section mentions a "ui_kits/website" model — that does NOT apply; the real target is Webflow):
+- Site: UMD I-Corps (`6ab6a3b0a622500df2d51d3f`). Page: user duplicated the Team page as a placeholder → pageId **`6b29bba202652d9ea7a5a54f`** (Designer: https://umd-i-corps-site.design.webflow.com/?locale=en&pageId=6b29bba202652d9ea7a5a54f). Replace its duplicated Team content; page title "Commercialize". User directly named this page + the nav change for new work (= authorization per HARD RULE #16 pattern).
+- Nav: add top-level "Commercialize" (no dropdown) between "MD Innovation Extension" and "Team" in the "Main Nav — UMD I-Corps" component (`e544268c-669b-f094-c3be-ce906ef4684c`), desktop + mobile, same mechanism as siblings (nav items are prop-bound Links; read NAV-MENU-GUIDE.md first, HARD RULE #25).
+- Layout: "established Idea Factory suite of sites style" — follow existing I-Corps pages (National I-Corps, Maryland Innovation Extension): hero/C-Rail conventions, section components, type, bullets, table pattern, responsive. Native Webflow, page-scoped classes (`icorps-commercialize-…`), no grid unless justified, longhand props, 16px body floor, external links new tab (rel=noopener as plain attribute — `static_link.rel` emits a stray <link> tag, §536).
+- Sections in order: (1) two headline statements, (2) full-width placeholder "Pipeline graphic — to come" (no drawing), (3) I-Corps Tech Scout Support, (4) National Funding Opportunities + 4-col/5-row table, (5) MD Funding Opportunities + 4-col/5-row table (4th header "Structure/status"). No added copy, no CTAs, no links from other pages, change nothing else.
+- Publish to STAGING ONLY (HARD RULE #30). User will refine after the first pass.
+- Status: user asked to save this first and WAIT for their confirmation before beginning.

@@ -1,0 +1,134 @@
+TASK
+Add one new page, "Commercialize", to the UMD I-Corps website model, and add it to that site's navigation. This is a content-and-structure build. The copy below is the client's, and it must appear exactly as given. Layout and styling come from this build's existing standards.
+
+TARGET
+- Site: the UMD I-Corps website model you have been building in our design system (the I-Corps pages under ui_kits/website: ICorps.html, the Icorps*.jsx page files, icorps-data.js, IcorpsHeader.jsx).
+- New page: "Commercialize".
+- Navigation: add a top-level item "Commercialize" immediately after "Maryland Innovation Extension" and before "Team". It links to the new page. It has no dropdown. Desktop and mobile navigation both get it, using the same mechanism the other items use.
+- Change nothing else. Do not edit other pages, and do not add links to this page from other pages.
+
+CONTENT RULES (strict)
+1. Use the copy exactly as written below: same words, spelling, capitalization, punctuation and symbols (including #, ★, ~, ≤, ≥, <, >, ’). Do not correct grammar, shorten, merge, reorder, summarize, or reword anything.
+2. Add no copy of your own. That means no intro or deck under the page title, no extra subheads, no captions, no buttons and no calls to action. The only exception is the placeholder label in Section 2.
+3. Lines marked [CLIENT INSTRUCTION] explain what the client asked for. They are not page copy, so do not display them.
+4. Links are written as [link text](URL). Keep each one exactly: the same link text and the same URL, with the query strings left unchanged. Open external links the way this build already does.
+5. Keep the sections in the order given.
+6. Where the client left a number blank, it appears as "#". Show the "#" exactly as written.
+
+DESIGN FREEDOM
+Build every section with this build's existing standards: the page template, section components, type, spacing, colors, bullet style, table style, and responsive behavior. Follow the existing I-Corps pages (for example National I-Corps and Maryland Innovation Extension). Choose how each section is presented (for example, how the two headline statements are shown) from patterns already in the build. If the page template needs a page title, use "Commercialize". It is the only title the client gave.
+
+SECTIONS, TOP TO BOTTOM
+
+Section 1: Headline impact statements   (client ref 9.a.i)
+[CLIENT INSTRUCTION] "Top of the page can be a headline impact number like … & …"
+Show these two statements at the top of the page, exactly as written:
+  Statement A: I-Corps has supported # of deeptech innovators create # of startups
+  Statement B: Participating in I-Corps derisks your deeptech venture and improves your odds of getting follow-on funding
+
+Section 2: Pipeline graphic, PLACEHOLDER ONLY   (client ref 9.a.ii)
+[CLIENT INSTRUCTION] "Include a visual pipeline of the program similar to this one but updated to match theme of the website"
+Put in a placeholder where the graphic will go: full content width, using this build's existing placeholder convention, labeled "Pipeline graphic — to come".
+Do not draw, design or approximate a pipeline. The finished graphic will be supplied later as an SVG and will replace the placeholder.
+
+Section 3: I-Corps Tech Scout Support   (client ref 9.a.iii)
+Heading: I-Corps Tech Scout Support
+Paragraph:
+  Through the NSF I-Corps Hub: Mid-Atlantic Region, a network of Tech Scouts are available to support NSF I-Corps teams to bridge the gap between business model validation and true commercialization success
+Lead-in line:
+  Tech Scouts help:
+Bulleted list (3 items):
+  - Maintain momentum after I-Corps by bridging customer discovery to commercial strategy.
+  - Connect you to the right funding resources.
+  - Network you with local resources in your region as well as NSF TIP opportunities
+Paragraph:
+  For teams that have completed I-Corps, please reach out to the hub team to ask if you can join the Hub’s tech scout support program
+
+Section 4: National Funding Opportunities   (client ref 9.a.iv)
+Heading: National Funding Opportunities
+Paragraph:
+  I-Corps Alums work with our Tech scouts to find the right funding opportunities for their commercialization efforts whether that is through a startup or licensing their technology to another entity.
+[CLIENT INSTRUCTION] The client prefixed the paragraph above with "Text:". That word is a label, not copy.
+Lead-in line:
+  Some of the Funding opportunities we often refer people to include:
+[CLIENT INSTRUCTION] The client wrote "...refer people to include a table:". The words "a table" are the instruction, and the table follows.
+Table: 4 columns, a header row, then 5 rows. The cell text is below.
+  Header row: Opportunity | Funding | Brief eligibility / fit | Current status
+
+  Row 1
+    Opportunity: NSF Translation to Practice (TTP)
+    Funding: TTP-E: ~$600K; TTP-T: up to $1.2M; TTP-P: up to $2M
+    Brief eligibility / fit: University/nonprofit research teams translating STEM research toward real-world use. TTP-E requires an active eligible NSF research award; TTP-T does not require prior NSF funding; TTP-P requires a commercialization/translation partner. Particularly strong post-I-Corps: recent National I-Corps participation on the same technology can waive the TTP-T/P I-Corps requirement. ([NSF - U.S. National Science Foundation](https://www.nsf.gov/funding/opportunities/nsf-ttp-national-science-foundation-translation-practice/nsf25-540/solicitation))
+    Current status: Open. TTP-T/P deadline May 18, 2027; TTP-E accepted anytime. ([NSF - U.S. National Science Foundation](https://www.nsf.gov/funding/opportunities/nsf-ttp-national-science-foundation-translation-practice/nsf25-540/solicitation))
+
+  Row 2
+    Opportunity: NSF SBIR/STTR
+    Funding: Phase I: up to $305K; Phase II: up to $1.25M; Fast-Track: up to $1.555M
+    Brief eligibility / fit: U.S. small businesses, generally ≤500 employees, developing high-risk/deep technology with substantial commercialization potential. STTR requires a research-institution partner; SBIR does not. Phase I requires an approved NSF Project Pitch before full proposal. PI generally must be ≥51% employed by the small business at award. ([NSF - U.S. National Science Foundation](https://www.nsf.gov/funding/opportunities/small-business-innovation-research-small-business-technology/nsf26-510/solicitation?utm_source=chatgpt.com))
+    Current status: Open. Next full-proposal deadline Mar. 4, 2027 for invited applicants. ([NSF - U.S. National Science Foundation](https://www.nsf.gov/funding/opportunities/small-business-innovation-research-small-business-technology?utm_source=chatgpt.com))
+
+  Row 3
+    Opportunity: VentureWell E-Teams
+    Funding: Pioneer: $5K; Propel: additional $20K; $25K total
+    Brief eligibility / fit: Student-led science/technology venture teams at U.S. colleges/universities. Pioneer is the entry point; Propel requires completion of Pioneer. Funding goes through the university. Best for teams that still have enrolled students and are relatively early in commercialization. ([VentureWell](https://venturewell.org/e-team-program/?utm_source=chatgpt.com))
+    Current status: Current cycle Spring 2027 applications open Nov. 9, 2026, deadline Jan. 25. ([VentureWell](https://venturewell.org/e-team-program/?utm_source=chatgpt.com))
+
+  Row 4
+    Opportunity: Activate Fellowship ★
+    Funding: $100K living stipend/year + $100K R&D support + $12K/year professional-development/travel, plus other support
+    Brief eligibility / fit: Excellent post-I-Corps option for hard-tech founders. Applicant needs bachelor's + 4 years relevant technical experience, must commit full time, generally be a first-time hard-tech commercialization leader; technology must be physical/biological science or engineering, still under development, and have raised ≤$2M nongovernmental debt/equity. ([Activate](https://activate.org/apply?_hsmi=434235944&utm_source=chatgpt.com))
+    Current status: Open now; deadline Oct. 30, 2027. ([Activate](https://activate.smapply.org/prog/activate_fellowship_c27/?utm_source=chatgpt.com))
+
+  Row 5
+    Opportunity: Breakthrough Energy Fellows ★
+    Funding: Innovator: up to $500K early-stage investment; Explorer: approximately 250K research funding
+    Brief eligibility / fit: Outstanding option for climate/decarbonization I-Corps teams. Innovators are early-stage climate-tech founders typically with < $2M dilutive funding; Explorers are earlier-stage university/research projects. Technology needs potential for very large-scale emissions impact. ([Breakthrough Energy Fellows](https://apply.breakthroughenergy.org/res/p/FAQ1/?utm_source=chatgpt.com))
+    Current status: Open now; concept papers due ~Nov. 2, 2027. ([Breakthrough Energy Fellows](https://apply.breakthroughenergy.org/?utm_source=chatgpt.com))
+
+Section 5: MD Funding Opportunities   (client ref 9.a.v)
+Heading: MD Funding Opportunities
+Paragraph:
+  The Local MD I-Corps Tech Scout helps teams leverage the resources available in the state and maximize their local networks
+[CLIENT INSTRUCTION] The client prefixed the paragraph above with "Text:". That word is a label, not copy.
+Lead-in line:
+  Highlighted funding opportunities include:
+[CLIENT INSTRUCTION] The client wrote "...include a table:". The words "a table" are the instruction, and the table follows.
+Table: 4 columns, a header row, then 5 rows. The cell text is below. Note that the 4th column header differs from Section 4's. Keep it as written.
+  Header row: Opportunity | Funding | Brief eligibility / fit | Structure/status
+
+  Row 1
+    Opportunity: Maryland Industrial Partnerships (MIPS)
+    Funding: Startups: up to $90K/phase; other firms: up to $100K/phase
+    Brief eligibility / fit: Maryland company partners with faculty at a participating Maryland public university. Startup definition is generally <20 FTE, <$2M sales, no publicly traded stock, and product-development stage. Startup cash match minimum is 10% plus in-kind contribution. ([MIPS](https://mips.umd.edu/mips-apply?utm_source=chatgpt.com))
+    Structure/status: Non-dilutive, but money funds the university's research, not the company. Next deadline Mar, 2027. ([MIPS](https://mips.umd.edu/?utm_source=chatgpt.com))
+
+  Row 2
+    Opportunity: Chesapeake Bay Seed Capital Fund
+    Funding: Initial investment up to $150K; up to $300K total including follow-on
+    Brief eligibility / fit: Seed-stage company past prototype, with technology that measurably benefits Chesapeake Bay restoration, water/air quality, climate mitigation/adaptation, etc. At least 50% of full-time employees in Maryland, positive MD economic impact, and credible potential for financial returns. ([Chesapeake Bay Seed Capital Fund](https://cbscf.umd.edu/?utm_source=chatgpt.com))
+    Structure/status: Dilutive/investment: equity, convertible debt, SAFE or profit share. Rolling.
+
+  Row 3
+    Opportunity: Maryland Momentum Fund
+    Funding: Typically 250K; maximum $500K
+    Brief eligibility / fit: Maryland-based company with a USM affiliation: e.g., substantial founder/inventor is USM employee, student or alum; company uses USM IP; or is located in a USM research park/incubator/RISE Zone. Requires ≥1:1 third-party co-investment on the same commercial terms. ([Maryland Momentum Fund](https://momentum.usmd.edu/about?utm_source=chatgpt.com))
+    Structure/status: Equity or convertible-note investment. Applications ongoing. ([Innovate UMD](https://innovate.umd.edu/resources/momentum-fund?utm_source=chatgpt.com))
+
+  Row 4
+    Opportunity: TEDCO Maryland Innovation Initiative (MII)
+    Funding: Technology Assessment: up to $130K single-university / $180K joint; Company Formation: up to $300K. Potential pathway total $430K for sole applicants
+    Brief eligibility / fit: Must originate from technology at UMCP, UMB, UMBC, Johns Hopkins or Morgan State. Tech Assessment applicants are full-time faculty; Company Formation is for Maryland startups that licensed qualifying university technology generally within the prior 12 months. ([TEDCO](https://www.tedcomd.com/mii))
+    Structure/status: Tech Assessment is university commercialization funding; Company Formation supports startup launch. Open; quarterly deadlines, next Jan. 15, 2027. ([TEDCO](https://www.tedcomd.com/mii))
+
+  Row 5
+    Opportunity: TEDCO Pre-Seed Builder Fund
+    Funding: Typically $100K initial convertible note; TEDCO's Social Impact Funds can invest up to $750K in a single deployment
+    Brief eligibility / fit: Pre-seed technology startup with principal place of business in Maryland, ≥1 full-time employee, >50% of workforce in MD, and at least 50% of founders demonstrating economic disadvantage under TEDCO's criteria. ([TEDCO](https://www.tedcomd.com/social-impact-funds/pre-seed-builder-fund))
+    Structure/status: Investment, not grant. TEDCO currently invites qualifying companies to apply.
+
+VERIFY BEFORE YOU REPORT DONE
+1. Render the new page at desktop and phone widths and look at each section. Check that all five sections appear in order and that both tables are readable at phone width, using the build's existing pattern for wide tables.
+2. Compare every piece of on-page text and every link URL against this prompt, character for character. List any difference you find and fix it.
+3. Confirm the "Commercialize" item sits between "Maryland Innovation Extension" and "Team" in both the desktop and mobile navigation, and that it opens the new page.
+4. Confirm no other page changed.
+5. Report back: the files you changed, what you checked, and anything you could not do.
