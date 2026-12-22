@@ -19633,3 +19633,10 @@ Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD sec
 ### §559 (2026-12-22) — I-Corps Commercialize: funding table shadow softened (STAGING)
 
 - User asked for subtler: `icorps-commz-table` box-shadow `0px 8px 30px rgba(0,0,0,0.16)` → `0px 6px 24px 0px rgba(0,0,0,0.1)`. Verified live at 20 widths, 11 other pages unchanged. Designer canvas not checked.
+
+### §560 (2026-12-22) — I-Corps Commercialize: three Tech Scout blocks stay in one row on Tablet (STAGING)
+
+- User: "Keep these in one horizontal row in Tablet too." Tablet-only changes: `icorps-commz-scout-list` row, column gap 16px; `icorps-commz-scout-block-black/-darkred/-red` flex 1/1/0%, side padding 14px; `icorps-commz-scout-key-momentum/-connect/-network` 20px; `icorps-commz-scout-rest` 17px. Phone-Horizontal and Phone-Vertical keep their own explicit stacked values; Desktop values untouched.
+- 20px chosen over 24px after testing both on the live page: at 24px "Maintain momentum" wraps at 834 and 768 and the three blocks stop lining up.
+- Verified live at 22 widths: one row with equal boxes from 768 up, stacked from 767 down, no text spill, 0 JS errors, only the known 11px footer overflow at 320; 11 other pages' HTML unchanged. Designer canvas not checked.
+- Existing Desktop behavior, not changed: at 992-1100 "Maintain momentum" (30px) wraps to two lines, so its text sits lower than in the other two blocks.
