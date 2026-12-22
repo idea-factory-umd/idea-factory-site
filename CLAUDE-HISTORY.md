@@ -19740,3 +19740,15 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **Also without a hero phrase:** Maryland Innovation Extension and Dan Kunitz. Not changed.
 
 **§569 follow-up (same day):** per user (I-Corps doesn't give teams the money), "funding" became "funding opportunities". The hero phrase now reads "The pathway, people, and funding opportunities to take your innovation to market." Staging only. Verified at 20 widths, 320-1600px: styling and spacing still equal the Mentors page; one line from 767px up, two or three on phones. No other page changed.
+
+## 570. UMD I-Corps "Want to learn more about I-Corps?" section made true black (2026-12-22)
+
+**Request:** that section's background was `#1a1a1a`, which isn't in the 10-color palette; the user wants it black.
+
+**Built:** new native style `icorps-learnmore-sec` (`#000000`, 56px top and bottom padding, same as before), set on the root of the "Learn More — UMD I-Corps" component (`87f308da-efda-14e3-5bdb-cb0fdb202367`, 12 instances: Commercialize, Home, News, Resources, Impact, Schedule, Mentors, National, Team, MD Innovation Extension, Dan Kunitz, and the news article template). The old style `program-page-icorps-home-sec-black` was not edited, because other sections use it.
+
+**Verified on live staging:** black on all of those pages, padding unchanged, 20 widths 320-1600px on Commercialize, 0 JS errors, no overflow except the known 11px footer overflow at 320. Only this section's class changed in the pages' HTML. Staging only. Designer canvas not checked.
+
+**Still `#1a1a1a`, not changed (user asked for this section only):** "Your I-Corps commitment" on Home and Program, and the partner-cohorts section on Schedule, which sits directly above the now-black section.
+
+**User's own Designer edit:** the pipeline header typo is fixed and now reads "I-Corps Program Pipeline".
