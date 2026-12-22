@@ -19573,3 +19573,10 @@ User: intro text full width instead of 2 columns, the rest beneath. Moved the in
 Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD section still uses it) to new `icorps-commz-sec-gold` (#ffd200). `icorps-commz-scout-panel` is now a white box, 32px padding, its black top line removed; last list item has no bottom margin (native last-child) so padding is even; gap to the red-edged note is 24px (was 40). Intro uses new `icorps-commz-p-ongold`: Interstate 500, black, per the small-text-on-color rule in CLAUDE.md §9. Verified live at 11 widths, 320–1440; 11 other pages unchanged.
 
 **§550 correction (same day):** user wanted the list and the completed-teams note together in ONE white box. The note (`…4ae9`) is now the last child of `icorps-commz-scout-panel`; `icorps-commz-scout-note` lost its own background and padding, keeping only the red left edge (padding-left 20px, margin-top 32px). Verified live at 11 widths, 320–1440.
+
+### §551 (2026-12-22) — I-Corps Commercialize: Tech Scout "three ways" as stacked bars, note moved out of the box (STAGING)
+
+- The completed-teams note (`…4ae9`) sits below the white box as plain text in the intro's class, `icorps-commz-p-ongold` (native last-child removes its bottom margin).
+- The three list items are full-width stacked bars, 12px apart, inside the white box: `icorps-commz-scout-bar-red` / `-darkred` (#7a0f1d) / `-black`, Interstate 800 at 34/30/26/24px (Desktop/Tablet/Phone-Horizontal/Phone-Vertical). Colors follow the first three Home stage cells. "NSF TIP" uses a non-breaking space.
+- **Rejected first version:** three red/black/gold side-by-side boxes with ›› marks. User: "EXACTLY LIKE THE STEPS THE SECTION DIRECTLY ABOVE." **Lesson: when following a system pattern, look at the new piece together with the sections next to it before publishing; a correct pattern is still wrong if the neighbor already uses it.** Those styles are deleted, as are the old `icorps-commz-scout-item`/`-note`.
+- Verified live at 20 widths, 320–1600; 11 other pages unchanged. Designer snapshot tool returned status:false.
