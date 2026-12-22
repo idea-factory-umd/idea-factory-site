@@ -19653,3 +19653,9 @@ Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD sec
 - Boxes stay stacked: 303px wide at 479, 232 at 390, 176 at 320, same as the step boxes. If the pipeline's phone padding changes, change the list's too.
 - Verified live at 24 widths: no spill, 3 icons load, 0 JS errors, only the known 11px footer overflow at 320; 11 other pages' HTML unchanged. Designer canvas not checked.
 - Checking note: Webflow merges identical rules, so grepping compiled CSS for one block's selector can miss a published change; compare the stylesheet hash instead.
+
+### §563 (2026-12-22) — I-Corps Commercialize: Tech Scout boxes stop narrowing at 240px on Phone-Vertical (STAGING)
+
+- User: past about 240px the boxes should hold that width until their container is narrower. `icorps-commz-scout-list` Phone-Vertical side padding `calc(16px + 10vw)` → `max(0px, min(16px + 10vw, 50% - 120px))`. Supersedes the "same width as the step boxes at every size" part of §562.
+- **The pipeline diagram above is finished; user: it "shouldn't be touched again."** Not changed here, measured identical before and after.
+- Verified live at 24 widths: 303px at 479, 240px from 400 down to 300, full container width below that (232 at 280); centered, no text spill, 0 JS errors; page overflow only from the known footer issue at 320 and below; 11 other pages' HTML unchanged. Designer canvas not checked.
