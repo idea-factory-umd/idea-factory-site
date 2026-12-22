@@ -19584,3 +19584,10 @@ Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD sec
 **§551 CORRECTION (same day):** the stacked bars were also wrong. User: "THREE. BLOCKS SIDE BY SIDE. That will stack RESPONSIVELY LATER." The objection to the first version was its resemblance to the pipeline (touching red/black/gold boxes, ›› in the top-right corner), never the side-by-side layout. **Lesson: change only what was objected to; keep the layout that was asked for.**
 - Final: three equal blocks in a row on Desktop, 20px apart, stacked with 12px gaps from Tablet down. Order black / #7a0f1d / red, centered white Interstate 800 at 30/30/26/24px, no ›› and no pseudo-elements. Classes renamed `-scout-bar-*` → `icorps-commz-scout-block-black/-darkred/-red`; `icorps-commz-scout-list` is row on Desktop, column at the other three breakpoints.
 - Verified live at 20 widths (only the known 11px footer overflow at 320); 11 other pages unchanged. Staging only.
+
+### §552 (2026-12-22) — I-Corps Commercialize: Tech Scout blocks get slanted tops and white glyphs (STAGING)
+
+- User picked the slanted-top shape from a screen capture, with centered text and three supplied white SVG glyphs already in the site's assets: momentum `6b2aa291cf3ac319a3bdb9d2`, connection `6b2aa2943c2858f6f9c677f5`, network `6b2aa291159a5cacdf286df2` (blocks 1/2/3).
+- Slant is native `clip-path` on the three `icorps-commz-scout-block-*` classes: `polygon(0 32px, 100% 0, 100% 100%, 0 100%)`, 20px at Phone-Vertical.
+- Each list item now holds a native Image (`icorps-commz-scout-glyph`, 72/72/64/56px, alt set empty as decorative) and a native text block (`icorps-commz-scout-text`, auto top/bottom margins, so text centers in the space under the glyph while glyphs stay level across the row). The old loose text nodes were removed after the new text was confirmed.
+- Verified live at 20 widths (only the known 11px footer overflow at 320); 11 other pages unchanged; 0 JS errors. Designer snapshot tool returned status:false.
