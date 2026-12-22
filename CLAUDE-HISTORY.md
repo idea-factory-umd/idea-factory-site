@@ -19726,3 +19726,15 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **How to get a native Text Span through the API:** `data_element_builder` has no Span type, and a DOM span breaks HARD RULE #23. `data_whtml_builder` with a plain `<p class="..">text <span class="..">text</span></p>` (no `css`, classes already existing) creates a real `type:"Span"` with the class properly applied and no duplicate styles. Checked by re-query.
 
 **Verified on live staging:** 20 widths, 320-1600px: one copy of the sentence, both phrases gold at the sentence's own size and weight, gaps as set, 0 JS errors, no overflow except the known 11px footer overflow at 320. 11 other pages' HTML unchanged. Staging only. Designer canvas not checked.
+
+## 569. UMD I-Corps "Commercialize": hero phrase added under the gold bar (2026-12-22)
+
+**Request:** add the short hero phrase the other pages have. The source document gives none for this page, so it was written here: "The pathway, people, and funding to take your innovation to market." (covers the pipeline, the Tech Scouts and the funding tables).
+
+**Built:** native Paragraph `fac15f64-d054-2259-3c6d-b61ed3608fe5`, last child of the hero wrap `c8f355ab-c043-a197-bd04-924c36b2027e`, with the existing class `icorps-hero-lead-fullwidth`, the same element, position and class as Mentors and the other pages. No style created or edited.
+
+**Verified on live staging:** at 20 widths, 320-1600px, the line's font, size, color, left edge, gap under the gold bar (24px) and gap above the bottom bar (46px) all equal the Mentors page. 0 JS errors, no overflow except the known 11px footer overflow at 320. 11 other pages' HTML unchanged. Staging only. Designer canvas not checked.
+
+**User's own Designer edits, left as is:** the red band sentence lost its Desktop max-width (`icorps-commz-impact-text`) and gained a final period.
+
+**Also without a hero phrase:** Maryland Innovation Extension and Dan Kunitz. Not changed.
