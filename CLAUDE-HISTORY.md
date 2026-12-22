@@ -19640,3 +19640,9 @@ Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD sec
 - 20px chosen over 24px after testing both on the live page: at 24px "Maintain momentum" wraps at 834 and 768 and the three blocks stop lining up.
 - Verified live at 22 widths: one row with equal boxes from 768 up, stacked from 767 down, no text spill, 0 JS errors, only the known 11px footer overflow at 320; 11 other pages' HTML unchanged. Designer canvas not checked.
 - Existing Desktop behavior, not changed: at 992-1100 "Maintain momentum" (30px) wraps to two lines, so its text sits lower than in the other two blocks.
+
+### §561 (2026-12-22) — I-Corps Commercialize: Tech Scout blocks in one row on Phone-Horizontal too (STAGING, user trial)
+
+- User: "TRY putting them also in one horizontal row in Phone-Horizontal as well." Phone-Horizontal only: `icorps-commz-scout-list` row, column gap 10px (was column); three `icorps-commz-scout-block-*` flex 1/1/0% (was 0/0/auto), padding 44/10/28/10 (was 56/24/32/24), slant 20px (was 32px); three `icorps-commz-scout-key-*` 18px (was 26px); `icorps-commz-scout-rest` 16px (was 22px); `icorps-commz-scout-glyph` 56px, 16px below (was 64px, 20px). Revert to the "was" values if rejected.
+- Phone-Vertical unchanged (own explicit stacked values). Verified live at 24 widths: one row, equal boxes, no spill from 480 up; stacked from 479 down; 0 JS errors; only the known 11px footer overflow at 320; 11 other pages' HTML unchanged. Designer canvas not checked.
+- At 600 and below (one line at 667) "Maintain momentum" takes two lines, so its text starts one line lower than the other two.
