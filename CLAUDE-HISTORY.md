@@ -19659,3 +19659,9 @@ Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD sec
 - User: past about 240px the boxes should hold that width until their container is narrower. `icorps-commz-scout-list` Phone-Vertical side padding `calc(16px + 10vw)` → `max(0px, min(16px + 10vw, 50% - 120px))`. Supersedes the "same width as the step boxes at every size" part of §562.
 - **The pipeline diagram above is finished; user: it "shouldn't be touched again."** Not changed here, measured identical before and after.
 - Verified live at 24 widths: 303px at 479, 240px from 400 down to 300, full container width below that (232 at 280); centered, no text spill, 0 JS errors; page overflow only from the known footer issue at 320 and below; 11 other pages' HTML unchanged. Designer canvas not checked.
+
+### §564 (2026-12-22) — I-Corps Commercialize: "I-Corps Pipeline" section header added (STAGING)
+
+- Native H2 `8da5de4a-1f5a-c345-9155-7de3c7952f4f`, class `icorps-commz-h2` (same as the other three section headers), placed directly before the diagram (`icorps-commz-pl`). Wording is the user's choice; the client's notes only say "a visual pipeline of the program".
+- The diagram itself was not touched. Verified live at 20 widths: size, weight, color, left edge and spacing equal to the other headers; that H2 is the only markup change on the page; 11 other pages' HTML unchanged; 0 JS errors; only the known 11px footer overflow at 320. Designer canvas not checked.
+- Client link check, same day: all 13 links that had carried the ChatGPT tag open the same page and text without it. The TEDCO links (never tagged) block automated checks, so a person needs to click them.
