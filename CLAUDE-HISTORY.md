@@ -19738,3 +19738,5 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **User's own Designer edits, left as is:** the red band sentence lost its Desktop max-width (`icorps-commz-impact-text`) and gained a final period.
 
 **Also without a hero phrase:** Maryland Innovation Extension and Dan Kunitz. Not changed.
+
+**§569 follow-up (same day):** per user (I-Corps doesn't give teams the money), "funding" became "funding opportunities". The hero phrase now reads "The pathway, people, and funding opportunities to take your innovation to market." Staging only. Verified at 20 widths, 320-1600px: styling and spacing still equal the Mentors page; one line from 767px up, two or three on phones. No other page changed.
