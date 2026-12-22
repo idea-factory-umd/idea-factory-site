@@ -19629,3 +19629,7 @@ Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD sec
 ### §558 (2026-12-22) — I-Corps Commercialize: shadow on both funding tables (STAGING)
 
 - `icorps-commz-table` (used only by the two tables): `box-shadow: 0px 8px 30px 0px rgba(0,0,0,0.16)`, all breakpoints. Verified live at 20 widths; only the known 11px footer overflow at 320; 11 other pages unchanged; 0 JS errors. Designer canvas not checked.
+
+### §559 (2026-12-22) — I-Corps Commercialize: funding table shadow softened (STAGING)
+
+- User asked for subtler: `icorps-commz-table` box-shadow `0px 8px 30px rgba(0,0,0,0.16)` → `0px 6px 24px 0px rgba(0,0,0,0.1)`. Verified live at 20 widths, 11 other pages unchanged. Designer canvas not checked.
