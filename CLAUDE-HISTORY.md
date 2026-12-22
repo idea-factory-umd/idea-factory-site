@@ -19665,3 +19665,20 @@ Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD sec
 - Native H2 `8da5de4a-1f5a-c345-9155-7de3c7952f4f`, class `icorps-commz-h2` (same as the other three section headers), placed directly before the diagram (`icorps-commz-pl`). Wording is the user's choice; the client's notes only say "a visual pipeline of the program".
 - The diagram itself was not touched. Verified live at 20 widths: size, weight, color, left edge and spacing equal to the other headers; that H2 is the only markup change on the page; 11 other pages' HTML unchanged; 0 JS errors; only the known 11px footer overflow at 320. Designer canvas not checked.
 - Client link check, same day: all 13 links that had carried the ChatGPT tag open the same page and text without it. The TEDCO links (never tagged) block automated checks, so a person needs to click them.
+
+## 565. UMD I-Corps "Commercialize": shadow on the pipeline step boxes, grey arrow kept flat (2026-12-22)
+
+**Request:** a subtle shadow on the four step boxes so Step 01 (#f4f4f4) stops blending into the white page, without boxing in the gap between Step 03 and Step 04 when the boxes stack. User rule: NO shadow on the grey arrow; it stays flat in the background. Approved from a preview before anything was changed.
+
+**How it works (native styles only, same setting at every breakpoint, both diagrams):** three layers inside `icorps-commz-pl-track` (`z-index:0`).
+- Boxes on top (unchanged).
+- Shadows at `z-index:-1`: an empty pseudo-element filling each box, `box-shadow: 0px 4px 18px 0px rgba(0,0,0,0.16)`. It is `::before` on `icorps-commz-pl-step1/2/3` and `::after` on `icorps-commz-pl-step4`.
+- Grey arrow pieces moved from `z-index:-1` to `-2`: `track::before`, `track::after` (Phone-Horizontal), `step4::before`, and `step1/2/3::after` (Phone-Vertical).
+
+**Do not swap the pseudo-elements:** `step4::before` is the arrowhead on Desktop/Tablet/Phone-Vertical, and `step1/2/3::after` are the arrow's bar on Phone-Vertical. Reusing either for a shadow deletes part of the arrow.
+
+**Rejected:** one box shadow on the whole list (boxes in the gap when stacked); `filter: drop-shadow` on the list (also shadows the red tag and the arrowhead, which breaks the arrow into visible pieces).
+
+**Verified on live staging:** 20 widths, 320-1600px: 8 of 8 boxes have the shadow, every arrow piece is at -2 with no shadow, 0 JS errors, no overflow except the known 11px footer overflow at 320. First diagram pixel-identical to the approved preview at 9 widths. 11 other pages' HTML unchanged. Published to staging only. Designer canvas not checked.
+
+**Not ours:** the section heading now reads "I-Corps Proram Pipeline" (typo for "Program"), edited outside this session's work and carried live by this publish. Reported to the user, not changed.
