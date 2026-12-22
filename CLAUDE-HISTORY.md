@@ -19567,3 +19567,7 @@ Source: client HTML + prompt, saved at `specs/icorps-pipeline-graphic-prompt.txt
 ### §549 (2026-12-22) — I-Corps Commercialize: Tech Scout section stacked like the funding sections (STAGING)
 
 User: intro text full width instead of 2 columns, the rest beneath. Moved the intro paragraph (`…4adb`) and list panel (`…4ae6`) to direct children of the section wrap, removed the empty `icorps-commz-scout-cols`/`-col` wrappers and their styles, and dropped the leftover flex sizing from `icorps-commz-scout-panel`. Same 24px heading/intro/content spacing as the National and MD sections. Verified live at 13 widths, 320–1440; 11 other pages unchanged.
+
+### §550 (2026-12-22) — I-Corps Commercialize: Tech Scout section gold, list in a white box (STAGING)
+
+Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD section still uses it) to new `icorps-commz-sec-gold` (#ffd200). `icorps-commz-scout-panel` is now a white box, 32px padding, its black top line removed; last list item has no bottom margin (native last-child) so padding is even; gap to the red-edged note is 24px (was 40). Intro uses new `icorps-commz-p-ongold`: Interstate 500, black, per the small-text-on-color rule in CLAUDE.md §9. Verified live at 11 widths, 320–1440; 11 other pages unchanged.
