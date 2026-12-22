@@ -19591,3 +19591,9 @@ Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD sec
 - Slant is native `clip-path` on the three `icorps-commz-scout-block-*` classes: `polygon(0 32px, 100% 0, 100% 100%, 0 100%)`, 20px at Phone-Vertical.
 - Each list item now holds a native Image (`icorps-commz-scout-glyph`, 72/72/64/56px, alt set empty as decorative) and a native text block (`icorps-commz-scout-text`, auto top/bottom margins, so text centers in the space under the glyph while glyphs stay level across the row). The old loose text nodes were removed after the new text was confirmed.
 - Verified live at 20 widths (only the known 11px footer overflow at 320); 11 other pages unchanged; 0 JS errors. Designer snapshot tool returned status:false.
+
+### §553 (2026-12-22) — I-Corps Commercialize: Tech Scout white box removed (STAGING)
+
+- The white container (`…4ae6`) and its style `icorps-commz-scout-panel` are deleted; the lead-in and block list were moved out first and the box confirmed empty. Both now sit directly in the section wrap, between the intro and the note.
+- `icorps-commz-leadin` (only used here): color #222 → #000 to match the other text on gold, margin-bottom 24px → 0 because the slanted tops already leave space on the left. `icorps-commz-scout-list` margin-bottom 0 → 24px, replacing the box's own gap above the note.
+- Verified live at 20 widths: blocks line up with both edges of the text column; only the known 11px footer overflow at 320; 11 other pages unchanged; 0 JS errors. Designer canvas not checked (snapshot tool failing all day).
