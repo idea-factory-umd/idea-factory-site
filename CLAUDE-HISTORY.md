@@ -19682,3 +19682,15 @@ Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD sec
 **Verified on live staging:** 20 widths, 320-1600px: 8 of 8 boxes have the shadow, every arrow piece is at -2 with no shadow, 0 JS errors, no overflow except the known 11px footer overflow at 320. First diagram pixel-identical to the approved preview at 9 widths. 11 other pages' HTML unchanged. Published to staging only. Designer canvas not checked.
 
 **Not ours:** the section heading now reads "I-Corps Proram Pipeline" (typo for "Program"), edited outside this session's work and carried live by this publish. Reported to the user, not changed.
+
+## 566. UMD I-Corps "Commercialize": more vertical space around the pipeline arrows (2026-12-22)
+
+**Request:** "a bit more generous vertical spacing" below the thin grey label line and below the big arrow graphic.
+
+**Changed (native styles, explicit at every breakpoint, both diagrams):**
+- `icorps-commz-pl-kicker` `margin-bottom` (label line to arrow): was 16px; now Desktop 32, Tablet 32, Phone-Horizontal 28, Phone-Vertical 28.
+- `icorps-commz-pl` `grid-row-gap` (first arrow to second label): was 56/44/44/44; now 80/64/64/64.
+
+Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px section padding under the second arrow, which is the page's standard section padding.
+
+**Verified on live staging:** 20 widths, 320-1600px: both gaps measure as set, 0 JS errors, no overflow except the known 11px footer overflow at 320. No HTML change on this page or the 11 others. Staging only. Designer canvas not checked. Heading typo "Proram" (565) still open.
