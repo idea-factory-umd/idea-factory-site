@@ -19760,3 +19760,5 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **Built:** new native style `icorps-commz-scout-note` on the closing Paragraph `4f2b3d71-060a-0036-4538-98da686c4ae9`: the text look of `icorps-commz-p-ongold`, plus a 1px `#000000` top border, 32px above it and 32px below. Same build and spacing as the News page (`icorps-news-newslinks`), but black, because that line's `#b3b3b3` is not in the palette and is weak on gold. The intro paragraph keeps `icorps-commz-p-ongold`.
 
 **Verified on live staging:** 20 widths, 320-1600px: 32px above the line at every width, text unchanged, 0 JS errors, no overflow except the known 11px footer overflow at 320. 11 other pages' HTML unchanged. Staging only. Designer canvas not checked.
+
+**§571 follow-up (same day):** per user, the line moved closer to the text and further from the boxes. `icorps-commz-scout-note` margin-top 32px → 48px, padding-top 32px → 16px, so the text itself did not move. Staging only. Verified at 20 widths, 320-1600px; no page's HTML changed.
