@@ -19614,3 +19614,14 @@ Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD sec
 
 - `icorps-commz-leadin` margin-bottom 12px → 28px Desktop, 24px Tablet/Phone-Horizontal/Phone-Vertical. Still less than the space above it (40/36/32/32px), so the subheader stays attached to the blocks. User approved the size/weight from §555 ("That's good").
 - Verified live at 20 widths (only the known 11px footer overflow at 320); 11 other pages unchanged; 0 JS errors.
+
+### §557 (2026-12-22) — I-Corps Commercialize: funding tables re-bolded to the client's document, all sans-serif, new header (STAGING)
+
+- **Audit against the client's Word file** found table wording and link targets right, bolding wrong. User decisions: match the document's bolding exactly (may be trimmed later); gold stars; add the two missing "$" (Breakthrough "$250K", Momentum Fund "$250K"); drop the ChatGPT tags; no serif in the tables; replace the black header bar.
+- **Do NOT add the "lead-in lines" above the tables.** "Some of the Funding opportunities we often refer people to include a table:" and "Highlighted funding opportunities include a table:" are instructions to the page builder, not copy (user, explicit). `specs/icorps-commercialize-page-prompt.txt` wrongly lists them as text.
+- **Do NOT put "you" back in the three Tech Scout items**; the user moved it to the subheader on purpose.
+- Tables rebuilt (roots `75efb060-0f6b-5837-dc7f-2e63a572cb1e` National, `93bb68ad-7b5b-d112-9e3a-6c6e9b65c5c4` MD), same structure/classes. Bold runs are native `Strong` elements (`data_whtml_builder` turns `<strong class>` into them): `icorps-commz-td-strong` (64), `icorps-commz-td-star` (2, #ffd200). All cell text is `icorps-commz-td-text`, now Interstate 400 #333; `icorps-commz-td-fund-text` deleted.
+- Header: no fill, 20px/800 black titles over a 4px red rule, table box border removed. Tablet and below: the black name bar became a 22px black name over the same red rule.
+- **`utm_source=chatgpt.com` removed from 13 links** after loading all 12 distinct addresses both ways: same page and same visible text each time. Links reset to new tab + rel=noopener; stray `href` attributes from the builder cleared.
+- Verified live at 20 widths: text, bold runs and links identical to the document-derived markup, only Interstate in the tables, 0 JS errors, only the known 11px footer overflow at 320; 11 other pages unchanged. Designer canvas not checked.
+- Still open with the client: the two TBD numbers (document comment: "Can come from UMD impact report").
