@@ -19609,3 +19609,8 @@ Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD sec
 - `icorps-commz-leadin` (used only here): 18px/700 → Interstate 800 at 36/34/30/26px (Desktop/Tablet/Phone-Horizontal/Phone-Vertical), line-height 1.15, letter-spacing -0.02em, 40/36/32/32px above, 12px below to clear the first block's slanted top. Sits between the section heading (64px) and the blocks' key phrases (30px). Still a native Paragraph, not a heading tag.
 - **The first publish returned a task ID and updated `lastPublished`, but staging kept serving the old compiled CSS (same file hash) for over a minute; a second publish fixed it in 10s.** Check the compiled CSS for the new value before reporting, and republish if the hash hasn't changed.
 - Verified live at 20 widths (one line everywhere; only the known 11px footer overflow at 320); 11 other pages unchanged. Designer canvas not checked.
+
+### §556 (2026-12-22) — I-Corps Commercialize: more space under "Tech Scouts help you:" (STAGING)
+
+- `icorps-commz-leadin` margin-bottom 12px → 28px Desktop, 24px Tablet/Phone-Horizontal/Phone-Vertical. Still less than the space above it (40/36/32/32px), so the subheader stays attached to the blocks. User approved the size/weight from §555 ("That's good").
+- Verified live at 20 widths (only the known 11px footer overflow at 320); 11 other pages unchanged; 0 JS errors.
