@@ -19713,3 +19713,16 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **Not added:** the model's count-up. "TBD" has nothing to count; decide when real numbers arrive.
 
 **Verified on live staging:** 20 widths, 320-1600px: line 3px and below the number, 18px and 16px gaps at every width, 0 JS errors, no overflow except the known 11px footer overflow at 320. No HTML change on this page or the 11 others. Staging only. Designer canvas not checked.
+
+## 568. UMD I-Corps "Commercialize": gold phrases in the red band sentence, more space below it (2026-12-22)
+
+**Request:** a little extra vertical space between the sentence and the two numbers, and "derisks your deeptech venture" and "getting follow-on funding" in gold.
+
+**Changed:**
+- `icorps-commz-impact-text` `margin-bottom`: 76 / 60 / 52 / 48px on Desktop / Tablet / Phone-Horizontal / Phone-Vertical (was 56 / 44 / 36 / 36).
+- New style `icorps-commz-impact-gold` (`color:#ffd200` only; size and weight come from the sentence) on the two phrases.
+- The sentence was rebuilt as one native Paragraph `880e8d9a-da39-eec1-7c60-5bed8d47dc01` with two native Text Spans; the old plain paragraph `bbc1deba-...` was removed in a separate call after the new one was checked. Wording unchanged.
+
+**How to get a native Text Span through the API:** `data_element_builder` has no Span type, and a DOM span breaks HARD RULE #23. `data_whtml_builder` with a plain `<p class="..">text <span class="..">text</span></p>` (no `css`, classes already existing) creates a real `type:"Span"` with the class properly applied and no duplicate styles. Checked by re-query.
+
+**Verified on live staging:** 20 widths, 320-1600px: one copy of the sentence, both phrases gold at the sentence's own size and weight, gaps as set, 0 JS errors, no overflow except the known 11px footer overflow at 320. 11 other pages' HTML unchanged. Staging only. Designer canvas not checked.
