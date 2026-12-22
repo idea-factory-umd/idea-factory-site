@@ -19625,3 +19625,7 @@ Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD sec
 - **`utm_source=chatgpt.com` removed from 13 links** after loading all 12 distinct addresses both ways: same page and same visible text each time. Links reset to new tab + rel=noopener; stray `href` attributes from the builder cleared.
 - Verified live at 20 widths: text, bold runs and links identical to the document-derived markup, only Interstate in the tables, 0 JS errors, only the known 11px footer overflow at 320; 11 other pages unchanged. Designer canvas not checked.
 - Still open with the client: the two TBD numbers (document comment: "Can come from UMD impact report").
+
+### §558 (2026-12-22) — I-Corps Commercialize: shadow on both funding tables (STAGING)
+
+- `icorps-commz-table` (used only by the two tables): `box-shadow: 0px 8px 30px 0px rgba(0,0,0,0.16)`, all breakpoints. Verified live at 20 widths; only the known 11px footer overflow at 320; 11 other pages unchanged; 0 JS errors. Designer canvas not checked.
