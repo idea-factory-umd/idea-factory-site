@@ -19547,3 +19547,10 @@ Built per `specs/icorps-commercialize-page-prompt.txt` on pageId `6b29bba202652d
 - **Nav:** new Link `17984ba1-34fa-0e47-8dcc-cb69601a5921` (`if-nav-link`) between MIE and Team in component `e544268c-…`. The extra item overflowed its own box at 992–1065px, so the component's existing embed (`2e1a5ce5-…`) gained one rule: 992–1070px, link side padding 16→8px, dropdown toggles' left padding only (right side holds the caret).
 - **Verified on live staging:** 64/64 text blocks and 18/18 link URLs identical to the spec file by script; 18 widths 360–1600 no overflow; desktop+mobile nav order, hover, click-through; 11 other pages differ only by the nav link + embed rule. Designer canvas snapshot timed out (not checked in the canvas).
 - Tooling note: `data_whtml_builder` with pre-created classes produced properly linked styles and native List/ListItem elements; only cleanup needed was the stray `href` attribute on links (replace attribute list with `rel=noopener`, set `open_in_new_tab`).
+
+### §547 (2026-12-22) — I-Corps Commercialize: red band rebuilt to the user's mockup (STAGING)
+
+User supplied a mockup ("DO IT LIKE THIS") replacing the two equal side-by-side statements. Now: lead statement on top (`bbc1deba-8e75-87e0-7b4e-ec6c10e8127a`, `icorps-commz-impact-text`), then two stat columns, each gold line + gold "TBD" (`icorps-commz-impact-numwrap` > `icorps-commz-impact-num`) + uppercase label (`icorps-commz-impact-label`).
+- **This band now deliberately differs from `specs/icorps-commercialize-page-prompt.txt`** ("#" sentence became "TBD / Deeptech innovators supported" and "TBD / Startups created"); don't "correct" it back. Real numbers go in the two TBD paragraphs.
+- Gold line follows §3 CONVENTIONS #5: full column width in two columns, number's own width once stacked (Phone-Vertical, `align-self:flex-start`).
+- Statement max-width 1060 / 840 / 690px (Desktop / Tablet / Phone-Horizontal) exists to stop "follow-on" breaking at its hyphen. Checked at 30 widths 360–1600 on live staging: never split, no overflow.
