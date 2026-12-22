@@ -19752,3 +19752,11 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **Still `#1a1a1a`, not changed (user asked for this section only):** "Your I-Corps commitment" on Home and Program, and the partner-cohorts section on Schedule, which sits directly above the now-black section.
 
 **User's own Designer edit:** the pipeline header typo is fixed and now reads "I-Corps Program Pipeline".
+
+## 571. UMD I-Corps "Commercialize": line under the three Tech Scout boxes (2026-12-22)
+
+**Request:** a horizontal line like the News page's, under the three angle-topped icon boxes, with the closing text beneath it, because the text got lost so close to the boxes.
+
+**Built:** new native style `icorps-commz-scout-note` on the closing Paragraph `4f2b3d71-060a-0036-4538-98da686c4ae9`: the text look of `icorps-commz-p-ongold`, plus a 1px `#000000` top border, 32px above it and 32px below. Same build and spacing as the News page (`icorps-news-newslinks`), but black, because that line's `#b3b3b3` is not in the palette and is weak on gold. The intro paragraph keeps `icorps-commz-p-ongold`.
+
+**Verified on live staging:** 20 widths, 320-1600px: 32px above the line at every width, text unchanged, 0 JS errors, no overflow except the known 11px footer overflow at 320. 11 other pages' HTML unchanged. Staging only. Designer canvas not checked.
