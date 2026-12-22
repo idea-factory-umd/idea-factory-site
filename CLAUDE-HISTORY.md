@@ -19646,3 +19646,10 @@ Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD sec
 - User: "TRY putting them also in one horizontal row in Phone-Horizontal as well." Phone-Horizontal only: `icorps-commz-scout-list` row, column gap 10px (was column); three `icorps-commz-scout-block-*` flex 1/1/0% (was 0/0/auto), padding 44/10/28/10 (was 56/24/32/24), slant 20px (was 32px); three `icorps-commz-scout-key-*` 18px (was 26px); `icorps-commz-scout-rest` 16px (was 22px); `icorps-commz-scout-glyph` 56px, 16px below (was 64px, 20px). Revert to the "was" values if rejected.
 - Phone-Vertical unchanged (own explicit stacked values). Verified live at 24 widths: one row, equal boxes, no spill from 480 up; stacked from 479 down; 0 JS errors; only the known 11px footer overflow at 320; 11 other pages' HTML unchanged. Designer canvas not checked.
 - At 600 and below (one line at 667) "Maintain momentum" takes two lines, so its text starts one line lower than the other two.
+
+### §562 (2026-12-22) — I-Corps Commercialize: Tech Scout boxes on Phone-Vertical match the step boxes above (STAGING)
+
+- User first asked for a 280px cap, then changed it to whatever the pipeline step boxes above use, "for consistency" (look the same, needn't be pixel-exact). Those have no max-width; `icorps-commz-pl-track` sets `calc(16px + 10vw)` side padding. Same value now on `icorps-commz-scout-list` (Phone-Vertical); the three `icorps-commz-scout-block-*` side padding 20px → 16px; the interim 280px cap removed.
+- Boxes stay stacked: 303px wide at 479, 232 at 390, 176 at 320, same as the step boxes. If the pipeline's phone padding changes, change the list's too.
+- Verified live at 24 widths: no spill, 3 icons load, 0 JS errors, only the known 11px footer overflow at 320; 11 other pages' HTML unchanged. Designer canvas not checked.
+- Checking note: Webflow merges identical rules, so grepping compiled CSS for one block's selector can miss a published change; compare the stylesheet hash instead.
