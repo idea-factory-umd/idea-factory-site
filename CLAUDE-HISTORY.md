@@ -19597,3 +19597,9 @@ Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD sec
 - The white container (`…4ae6`) and its style `icorps-commz-scout-panel` are deleted; the lead-in and block list were moved out first and the box confirmed empty. Both now sit directly in the section wrap, between the intro and the note.
 - `icorps-commz-leadin` (only used here): color #222 → #000 to match the other text on gold, margin-bottom 24px → 0 because the slanted tops already leave space on the left. `icorps-commz-scout-list` margin-bottom 0 → 24px, replacing the box's own gap above the note.
 - Verified live at 20 widths: blocks line up with both edges of the text column; only the known 11px footer overflow at 320; 11 other pages unchanged; 0 JS errors. Designer canvas not checked (snapshot tool failing all day).
+
+### §554 (2026-12-22) — I-Corps Commercialize: Tech Scout key phrases get their own classes (STAGING)
+
+- Each block now holds glyph + key phrase + remaining text as separate native elements. Key phrases have one class each, per the user: `icorps-commz-scout-key-momentum`, `-key-connect`, `-key-network` (Interstate 800, 30/30/26/24px). The rest is `icorps-commz-scout-rest` (Interstate 500, 24/24/22/20px). Key phrases sit on their own line, level across the row on Desktop. The old `icorps-commz-scout-text` blocks and style are removed.
+- **Copy was edited in the Designer during this task, by someone else, and kept:** "Tech Scouts help you:"; "after I-Corps, bridging customer discovery to commercial strategy"; "to the right funding resources"; "with local resources in your region as well as NSF TIP opportunities". The re-read before deleting the old blocks is what caught it. **Lesson: always re-read an element's current text immediately before replacing or deleting it.**
+- Verified live at 20 widths (only the known 11px footer overflow at 320); 11 other pages unchanged; 0 JS errors. Designer canvas not checked.
