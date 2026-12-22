@@ -19563,3 +19563,7 @@ Source: client HTML + prompt, saved at `specs/icorps-pipeline-graphic-prompt.txt
 - **Fixes to the supplied code:** as written, the desktop version overflowed the page at 992–~1130px and left a white sliver between shaft and head at this site's 1192px content width (nowrap names forced unequal columns). Now equal columns (`flex-basis:0; min-width:0`), step name `clamp(20px,2.016vw,25px)` and side padding `clamp(18px,…,25px)` on Desktop (client: fixed 26px/28px). Font weight 900 → 800 (kit max). Phone-Vertical starts at 479, Webflow's real breakpoint (client: 478).
 - **Verified live at 24 widths 320–1600:** no name/item overflow, tags clear of text, step labels aligned, 40/40 text pieces + both row labels match, 11 other pages byte-identical apart from publish stamps, 0 JS errors. 320px shows the known footer overflow only (11px).
 - The two lead-in lines above the National and MD tables were removed in the Designer by someone else between publishes; not restored.
+
+### §549 (2026-12-22) — I-Corps Commercialize: Tech Scout section stacked like the funding sections (STAGING)
+
+User: intro text full width instead of 2 columns, the rest beneath. Moved the intro paragraph (`…4adb`) and list panel (`…4ae6`) to direct children of the section wrap, removed the empty `icorps-commz-scout-cols`/`-col` wrappers and their styles, and dropped the leftover flex sizing from `icorps-commz-scout-panel`. Same 24px heading/intro/content spacing as the National and MD sections. Verified live at 13 widths, 320–1440; 11 other pages unchanged.
