@@ -19571,3 +19571,5 @@ User: intro text full width instead of 2 columns, the rest beneath. Moved the in
 ### §550 (2026-12-22) — I-Corps Commercialize: Tech Scout section gold, list in a white box (STAGING)
 
 Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD section still uses it) to new `icorps-commz-sec-gold` (#ffd200). `icorps-commz-scout-panel` is now a white box, 32px padding, its black top line removed; last list item has no bottom margin (native last-child) so padding is even; gap to the red-edged note is 24px (was 40). Intro uses new `icorps-commz-p-ongold`: Interstate 500, black, per the small-text-on-color rule in CLAUDE.md §9. Verified live at 11 widths, 320–1440; 11 other pages unchanged.
+
+**§550 correction (same day):** user wanted the list and the completed-teams note together in ONE white box. The note (`…4ae9`) is now the last child of `icorps-commz-scout-panel`; `icorps-commz-scout-note` lost its own background and padding, keeping only the red left edge (padding-left 20px, margin-top 32px). Verified live at 11 widths, 320–1440.
