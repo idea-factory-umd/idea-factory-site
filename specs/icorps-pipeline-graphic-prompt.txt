@@ -1,0 +1,320 @@
+TARGET
+UMD I-Corps website model → "Commercialize" page → Section 2: Pipeline graphic (client ref 9.a.ii).
+Replace everything currently in Section 2 (the "Pipeline graphic — to come" placeholder, or any earlier version of the pipeline) with the pipeline below, built in HTML/CSS. Change nothing else on this page or on any other page.
+
+ATTACHED REFERENCE IMAGES (the finished result, rendered from exactly the code below at 2x)
+  pipeline-desktop.png          ≥ 992px    (rendered at a 1240px content width)
+  pipeline-tablet.png           768–991px  (rendered at 720px)
+  pipeline-phone-landscape.png  479–767px  (rendered at 619px)
+  pipeline-phone-portrait.png   ≤ 478px    (rendered at 342px)
+
+WHAT IT IS
+Two rows, each a four-step program pipeline riding on one large grey arrow (#CFCFCF):
+  Row 1: "Academic Teams"
+  Row 2: "Non-Academic DeepTech Teams — Maryland Innovation Extension"
+Each row has four color blocks (Step 01 light grey, 02 red, 03 black, 04 gold) butted edge to edge, and a red "Tech Scout Meeting" tag at the Step 03 | Step 04 transition.
+
+  Desktop (≥992) and tablet (768–991): the blocks run left to right and the arrow points right.
+    - The shaft shows above and below Steps 01–03 and stops exactly where the head begins, 20px (tablet: 14px) into Step 04.
+    - The head reaches further above and below than the shaft, and comes to a point past Step 04 at the right edge of the section.
+    - The tag sits above the 3|4 seam, and its pointer touches the blocks.
+
+  Phones (≤767): the blocks stack and the arrow points down. Three nested widths: the arrowhead is the full width, the shaft is narrower, and the blocks are narrower still.
+    - The shaft shows as a grey band on both sides of the blocks.
+    - The head reaches well past the shaft on both sides, and its point sits below Step 04.
+    - The tag sits in a 50px gap between Step 03 and Step 04.
+    - Phone landscape (479–767): the head and shaft are positioned against the track. The head's length is half its width (a 90° point), so its shoulders sit up beside Step 03 whatever the block heights. From 520px up, each block shows the step name on the left and the items on the right. Below 520px, block content stacks.
+    - Phone portrait (≤478): the head opens 20px into Step 04 and comes to a point 80px below it.
+
+HOW TO BUILD IT
+1. Use the CSS and markup below as written. It is complete and was tested at every breakpoint. You may restructure it into this build's component or data pattern (for example a JSX component with the copy in icorps-data.js). If you do, keep every CSS value, selector relationship, media query and the DOM nesting the same, because the arrow depends on them:
+   - The arrow pieces are pseudo-elements: .pl-track::before, .pl-track::after, and the ::before/::after of the steps. Keep them as pseudo-elements on those same elements. Do not move them to other elements: their percentage offsets are measured against the element they sit on.
+   - They sit behind the blocks because .pl-track has `isolation: isolate` and they have `z-index: -1`. So no step may get its own z-index, transform, opacity or filter.
+   - In phone landscape, .pl is a size container (`container-type: inline-size`) and the head length uses `cqw`. Keep both.
+   - The Tech Scout tag is the first child of the 4th step.
+2. Fonts: replace font-family "Interstate" with this build's existing Interstate font token or family (weights 400 Regular, 700 Bold, 900 Black). Do not add @font-face rules.
+3. The breakpoints are max-width 991px, 767px and 478px (Webflow's tablet, phone landscape and phone portrait), plus a min-width 520px rule inside phone landscape. Keep them all.
+4. Class names: keep the "pl-" prefix unless it collides with an existing class. If it does, rename consistently in both the CSS and the markup.
+5. Copy: use the text in the markup exactly. The uppercase look comes from CSS text-transform, so keep the markup in the case given. The <span class="nw"> wrappers keep phrases together on one line. Keep every one of them.
+6. Make sure no parent of this section clips it (overflow: hidden or clip-path on an ancestor). The arrow never extends past the section's content box.
+
+CSS
+/* ===================== I-Corps pipeline ===================== */
+.pl {
+  --red: #E21833; --gold: #FFD200; --black: #000; --white: #fff;
+  --step1: #F4F4F4; --arrow: #CFCFCF; --rule: #E6E6E6;
+  /* desktop geometry (>= 992px) */
+  --tip: 14.52%;        /* arrow point beyond the blocks, % of track width */
+  --block: 21.37%;      /* one block, % of track width: (100% - tip) / 4 */
+  --head-out: 96px;     /* arrowhead reach above/below the blocks */
+  --shaft-out: 40px;    /* shaft reach above/below the blocks */
+  --pad: 28px 28px 30px;
+  --rank: 16px; --rank-track: .12em; --chev: 20px;
+  --name: 26px; --name-gap: 16px;
+  --item: 17px; --item-gap: 14px; --between: 9px;
+  --row-gap: 56px;
+  --head-in: 20px;      /* head starts this far into step 4 */
+  font-family: "Interstate", "Helvetica Neue", Arial, sans-serif;
+  color: var(--black);
+}
+.pl *, .pl *::before, .pl *::after { box-sizing: border-box; }
+.pl-row + .pl-row { margin-top: var(--row-gap); }
+
+/* Row label: red eyebrow + light hairline to the right edge */
+.pl-kicker {
+  display: flex; align-items: center; gap: 20px; margin: 0 0 16px;
+  font-weight: 700; font-size: 16px; line-height: 1.25; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--red);
+}
+.pl-kicker::after { content: ""; flex: 1 1 0; min-width: 0; height: 2px; background: var(--rule); }
+.pl-kicker .pl-label { flex: 0 1 auto; }
+.pl-kicker .pl-sep { white-space: pre; }
+.pl-kicker .nw { white-space: nowrap; }
+
+/* Track: holds the giant arrow and the four blocks */
+.pl-track {
+  position: relative; isolation: isolate;
+  padding: var(--head-out) var(--tip) var(--head-out) 0;
+}
+.pl-track::before {                      /* arrow shaft */
+  content: ""; position: absolute; z-index: -1; background: var(--arrow);
+  top: calc(var(--head-out) - var(--shaft-out));
+  bottom: calc(var(--head-out) - var(--shaft-out));
+  left: calc(var(--block) * .3);
+  right: calc(100% - 3 * var(--block) - var(--head-in) - 2px);   /* ends where the head begins */
+}
+.pl-steps {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+}
+.pl-step { position: relative; padding: var(--pad); }
+.pl-step:nth-child(1) { background: var(--step1); --ink: var(--black); --accent: var(--red); }
+.pl-step:nth-child(2) { background: var(--red);   --ink: var(--white); --accent: var(--gold); }
+.pl-step:nth-child(3) { background: var(--black); --ink: var(--white); --accent: var(--gold); }
+.pl-step:nth-child(4) { background: var(--gold);  --ink: var(--black); --accent: var(--black); }
+.pl-step:nth-child(4)::before {          /* arrowhead, starts 20px into step 4 */
+  content: ""; position: absolute; z-index: -1; background: var(--arrow);
+  top: calc(-1 * var(--head-out)); bottom: calc(-1 * var(--head-out));
+  left: var(--head-in); right: calc(-100% * var(--tip-n) / var(--block-n));
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.pl { --block-n: 21.37; --tip-n: 14.52; }
+
+.pl-rank {
+  position: relative; display: block; margin: 0;
+  font-weight: 700; font-size: var(--rank); line-height: 1; letter-spacing: var(--rank-track);
+  text-transform: uppercase; color: var(--accent);
+}
+.pl-step:not(:nth-child(4)) .pl-rank::after {
+  content: "\203A\203A"; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  font-weight: 900; font-size: var(--chev); letter-spacing: 0; line-height: 1;
+}
+.pl-name {
+  margin: var(--name-gap) 0 0; white-space: nowrap;
+  font-weight: 900; font-size: var(--name); line-height: 1.1; letter-spacing: -.01em; color: var(--ink);
+}
+.pl-items { list-style: none; margin: var(--item-gap) 0 0; padding: 0; }
+.pl-items li {
+  font-weight: 400; font-size: var(--item); line-height: 1.2; color: var(--ink);
+}
+.pl-items li + li { margin-top: var(--between); }
+.pl-items .nw { white-space: nowrap; }
+
+/* Tech Scout Meeting tag: centred on the 3|4 seam, pointer touching the blocks */
+.pl-tag {
+  position: absolute; z-index: 2; left: 0; top: -43px; transform: translateX(-50%);
+  margin: 0; height: 34px; padding: 0 12px; white-space: nowrap;
+  background: var(--red); color: var(--white);
+  font-weight: 700; font-size: 16px; line-height: 34px; letter-spacing: .09em; text-transform: uppercase;
+}
+.pl-tag::after {
+  content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+  border: 9px solid transparent; border-bottom: 0; border-top-color: var(--red);
+}
+
+/* ===================== Tablet 768–991 ===================== */
+@media (max-width: 991px) {
+  .pl {
+    --tip: 9%; --block: 22.75%; --tip-n: 9; --block-n: 22.75;
+    --head-out: 56px; --shaft-out: 24px;
+    --pad: 14px 12px 16px;
+    --rank: 16px; --rank-track: .06em; --chev: 18px;
+    --name: 17px; --name-gap: 10px;
+    --item: 16px; --item-gap: 10px; --between: 8px;
+    --row-gap: 44px; --head-in: 14px;
+  }
+  .pl-kicker { letter-spacing: .1em; align-items: flex-end; }
+  .pl-kicker .pl-part { display: block; }
+  .pl-kicker .pl-sep { display: none; }
+}
+
+/* ===================== Phones: blocks stack, arrow points down =====================
+   Three widths, nested: arrowhead (full width) > shaft > blocks.
+   --s-vis   = grey shaft showing beside the blocks
+   --h-beyond = arrowhead reaching past the shaft */
+@media (max-width: 767px) {
+  .pl { --s-vis: 18px; --h-beyond: 7vw; --tip-down: 84px; --head-in: 20px; --gap34: 50px; --row-gap: 44px;
+        --s-out: var(--s-vis); --h-out: calc(var(--s-vis) + var(--h-beyond)); }
+  .pl-kicker { letter-spacing: .08em; }
+  .pl-track { padding: 0 var(--h-out) var(--tip-down); }
+  .pl-track::before { display: none; }
+  .pl-steps { grid-template-columns: 1fr; }
+  .pl-step:nth-child(-n+3)::after {      /* shaft: shows --s-out wide on both sides of steps 1-3 */
+    content: ""; position: absolute; z-index: -1; background: var(--arrow);
+    top: 0; bottom: 0; left: calc(-1 * var(--s-out)); right: calc(-1 * var(--s-out));
+  }
+  .pl-step:nth-child(1)::after { top: 40px; }
+  .pl-step:nth-child(3)::after {         /* continues through the tag gap to where the head begins */
+    bottom: calc(-1 * (var(--gap34) + var(--head-in) + 2px));
+  }
+  .pl-step:nth-child(4) { margin-top: var(--gap34); }   /* the tag sits in this gap */
+  .pl-step:nth-child(4)::before {        /* arrowhead: full width, starts --head-in into step 4 */
+    top: var(--head-in); bottom: calc(-1 * var(--tip-down));
+    left: calc(-1 * var(--h-out)); right: calc(-1 * var(--h-out));
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  .pl-tag { left: 50%; top: -43px; }
+  .pl-step:not(:nth-child(4)) .pl-rank::after { transform: translateY(-50%) rotate(90deg); }
+}
+
+/* Phone landscape 479–767 */
+@media (max-width: 767px) and (min-width: 479px) {
+  .pl { --pad: 14px 16px 16px; --name: 20px; --name-gap: 8px; --item: 16px; --item-gap: 10px; --between: 8px;
+        container-type: inline-size;
+        --head-len: 50cqw; }             /* head length = half its width: a 90° point */
+  /* Shaft and head are anchored to the track, so the point stays at the bottom of the
+     track (84px below Step 04) and the head's angle doesn't depend on the blocks' heights. */
+  .pl-track::before {                    /* shaft: ends where the head begins */
+    display: block; top: 40px; bottom: calc(var(--head-len) - 2px);
+    left: calc(var(--h-out) - var(--s-out)); right: calc(var(--h-out) - var(--s-out));
+  }
+  .pl-track::after {                     /* arrowhead */
+    content: ""; position: absolute; z-index: -1; background: var(--arrow);
+    left: 0; right: 0; bottom: 0; height: var(--head-len);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  .pl-step:nth-child(-n+3)::after, .pl-step:nth-child(4)::before { display: none; }
+}
+/* From 520px up the blocks are wide enough for a label column + items column */
+@media (max-width: 767px) and (min-width: 520px) {
+  .pl { --item-gap: 0px; }
+  .pl-step { display: grid; grid-template-columns: 160px 1fr; column-gap: 16px; align-items: start; }
+  .pl-rank { grid-column: 1; grid-row: 1; }
+  .pl-name { grid-column: 1; grid-row: 2; }
+  .pl-items { grid-column: 2; grid-row: 1 / span 2; }
+  .pl-tag { grid-column: auto; }
+}
+
+/* Phone portrait <= 478 */
+@media (max-width: 478px) {
+  .pl-kicker { letter-spacing: .04em; }
+  .pl { --s-vis: 16px; --h-beyond: 10vw; --tip-down: 80px;
+        --pad: 16px 16px 18px; --name: clamp(17px, 5.6vw, 22px); --name-gap: 10px; --item: 16px; --item-gap: 10px; --between: 8px; }
+}
+
+MARKUP
+<div class="pl" role="group" aria-label="I-Corps pipeline">
+
+  <section class="pl-row">
+    <p class="pl-kicker"><span class="pl-label"><span class="pl-part nw">Academic Teams</span></span></p>
+    <div class="pl-track">
+      <ol class="pl-steps">
+        <li class="pl-step">
+          <p class="pl-rank">Step 01</p>
+          <h3 class="pl-name">I-Corps Prep</h3>
+          <ul class="pl-items">
+            <li>Self-paced</li>
+            <li><span class="nw">4 hours</span></li>
+            <li><span class="nw">Introduction to</span> <span class="nw">Lean Startup</span></li>
+          </ul>
+        </li>
+        <li class="pl-step">
+          <p class="pl-rank">Step 02</p>
+          <h3 class="pl-name">Regional I-Corps</h3>
+          <ul class="pl-items">
+            <li><span class="nw">2 weeks</span></li>
+            <li>Customer discovery</li>
+          </ul>
+        </li>
+        <li class="pl-step">
+          <p class="pl-rank">Step 03</p>
+          <h3 class="pl-name">National I-Corps</h3>
+          <ul class="pl-items">
+            <li><span class="nw">$50,000 grant</span></li>
+            <li><span class="nw">3 team members</span></li>
+            <li><span class="nw">Seven weeks</span></li>
+          </ul>
+        </li>
+        <li class="pl-step">
+          <p class="pl-tag">Tech Scout Meeting</p>
+          <p class="pl-rank">Step 04</p>
+          <h3 class="pl-name">Seed Funding</h3>
+          <ul class="pl-items">
+            <li><span class="nw">SBIR / STTR</span></li>
+            <li><span class="nw">TEDCO MII</span></li>
+            <li><span class="nw">NSF TTP</span></li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="pl-row">
+    <p class="pl-kicker"><span class="pl-label"><span class="pl-part"><span class="nw">Non-Academic</span> <span class="nw">DeepTech Teams</span></span><span class="pl-sep"> — </span><span class="pl-part"><span class="nw">Maryland</span> <span class="nw">Innovation Extension</span></span></span></p>
+    <div class="pl-track">
+      <ol class="pl-steps">
+        <li class="pl-step">
+          <p class="pl-rank">Step 01</p>
+          <h3 class="pl-name">I-Corps Prep</h3>
+          <ul class="pl-items">
+            <li>Self-paced</li>
+            <li><span class="nw">4 hours</span></li>
+            <li><span class="nw">Introduction to</span> <span class="nw">Lean Startup</span></li>
+          </ul>
+        </li>
+        <li class="pl-step">
+          <p class="pl-rank">Step 02</p>
+          <h3 class="pl-name">Regional I-Corps</h3>
+          <ul class="pl-items">
+            <li><span class="nw">2 weeks</span></li>
+            <li>Customer discovery</li>
+          </ul>
+        </li>
+        <li class="pl-step">
+          <p class="pl-rank">Step 03</p>
+          <h3 class="pl-name">I-Corps Next</h3>
+          <ul class="pl-items">
+            <li><span class="nw">5-week</span> <span class="nw">summer program</span></li>
+            <li><span class="nw">Deeper into</span> <span class="nw">business model</span> <span class="nw">development</span></li>
+            <li><span class="nw">SBIR Fast-Track</span> <span class="nw">eligibility</span></li>
+          </ul>
+        </li>
+        <li class="pl-step">
+          <p class="pl-tag">Tech Scout Meeting</p>
+          <p class="pl-rank">Step 04</p>
+          <h3 class="pl-name">Seed Funding</h3>
+          <ul class="pl-items">
+            <li><span class="nw">SBIR / STTR</span></li>
+            <li><span class="nw">USM Launch Fund</span></li>
+            <li><span class="nw">TEDCO Builder +</span> <span class="nw">Impact Funds</span></li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+</div>
+
+VERIFY BEFORE YOU REPORT DONE
+1. Render the Commercialize page at viewport widths 1288, 1040, 991, 768, 767, 667, 600, 520, 519, 479, 478, 390 and 320.
+   At every width check that:
+   - no step name wraps or overflows its block
+   - no list item overflows its block
+   - neither Tech Scout tag overlaps any text
+   - all four STEP labels in a row sit on the same line (desktop and tablet)
+   - the arrow is one clean outline: the shaft ends exactly where the head begins, with no shaft corner sticking out past the head
+   - the point is fully visible
+   - there is no horizontal scrollbar
+2. Compare the page against the four attached reference images at 1240, 720, 619 and 342 content widths. The section should match them. List any visible difference and fix it.
+3. Confirm everything that was in Section 2 before is gone and nothing else on the page or site changed.
+4. Report the files you changed and what you checked.

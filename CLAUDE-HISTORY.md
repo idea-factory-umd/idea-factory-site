@@ -19554,3 +19554,12 @@ User supplied a mockup ("DO IT LIKE THIS") replacing the two equal side-by-side 
 - **This band now deliberately differs from `specs/icorps-commercialize-page-prompt.txt`** ("#" sentence became "TBD / Deeptech innovators supported" and "TBD / Startups created"); don't "correct" it back. Real numbers go in the two TBD paragraphs.
 - Gold line follows §3 CONVENTIONS #5: full column width in two columns, number's own width once stacked (Phone-Vertical, `align-self:flex-start`).
 - Statement max-width 1060 / 840 / 690px (Desktop / Tablet / Phone-Horizontal) exists to stop "follow-on" breaking at its hyphen. Checked at 30 widths 360–1600 on live staging: never split, no overflow.
+
+### §548 (2026-12-22) — I-Corps Commercialize: pipeline graphic built natively, placeholder removed (STAGING)
+
+Source: client HTML + prompt, saved at `specs/icorps-pipeline-graphic-prompt.txt`. Root `2c8f631d-bbcd-6a3f-ec55-db8d82d73e5a` (`icorps-commz-pl`, role=group) in section `15349825-…ad`.
+- **Native, not an embed:** List/ListItem/Heading/Paragraph/Block, classes `icorps-commz-pl-*` (19). The `pl-step:nth-child(n)` rules became `-step1..4`; accent colors became `-rank-red/-gold/-black`. The arrow is native ::before/::after on `-track` and `-step1..4` at each breakpoint, longhand. The client's `nw` spans are non-breaking spaces in the text (keep them when editing).
+- **One embed** (`c51d83ea-f5fb-fd7c-2745-500c6f4f17e5`): only the 520–767px two-column block layout, no native breakpoint exists. The client's `cqw` head length was replaced by native `padding-bottom:50%` (percent padding = width).
+- **Fixes to the supplied code:** as written, the desktop version overflowed the page at 992–~1130px and left a white sliver between shaft and head at this site's 1192px content width (nowrap names forced unequal columns). Now equal columns (`flex-basis:0; min-width:0`), step name `clamp(20px,2.016vw,25px)` and side padding `clamp(18px,…,25px)` on Desktop (client: fixed 26px/28px). Font weight 900 → 800 (kit max). Phone-Vertical starts at 479, Webflow's real breakpoint (client: 478).
+- **Verified live at 24 widths 320–1600:** no name/item overflow, tags clear of text, step labels aligned, 40/40 text pieces + both row labels match, 11 other pages byte-identical apart from publish stamps, 0 JS errors. 320px shows the known footer overflow only (11px).
+- The two lead-in lines above the National and MD tables were removed in the Designer by someone else between publishes; not restored.
