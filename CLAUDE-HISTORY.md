@@ -19694,3 +19694,22 @@ Section `4f2b3d71-…4aeb` moved from the shared `icorps-commz-sec-grey` (MD sec
 Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px section padding under the second arrow, which is the page's standard section padding.
 
 **Verified on live staging:** 20 widths, 320-1600px: both gaps measure as set, 0 JS errors, no overflow except the known 11px footer overflow at 320. No HTML change on this page or the 11 others. Staging only. Designer canvas not checked. Heading typo "Proram" (565) still open.
+
+## 567. UMD I-Corps "Commercialize": red band numbers match the Idea Factory home "The proof" numbers (2026-12-22)
+
+**Request:** style the two "TBD" numbers like the Idea Factory home page example, yellow line BELOW the number, same line styling and spacing, two items instead of three.
+
+**Model, measured live on ideafactory.umd.edu (not touched):** number 70px / 800 / -0.04em / white; 18px gap; 3px #ffd200 line; 16px gap; label 14px / 700 / 0.06em / white at 90%; 48px between columns.
+
+**Changed (native styles; breakpoints listed Desktop / Tablet / Phone-Horizontal / Phone-Vertical):**
+- `icorps-commz-impact-numwrap`: 6px top border and top padding removed; 3px #ffd200 bottom border, 18px bottom padding.
+- `icorps-commz-impact-num`: gold to white, -0.04em, size 70 / 56 / 44 / 40px (was 100 / 80 / 64 / 64).
+- `icorps-commz-impact-label`: 16px (was 19 on Desktop/Tablet), margin-top 16px, 0.06em, rgba(255,255,255,0.9).
+- `icorps-commz-impact-row`: column gap 48 / 40 / 32; stacked row gap 24.
+- `icorps-commz-impact-text`: margin-bottom 56 / 44 / 36 / 36 (was 40).
+
+**Deliberate differences from the model:** label is 16px, not 14px (site minimum); the two items stay side by side on Phone-Horizontal, where the model's three stack. Stacked on Phone-Vertical, each line is as wide as its number, the same as the model.
+
+**Not added:** the model's count-up. "TBD" has nothing to count; decide when real numbers arrive.
+
+**Verified on live staging:** 20 widths, 320-1600px: line 3px and below the number, 18px and 16px gaps at every width, 0 JS errors, no overflow except the known 11px footer overflow at 320. No HTML change on this page or the 11 others. Staging only. Designer canvas not checked.
