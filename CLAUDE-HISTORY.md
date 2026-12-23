@@ -19800,3 +19800,15 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **Verified on live staging:** frame samples track the I-Corps Impact page's own numbers; stays at 2,229 / 402 after scrolling away and back; 20 widths (320-1600px) end on the right value with no change in section height; 0 JS errors; no overflow except the known 11px footer overflow at 320. The other 11 pages' HTML is unchanged. Designer canvas not checked.
 
 **Lesson:** the first publish was sent together with the code save and missed it. Publish after the save has returned, then confirm the new markup is live.
+
+## 575. UMD I-Corps "Commercialize": hub team link restyled (2026-12-23)
+
+**Request:** "WE DON'T STYLE LINKS LIKE THAT on this site (underlines etc)." Bold only, red on hover, and link just "reach out". Supersedes the link styling in §573.
+
+**Standing rule from the user:** no underlined inline links on this site. Also: bring open items to the user ONE AT A TIME, not as a list.
+
+**Built (native):** style `icorps-commz-link-ongold` now has no underline; #000000, 700; native hover color #E21833. Paragraph rebuilt as `250ac96b-887e-54ff-7883-860bb97d15c1` with only "reach out" linked (native page link to Team, same tab); wording unchanged, old copy removed.
+
+**Verified on live staging:** 20 widths (320-1600px), hover turns red, real click opens Team in the same tab, 0 JS errors, no overflow except the known 11px footer overflow at 320, only this one line changed across all 12 pages. Designer canvas not checked.
+
+**Queue, one at a time:** Activate entry, Breakthrough Energy entry, MIPS entry, "I-/Corps" split in the Schedule page's black section.
