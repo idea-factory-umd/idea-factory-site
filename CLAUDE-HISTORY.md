@@ -19762,3 +19762,15 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **Verified on live staging:** 20 widths, 320-1600px: 32px above the line at every width, text unchanged, 0 JS errors, no overflow except the known 11px footer overflow at 320. 11 other pages' HTML unchanged. Staging only. Designer canvas not checked.
 
 **§571 follow-up (same day):** per user, the line moved closer to the text and further from the boxes. `icorps-commz-scout-note` margin-top 32px → 48px, padding-top 32px → 16px, so the text itself did not move. Staging only. Verified at 20 widths, 320-1600px; no page's HTML changed.
+
+## 572. UMD I-Corps "Commercialize": real impact figures replace the two TBDs (2026-12-23)
+
+**Request:** user supplied "Deeptech innovators supported: 2,229" and "Startups created: 402". Same figures as the Impact page (2,229 participants, 402 companies created).
+
+**Built:** text only, on the native Paragraphs `9ef017a6-893c-2ab1-e30e-24a9bdc005fa` and `587e5a46-7b41-cbc7-a993-c5150893ad6c`. No style changes. The numbers are static; no count-up added.
+
+**Verified on live staging:** 20 widths, 320-1600px: right number over right label, each fits its line, no "TBD" left on the page, 0 JS errors, no overflow except the known 11px footer overflow at 320. 11 other pages' HTML unchanged. Staging only. Designer canvas not checked.
+
+**User's own Designer edit:** "Maintain momentum" is now "Maintain Momentum".
+
+**Audit findings reported, awaiting the user (nothing changed):** three table deadlines carried over from the source document disagree with the programs' own sites: Activate (closed Oct. 30, 2026, page says open to Oct. 30, 2027), Breakthrough Energy Innovator (closed Nov. 2, 2026, page says ~Nov. 2, 2027), MIPS (proposals due May 3, 2027, page says Mar, 2027). Also: no link or email for "reach out to the hub team"; "I-/Corps?" breaks across lines on phones in the learn-more heading; "Tech scouts" capital; two missing periods; unexplained stars; "Maintain Momentum" wraps on small laptops.
