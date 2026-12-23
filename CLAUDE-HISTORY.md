@@ -19846,3 +19846,5 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **Built (native):** Desktop font-size 29px on `icorps-commz-scout-key-momentum`, `-connect` and `-network`. Tablet 20, Phone-Horizontal 18, Phone-Vertical 24 and the 24px text beneath are unchanged.
 
 **Verified on live staging:** all three headers 29px on Desktop, smaller screens identical to before, icons did not move, no new overflow, 0 JS errors, no HTML changes on the 12 pages. "Maintain Momentum" still wraps at 992-1080px (user has said that wrap is OK). Designer canvas not checked.
+
+**§578 follow-up, same day: reverted.** User: "just make them 30 again." The three headers are back to 30px on Desktop.
