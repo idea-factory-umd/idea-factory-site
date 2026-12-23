@@ -19836,3 +19836,5 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **Verified on live staging:** 21 widths (320-1600px): icon positions and box heights identical to before, extra space evenly split, 0 JS errors, no overflow except the known 11px footer overflow at 320, no HTML changes on any of the 12 pages. Designer canvas not checked.
 
 **Also closed:** the user said no to the sitewide "I-Corps" hyphen fix proposed in §576.
+
+**§577 follow-up, same day: reverted.** After comparing the two, the user chose the original: "put it back as it was". The four auto margins were removed, so the three headings line up across the row again. Checked on live staging against the measurements taken before §577. Keep this text top-aligned.
