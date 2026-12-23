@@ -19812,3 +19812,17 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **Verified on live staging:** 20 widths (320-1600px), hover turns red, real click opens Team in the same tab, 0 JS errors, no overflow except the known 11px footer overflow at 320, only this one line changed across all 12 pages. Designer canvas not checked.
 
 **Queue, one at a time:** Activate entry, Breakthrough Energy entry, MIPS entry, "I-/Corps" split in the Schedule page's black section.
+
+## 576. UMD I-Corps: Schedule "I-Corps" split fixed; deadline decisions closed (2026-12-23)
+
+**Decisions from the user (final, do not raise again):** the Activate, Breakthrough Energy and MIPS entries in the Commercialize funding tables stay exactly as the source document has them. Their dates refer to the upcoming round, and "Open" there means that deadline has not passed.
+
+**How the user wants reports:** short, single-sentence answers to questions; one item at a time; when content came from the document say "our page and the source document", not "our page".
+
+**Request:** "I don't want the word 'I-Corps' to line-break between the two parts of that word."
+
+**Built:** text only, Schedule page black section: non-breaking hyphen (U+2011) in "I-Corps" in the paragraph, its link (`39745cd7-9910-006f-23c6-cc5c2295da67`) and the gold button (`4e55ac73-39db-3440-0dd2-5a6b2d6a7986`). Links and styles unchanged.
+
+**Verified on live staging:** no split in that section at 20 widths (320-1600px), 0 JS errors, no overflow except the known 11px footer overflow at 320, other 11 pages' HTML unchanged. Designer canvas not checked.
+
+**Found while checking (nothing changed):** about 100 other places across the site where "I-Corps" splits at one or more of the 20 widths. Proposed to the user: one small sitewide fix in the nav's existing code block instead of retyping each one.
