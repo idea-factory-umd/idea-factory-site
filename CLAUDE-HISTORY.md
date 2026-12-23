@@ -19838,3 +19838,11 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **Also closed:** the user said no to the sitewide "I-Corps" hyphen fix proposed in §576.
 
 **§577 follow-up, same day: reverted.** After comparing the two, the user chose the original: "put it back as it was". The four auto margins were removed, so the three headings line up across the row again. Checked on live staging against the measurements taken before §577. Keep this text top-aligned.
+
+## 578. UMD I-Corps "Commercialize": Tech Scout box headers 30px to 29px on Desktop (2026-12-23)
+
+**Request:** "can you make that header 29 instead?"
+
+**Built (native):** Desktop font-size 29px on `icorps-commz-scout-key-momentum`, `-connect` and `-network`. Tablet 20, Phone-Horizontal 18, Phone-Vertical 24 and the 24px text beneath are unchanged.
+
+**Verified on live staging:** all three headers 29px on Desktop, smaller screens identical to before, icons did not move, no new overflow, 0 JS errors, no HTML changes on the 12 pages. "Maintain Momentum" still wraps at 992-1080px (user has said that wrap is OK). Designer canvas not checked.
