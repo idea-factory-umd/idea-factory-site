@@ -19826,3 +19826,13 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **Verified on live staging:** no split in that section at 20 widths (320-1600px), 0 JS errors, no overflow except the known 11px footer overflow at 320, other 11 pages' HTML unchanged. Designer canvas not checked.
 
 **Found while checking (nothing changed):** about 100 other places across the site where "I-Corps" splits at one or more of the 20 widths. Proposed to the user: one small sitewide fix in the nav's existing code block instead of retyping each one.
+
+## 577. UMD I-Corps "Commercialize": text centered under the icons in the three Tech Scout boxes (2026-12-23)
+
+**Request:** leave the icons aligned exactly as they are; vertically center the text beneath so boxes with fewer lines don't have all the empty space at the bottom.
+
+**Built (native):** `margin-top: auto` on `icorps-commz-scout-key-momentum`, `-connect` and `-network`; `margin-bottom: auto` on `icorps-commz-scout-rest`. Extra space now splits evenly above and below the text. The icon's own bottom margin still sets the minimum gap. On Phone-Vertical the boxes stack at their natural height, so nothing changes there.
+
+**Verified on live staging:** 21 widths (320-1600px): icon positions and box heights identical to before, extra space evenly split, 0 JS errors, no overflow except the known 11px footer overflow at 320, no HTML changes on any of the 12 pages. Designer canvas not checked.
+
+**Also closed:** the user said no to the sitewide "I-Corps" hyphen fix proposed in §576.
