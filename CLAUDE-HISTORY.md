@@ -19848,3 +19848,13 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **Verified on live staging:** all three headers 29px on Desktop, smaller screens identical to before, icons did not move, no new overflow, 0 JS errors, no HTML changes on the 12 pages. "Maintain Momentum" still wraps at 992-1080px (user has said that wrap is OK). Designer canvas not checked.
 
 **§578 follow-up, same day: reverted.** User: "just make them 30 again." The three headers are back to 30px on Desktop.
+
+### §579 (2026-12-23) — UMD I-Corps news article template: bottom links → red buttons, divider matched to Home
+
+News article template (`UICORPS-news Template`, pageId `6ab6a3b0a622500df2d51dbc`, URLs `/uicorps-news/<slug>`), row `c35d2cf6-e32c-1f85-e801-b9ea50f843c7`: the two text links became the standard red buttons (native Link `program-page-icorps-home-btn-red` › Block `program-page-icorps-home-btn-textwrap`), same text and destinations as before: "UMD I-Corps News »" `4eaf9cb1-05fc-d760-3ef5-50fb3423082b` (same tab), "I-Corps Hub News »" `a5f4922b-0d15-af8b-6f2e-da63b8a5b67c` (new tab, rel=noopener). Old links removed after the new ones were confirmed. Row now uses its own style `icorps-article-newslinks`, same values as `icorps-home-newslinks` (1px #b3b3b3 line, 32px above and below, Phone-Vertical margin-top -8px because stacked cards carry 40px trailing space). The old `program-page-icorps-home-newslinks` style is no longer used by this row.
+
+**Verified on live staging:** both test articles match Home at 20 widths 1600-320px (line, spacing, button size and color), hover matches, links/tabs correct, 0 JS errors, no overflow except the known 11px footer one at 320px, 12 other pages unchanged. Staging only. Designer canvas not checked.
+
+**Observed the same day:** the site was published at 18:04:33 UTC (1:04 PM Eastern) to staging AND both public domains, not by this session (its last publish was 17:22:46 UTC, staging only). The 12 checked pages were identical before and after, and no page had a later edit time. So all work up to §578 is on the public site. Webflow does not show who published (activity log needs an Enterprise plan).
+
+**Open:** the article template's bottom nav "UMD I-Corps Home" link points to `/umd-i-corps-home`, which is a 404; reported to the user, not changed.
