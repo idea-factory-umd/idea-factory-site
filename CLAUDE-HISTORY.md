@@ -19857,4 +19857,4 @@ News article template (`UICORPS-news Template`, pageId `6ab6a3b0a622500df2d51dbc
 
 **Observed the same day:** the site was published at 18:04:33 UTC (1:04 PM Eastern) to staging AND both public domains, not by this session (its last publish was 17:22:46 UTC, staging only). The 12 checked pages were identical before and after, and no page had a later edit time. So all work up to §578 is on the public site. Webflow does not show who published (activity log needs an Enterprise plan).
 
-**Open:** the article template's bottom nav "UMD I-Corps Home" link points to `/umd-i-corps-home`, which is a 404; reported to the user, not changed.
+**Follow-up, same day:** the user confirmed the 1:04 PM publish was theirs. The article template's bottom menu "UMD I-Corps Home" link pointed to `/umd-i-corps-home` (404); now `/`, as in the main nav. It lives in the "Bottom Nav — UMD I-Corps" component `6d77c496-0159-b16c-2e31-f3dbb34decf8` (1 instance, the article template only), link `6d77c496-0159-b16c-2e31-f3dbb34decfb`. Verified on live staging by clicking it on both test articles; the menu's other internal links all return 200. Staging only.
