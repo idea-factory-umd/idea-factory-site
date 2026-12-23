@@ -19774,3 +19774,19 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **User's own Designer edit:** "Maintain momentum" is now "Maintain Momentum".
 
 **Audit findings reported, awaiting the user (nothing changed):** three table deadlines carried over from the source document disagree with the programs' own sites: Activate (closed Oct. 30, 2026, page says open to Oct. 30, 2027), Breakthrough Energy Innovator (closed Nov. 2, 2026, page says ~Nov. 2, 2027), MIPS (proposals due May 3, 2027, page says Mar, 2027). Also: no link or email for "reach out to the hub team"; "I-/Corps?" breaks across lines on phones in the learn-more heading; "Tech scouts" capital; two missing periods; unexplained stars; "Maintain Momentum" wraps on small laptops.
+
+## 573. UMD I-Corps: approved audit fixes (2026-12-23)
+
+**Request:** "Fix everything except" the gold stars and the "Maintain Momentum" wrap (both stay as they are). Hub team line links to the Team page, same tab, like the site's Contact Us links. "I-Corps" must not split in "Want to learn more about I-Corps?". Dates: user asked for clarification first, so **no date was changed**.
+
+**Built (native, staging only):**
+- Hub team line on Commercialize: Paragraph rebuilt as `74165a24-570d-7d0e-8570-b3e33636a397` (same class `icorps-commz-scout-note`, same wording; the old unlinked copy was removed after checking the new one) with a native page link on "reach out to the hub team" to Team (`6ab6a3b0a622500df2d51da1`). New style `icorps-commz-link-ongold`: #000000, 700, underlined, inherits the 18px size. The user had already added the missing final period.
+- Learn More component `87f308da-efda-14e3-5bdb-cb0fdb202367`: Title default now uses a non-breaking hyphen (U+2011), as Home and Schedule already did.
+- National Funding intro: "Tech scouts" is now "Tech Scouts". MD Funding intro: final period added.
+- Schedule page "If you are unable to find a workshop date" section (`5ba0c574-8ead-4e0e-3d0e-a91fd525ad80`): new style `icorps-schedule-partner-sec`, #000000 with the same 56px/56px padding, so it matches the black section below it. The shared grey style (#1a1a1a) is untouched and still used by "Your I-Corps commitment" on Home and Program.
+
+**Lesson:** importing a link as HTML leaves a custom `href` attribute beside the native link setting. Remove it after setting the page link.
+
+**Verified on live staging:** Commercialize and Schedule at 20 widths (320-1600px), the other pages at 390 and 320: heading never splits, link goes to Team in the same tab (real click), Schedule section is true black, 0 JS errors, no overflow except the known 11px footer overflow at 320. HTML diff shows only the intended lines. Designer canvas not checked.
+
+**Open:** the three funding-table deadlines (Activate, Breakthrough Energy, MIPS), and a similar "I-/Corps" split in the Schedule page's partner paragraph.
