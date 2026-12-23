@@ -19790,3 +19790,13 @@ Not changed: the arrow and box geometry (`icorps-commz-pl-track`), and the 72px 
 **Verified on live staging:** Commercialize and Schedule at 20 widths (320-1600px), the other pages at 390 and 320: heading never splits, link goes to Team in the same tab (real click), Schedule section is true black, 0 JS errors, no overflow except the known 11px footer overflow at 320. HTML diff shows only the intended lines. Designer canvas not checked.
 
 **Open:** the three funding-table deadlines (Activate, Breakthrough Energy, MIPS), and a similar "I-/Corps" split in the Schedule page's partner paragraph.
+
+## 574. UMD I-Corps "Commercialize": count-up on the two red-section numbers (2026-12-23)
+
+**Request:** the same count-up used on the other impact numbers, on 2,229 and 402.
+
+**Built:** script folded into the page's one existing code block (`c51d83ea-f5fb-fd7c-2745-500c6f4f17e5`, which already held the pipeline graphic's 520-767px rule; that rule is unchanged). Page-scoped, targets `.icorps-commz-impact-num`; the shared idea-factory.js was not edited. Same behavior as the shared module: 0 to value, 1600ms, ease-in cubic, 480ms fade-in, starts at 85% of the viewport height, runs once. Registers with `ifScrollEngine` and has the proximity gate. Reads the number from the Designer text, so edits need no code change. Visitors with reduced motion see the plain numbers.
+
+**Verified on live staging:** frame samples track the I-Corps Impact page's own numbers; stays at 2,229 / 402 after scrolling away and back; 20 widths (320-1600px) end on the right value with no change in section height; 0 JS errors; no overflow except the known 11px footer overflow at 320. The other 11 pages' HTML is unchanged. Designer canvas not checked.
+
+**Lesson:** the first publish was sent together with the code save and missed it. Publish after the save has returned, then confirm the new markup is live.
